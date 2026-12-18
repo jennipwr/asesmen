@@ -1,0 +1,55 @@
+/* Detail materi: mengikuti warna dan radius halaman admin. */
+#materi-detail .detail-back { display: grid; place-items: center; flex: 0 0 40px; height: 40px; background: #fff; border: 1px solid var(--app-line); border-radius: 10px; color: var(--app-text); font-size: 1.2rem; }
+#materi-detail .detail-back:hover { background: var(--app-primary-soft); color: var(--app-primary-strong); }
+#materi-detail .detail-header { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; padding: 22px 24px; background: linear-gradient(105deg, #ecf2ff, #f8faff 75%); border: 1px solid #dce5fc; border-radius: 14px; }
+#materi-detail .detail-header-icon { display: grid; place-items: center; flex: 0 0 60px; height: 60px; background: #fff; color: var(--app-primary-strong); border: 1px solid #d6e2ff; border-radius: 16px; font-size: 1.9rem; }
+#materi-detail .detail-header > .flex-grow-1 { min-width: 0; }
+#materi-detail .detail-eyebrow { color: var(--app-primary-strong); font-size: .72rem; font-weight: 700; letter-spacing: .07em; }
+#materi-detail .detail-steps { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; }
+#materi-detail .detail-step { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border: 1px solid var(--app-line); background: #fff; border-radius: 12px; color: var(--app-text); text-decoration: none; }
+#materi-detail .detail-step-number { display: grid; place-items: center; flex: 0 0 36px; height: 36px; background: #f1f4f8; border-radius: 10px; font-weight: 700; }
+#materi-detail .detail-step strong { display: block; font-size: .86rem; }
+#materi-detail .detail-step small { display: block; color: var(--app-muted); font-size: .76rem; margin-top: 3px; }
+#materi-detail .detail-step.is-done { background: #f0fbf7; border-color: #bde9dd; }
+#materi-detail .detail-step.is-done .detail-step-number { background: #ddfaf4; color: #08705d; }
+#materi-detail .detail-step.is-active { background: var(--app-primary-soft); border-color: #b9cbff; }
+#materi-detail .detail-step.is-active .detail-step-number { background: var(--app-primary); color: #fff; }
+#materi-detail .detail-step.is-failed { background: #fff5f2; border-color: #f4d0c7; }
+#materi-detail .detail-step.is-failed .detail-step-number { background: #feeae5; color: #b94736; }
+#materi-detail a.detail-step:hover { border-color: #8ba8f7; }
+#materi-detail [id] { scroll-margin-top: 100px; }
+#materi-detail .detail-card { border-radius: 14px; border: 1px solid var(--app-line); }
+#materi-detail .detail-section-heading { display: flex; align-items: center; gap: 12px; }
+#materi-detail .detail-icon { display: grid; place-items: center; flex: 0 0 44px; height: 44px; background: var(--app-primary-soft); color: var(--app-primary-strong); border-radius: 12px; font-size: 1.4rem; }
+#materi-detail .detail-status { border-radius: 14px; border: 1px solid #d9e4fb; background: #fff; }
+#materi-detail .detail-status.is-ready, #materi-detail .detail-status.is-failed { padding: 16px 20px; }
+#materi-detail .detail-status.is-ready { background: #f0fbf7; border-color: #bde9dd; }
+#materi-detail .is-ready .detail-icon { background: #ddfaf4; color: #08705d; }
+#materi-detail .detail-status.is-failed { background: #fff5f2; border-color: #f4d0c7; }
+#materi-detail .is-failed .detail-icon { background: #feeae5; color: #b94736; }
+#materi-detail .detail-progress { height: 10px; border-radius: 99px; }
+#materi-detail .detail-progress-number { color: var(--app-primary-strong); font-size: 1.3rem; }
+#materi-detail .detail-label { color: var(--app-muted); font-size: .82rem; margin-bottom: 6px; }
+#materi-detail .detail-value { min-height: 44px; padding: 11px 13px; background: var(--app-bg); border: 1px solid var(--app-line); border-radius: 9px; font-weight: 600; }
+#materi-detail .detail-file { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 16px; border: 1px solid var(--app-line); border-radius: 12px; background: #f8faff; }
+#materi-detail .detail-file > .flex-grow-1 { min-width: 100px; }
+#materi-detail .detail-file-icon { display: grid; place-items: center; flex: 0 0 48px; height: 48px; border-radius: 12px; color: #b94736; background: #feeae5; font-size: 1.6rem; }
+#materi-detail .detail-metric { height: 100%; padding: 12px; border: 1px solid var(--app-line); border-radius: 10px; background: var(--app-bg); }
+#materi-detail .detail-metric span { display: block; color: var(--app-muted); font-size: .78rem; margin-bottom: 6px; }
+#materi-detail .detail-metric strong { font-size: 1.25rem; }
+#materi-detail .detail-metric strong small { font-size: .8rem; font-weight: 500; color: var(--app-muted); }
+#materi-detail .detail-kkm { padding: 16px; border: 1px solid #dce5fc; border-radius: 12px; background: #f8faff; }
+#materi-detail .detail-kkm-number { background: #e9efff; color: var(--app-primary-strong); font-size: 1.35rem; padding: 8px 12px; border-radius: 10px; white-space: nowrap; }
+#materi-detail .detail-kkm-track { height: 10px; border-radius: 99px; background: #e2e8f3; }
+#materi-detail .detail-note { color: var(--app-muted); line-height: 1.6; }
+#materi-detail .detail-table { border: 1px solid var(--app-line); border-radius: 10px; }
+#materi-detail .detail-table td, #materi-detail .detail-table th { padding: 13px 16px; }
+#materi-detail .detail-total { display: flex; align-items: center; justify-content: space-between; gap: 12px; background: var(--app-primary-soft); color: var(--app-primary-strong); padding: 12px 16px; border-radius: 10px; }
+@media (max-width: 767.98px) {
+  #materi-detail .detail-header { padding: 16px; }
+  #materi-detail .detail-header-icon { flex-basis: 46px; height: 46px; font-size: 1.4rem; }
+  #materi-detail .detail-step { flex-direction: column; align-items: flex-start; padding: 10px; gap: 8px; }
+  #materi-detail .detail-step-number { flex: none; width: 28px; height: 28px; }
+  #materi-detail .detail-step small { display: none; }
+  #materi-detail .detail-steps { gap: 6px; }
+}

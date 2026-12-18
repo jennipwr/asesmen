@@ -1,0 +1,274 @@
+
+/* Komponen umum menggunakan dashboard-admin.css. */
+
+/* Grafik perkembangan hasil latihan */
+.student-chart-scroll {
+    overflow-x: auto;
+    padding-bottom: 6px;
+}
+
+.student-chart {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-width: none;
+}
+
+.student-chart text {
+    fill: var(--app-muted);
+    font-size: 14px;
+    font-family: inherit;
+}
+
+.student-gridline {
+    stroke: var(--app-line);
+    stroke-dasharray: 4 4;
+}
+
+.student-score-line {
+    stroke: var(--app-primary);
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.student-kkm-line {
+    stroke: #19a88c;
+    stroke-width: 2.5;
+    stroke-dasharray: 6 4;
+}
+
+.student-score-point {
+    fill: var(--app-primary);
+    stroke: white;
+    stroke-width: 2;
+    r: 5.5px;
+}
+
+.student-kkm-point {
+    fill: white;
+    stroke: #19a88c;
+    stroke-width: 2;
+    r: 4px;
+}
+
+.student-chart .student-score-label {
+    fill: var(--app-primary-strong);
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.student-score-area {
+    fill: var(--app-primary);
+    opacity: .13;
+}
+
+/* Legend grafik */
+.student-legend {
+    justify-content: center;
+    align-items: center;
+    gap: 20px;
+    margin: 12px 0 0;
+    font-size: .9rem;
+}
+
+.student-score-key {
+    display: inline-block;
+    width: 24px;
+    border-top: 3px solid var(--app-primary);
+    margin-right: 8px;
+    vertical-align: middle;
+}
+
+.student-kkm-key {
+    display: inline-block;
+    width: 24px;
+    border-top: 2.5px dashed #19a88c;
+    margin-right: 8px;
+    vertical-align: middle;
+}
+
+.student-chart-note {
+    color: var(--app-muted);
+    font-size: .8rem;
+    margin-top: 14px;
+}
+
+/* Card bagian bawah */
+.student-bottom {
+    align-items: stretch;
+}
+
+/* Highlight pembelajaran */
+.student-focus {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: var(--app-primary-soft);
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 18px;
+}
+
+.student-focus-copy {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 7px;
+    overflow-wrap: anywhere;
+}
+
+.student-art {
+    width: 110px;
+    flex: 0 0 110px;
+}
+
+.student-art-small {
+    width: 70px;
+    flex: 0 0 70px;
+}
+
+/* Daftar pertemuan */
+.student-list-heading {
+    display: flex;
+    justify-content: space-between;
+    padding-right: 30px;
+    color: var(--app-muted);
+    font-size: .8rem;
+}
+
+.student-meeting {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 15px 0;
+    border-bottom: 1px solid var(--app-line);
+}
+
+.student-meeting:first-of-type {
+    padding-top: 0;
+}
+
+.student-meeting:last-child {
+    border: 0;
+    padding-bottom: 0;
+}
+
+.student-meeting-number {
+    font-size: .95rem;
+    font-weight: 700;
+}
+
+.student-meeting-copy {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    overflow-wrap: anywhere;
+}
+
+.student-last-score {
+    min-width: 45px;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+.student-pill-warning {
+    background: #fff1df;
+    color: #986014;
+}
+
+/* Aktivitas terbaru */
+.student-activity {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 18px;
+    border: 1px solid var(--app-line);
+    border-radius: 12px;
+    background: var(--app-bg);
+}
+
+.student-activity-top {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+}
+
+.student-activity h3 {
+    font-size: 1rem;
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.student-result {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+    color: var(--app-muted);
+}
+
+.student-result strong {
+    color: var(--app-text);
+    font-size: 1.8rem;
+    line-height: 1.2;
+}
+
+/* Aktivitas sebelumnya */
+.student-previous-title {
+    font-size: .9rem;
+    margin: 20px 0 4px;
+}
+
+.student-previous {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--app-line);
+}
+
+.student-previous strong {
+    font-size: .9rem;
+}
+
+.student-history {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: auto;
+    padding-top: 18px;
+}
+
+/* Responsive */
+@media (max-width: 575px) {
+    .student-art {
+        width: 75px;
+        flex-basis: 75px;
+    }
+
+    .student-meeting {
+        gap: 8px;
+    }
+
+    .student-chart text {
+        font-size: 12px;
+    }
+
+    .student-chart .student-score-label {
+        font-size: 13px;
+    }
+
+    .student-legend {
+        gap: 12px;
+        font-size: .8rem;
+    }
+}

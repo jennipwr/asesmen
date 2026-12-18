@@ -1,0 +1,78 @@
+/* Header dan statistik */
+.materi-header { padding: 22px 24px; border: 1px solid #DCE5FC; border-radius: 14px; background: linear-gradient(105deg, #ECF2FF, #F8FAFF 75%); }
+.materi-header-icon, .materi-stat-icon, .materi-file-icon, .materi-empty-icon, .materi-modal-icon { display: grid; place-items: center; flex-shrink: 0; }
+.materi-header-icon { width: 60px; height: 60px; border: 1px solid #D6E2FF; border-radius: 16px; background: #fff; color: var(--app-primary-strong); font-size: 1.9rem; }
+.materi-header-label { color: var(--app-primary-strong); font-size: .72rem; font-weight: 700; letter-spacing: .07em; }
+.materi-stat { padding: 18px 20px; }
+.materi-stat-icon { width: 48px; height: 48px; border-radius: 12px; background: var(--app-primary-soft); color: var(--app-primary-strong); font-size: 1.5rem; }
+.materi-stat-icon.materi-green { background: #DDFAF4; color: #08705D; }
+.materi-stat-icon.materi-orange { background: #FFF1DC; color: #94601B; }
+
+/* Pencarian dan filter */
+.materi-search { width: min(100%, 380px); }
+.materi-search-input { position: relative; min-width: 0; }
+.materi-search-input > i { position: absolute; top: 50%; left: 13px; transform: translateY(-50%); color: var(--app-muted); font-size: 1.1rem; pointer-events: none; }
+.materi-search-input .form-control { padding-left: 37px; min-height: 42px; }
+.materi-tabs { display: flex; flex-wrap: wrap; gap: 6px; padding-bottom: 12px; border-bottom: 1px solid var(--app-line); }
+.materi-tab { display: inline-flex; align-items: center; gap: 7px; padding: 8px 12px; border-radius: 8px; color: var(--app-muted); font-size: .83rem; font-weight: 600; text-decoration: none; }
+.materi-tab span { font-size: .73rem; padding: 1px 6px; border-radius: 20px; background: #EEF1F6; }
+.materi-tab.active, .materi-tab:hover { background: var(--app-primary-soft); color: var(--app-primary-strong); }
+.materi-tab.active span { background: #DCE7FF; }
+
+/* Daftar materi */
+.materi-table th, .materi-table td { padding: 14px 12px; }
+.materi-table td { font-size: .86rem; }
+.materi-table td:nth-child(1) { width: 23%; }
+.materi-table td:nth-child(2) { width: 28%; }
+.materi-table td:nth-child(4) { width: 23%; }
+.materi-meeting-label { color: var(--app-primary-strong); font-size: .7rem; font-weight: 700; letter-spacing: .035em; }
+.materi-document { display: flex; align-items: center; gap: 10px; }
+.materi-file-icon { width: 38px; height: 42px; border-radius: 9px; background: #FEEBE6; color: #B94736; font-size: 1.25rem; }
+.materi-document .small { font-size: .73rem; margin-top: 3px; }
+.materi-topic-count { font-weight: 600; }
+.materi-process-cell { min-width: 126px; }
+.materi-process-label { display: flex; align-items: center; gap: 5px; font-size: .79rem; font-weight: 600; }
+.materi-process-label i { font-size: 1rem; }
+.materi-processing { color: var(--app-primary-strong); }
+.materi-processing i { animation: materi-spin 1.6s linear infinite; }
+.materi-done { color: #08705D; }
+.materi-failed { color: #A93A22; }
+.materi-pending { color: var(--app-muted); }
+@keyframes materi-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .materi-processing i { animation: none; } }
+.materi-progress { height: 6px; min-width: 55px; background: var(--app-line); border-radius: 20px; }
+.materi-progress .progress-bar { background: var(--app-primary); border-radius: 20px; }
+.materi-pill-draft { background: #FFF1DC; color: #94601B; }
+.materi-actions { display: flex; justify-content: flex-end; gap: 7px; white-space: nowrap; }
+.materi-action { display: inline-grid; place-items: center; width: 34px; height: 34px; padding: 0; border: 0; border-radius: 8px; font-size: 1.15rem; text-decoration: none; }
+.materi-action-view { background: var(--app-primary-soft); color: var(--app-primary-strong); }
+.materi-action-view:hover { background: #DCE7FF; color: var(--app-primary-strong); }
+.materi-action-delete { background: #FEEBE6; color: #B94736; }
+.materi-action-delete:hover:not(:disabled) { background: #C44632; color: #fff; }
+.materi-action-delete:disabled { opacity: .4; cursor: not-allowed; }
+.materi-pagination .pagination { margin-bottom: 0; }
+.materi-table .materi-empty-cell { text-align: center; padding: 38px 16px; }
+.materi-empty-icon { width: 64px; height: 64px; margin: 0 auto 16px; border-radius: 50%; background: var(--app-primary-soft); color: var(--app-primary-strong); font-size: 1.8rem; }
+
+/* Modal hapus */
+.materi-modal .modal-content { border-radius: 16px; }
+.materi-modal .modal-dialog { max-width: 560px; }
+.materi-modal-icon { width: 72px; height: 72px; margin: 0 auto 18px; background: #FEEBE6; color: #C44632; border-radius: 50%; font-size: 2rem; }
+.materi-modal-warning { background: #FFF1DC; color: #94601B; }
+.materi-modal-info { padding: 16px; border: 1px solid var(--app-line); background: var(--app-bg); border-radius: 12px; }
+.materi-warning { padding: 12px 14px; border: 1px solid #F5DEC3; background: #FFF5E9; color: #89501F; border-radius: 10px; }
+.materi-delete-button { --bs-btn-color: #fff; --bs-btn-bg: #C44632; --bs-btn-border-color: #C44632; --bs-btn-hover-color: #fff; --bs-btn-hover-bg: #A93625; --bs-btn-hover-border-color: #A93625; --bs-btn-active-color: #fff; --bs-btn-active-bg: #A93625; --bs-btn-active-border-color: #A93625; --bs-btn-disabled-color: #fff; --bs-btn-disabled-bg: #C44632; --bs-btn-disabled-border-color: #C44632; }
+
+@media (max-width: 767.98px) {
+    .materi-header { padding: 16px; }
+    .materi-header-icon { width: 44px; height: 44px; font-size: 1.4rem; }
+    .materi-stat { padding: 14px; }
+    .materi-search { width: 100%; }
+    .materi-table td:nth-child(n) { width: 100%; }
+    .materi-table td[data-label] { text-align: right !important; }
+    .materi-document { justify-content: flex-end; }
+    .materi-process-label { justify-content: flex-end; }
+    .materi-process-cell { min-width: 0; max-width: 65%; }
+    .materi-table .materi-empty-cell { display: block; text-align: center; }
+    .materi-table .materi-empty-cell::before { display: none; }
+}

@@ -1,0 +1,101 @@
+.main-area:has(> .quiz-page) {
+    max-width: none;
+}
+
+.quiz-page,
+.quiz-page .quiz-answer {
+    width: 100%;
+    max-width: none;
+}
+
+.quiz-page :is(button, input, textarea) {
+    font-family: inherit;
+}
+
+.quiz-page .quiz-choice {
+    min-height: 3rem;
+    background: var(--bs-light, #f6f9fc);
+    border: 1px solid var(--bs-border-color, #dce4ef);
+    color: inherit;
+    font-family: inherit;
+    font-size: 1rem;
+    white-space: normal;
+}
+
+.quiz-page .quiz-choice:hover {
+    border-color: var(--bs-primary);
+}
+
+.quiz-page .btn-check:checked + .quiz-choice {
+    background: var(--bs-primary-bg-subtle, #dfe7ff);
+    border-color: var(--bs-primary);
+    color: var(--bs-primary-text-emphasis, #253666);
+    font-weight: 600;
+}
+
+.quiz-page .btn-check:focus-visible + .quiz-choice {
+    outline: 2px solid var(--bs-primary);
+    outline-offset: 2px;
+}
+
+.quiz-page .quiz-letter {
+    width: 1.9rem;
+    height: 1.9rem;
+}
+
+.quiz-page progress {
+    height: .65rem;
+    accent-color: var(--bs-primary);
+}
+
+.quiz-page .quiz-nav {
+    grid-template-columns: repeat(5, minmax(0, 2.65rem));
+}
+
+.quiz-page .quiz-number {
+    min-height: 2.65rem;
+    font-size: .95rem;
+}
+
+.quiz-page .quiz-number.is-answered {
+    background: var(--bs-primary-bg-subtle, #dfe7ff);
+    border-color: rgba(var(--bs-primary-rgb), .4);
+    color: var(--bs-primary-text-emphasis, #253666);
+}
+
+.quiz-page .quiz-number.is-current,
+.quiz-page .quiz-primary {
+    --bs-btn-color: #fff;
+    --bs-btn-bg: var(--bs-primary);
+    --bs-btn-border-color: var(--bs-primary);
+    --bs-btn-hover-color: #fff;
+    --bs-btn-hover-bg: #4e73dd;
+    --bs-btn-hover-border-color: #4e73dd;
+    --bs-btn-active-color: #fff;
+    --bs-btn-active-bg: #4264cc;
+    --bs-btn-active-border-color: #4264cc;
+    --bs-btn-disabled-color: #fff;
+    --bs-btn-disabled-bg: var(--bs-primary);
+    --bs-btn-disabled-border-color: var(--bs-primary);
+    --bs-btn-focus-shadow-rgb: var(--bs-primary-rgb);
+
+    background: var(--bs-btn-bg);
+    border-color: var(--bs-btn-border-color);
+    color: var(--bs-btn-color);
+}
+
+.quiz-page .quiz-number.is-current:hover,
+.quiz-page .quiz-primary:hover {
+    background: var(--bs-btn-hover-bg);
+    border-color: var(--bs-btn-hover-border-color);
+    color: var(--bs-btn-hover-color);
+}
+
+.quiz-page [hidden] {
+    display: none !important;
+}
+
+@media (min-width: 1200px) {
+    .quiz-page #quiz-aktif > .row > :first-child { width: 72%; }
+    .quiz-page #quiz-aktif > .row > :last-child { width: 28%; }
+}

@@ -1,0 +1,42 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
+class JawabanMahasiswa extends Model
+{
+    protected $table = 'jawaban_mahasiswa';
+
+    protected $primaryKey = 'id_jawaban';
+
+    protected $fillable = [
+        'id_soal_percobaan',
+        'id_opsi_dipilih',
+        'jawaban_dipilih_snapshot',
+        'is_benar',
+        'tingkat_keyakinan',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'id_jawaban' => 'integer',
+            'id_soal_percobaan' => 'integer',
+            'id_opsi_dipilih' => 'integer',
+            'is_benar' => 'boolean',
+            'tingkat_keyakinan' => 'integer',
+        ];
+    }
+
+    public function soalPercobaan(): BelongsTo
+    {
+        return $this->belongsTo(SoalPercobaan::class, 'id_soal_percobaan', 'id_soal_percobaan');
+    }
+
+    public function opsi(): BelongsTo
+    {
+        return $this->belongsTo(OpsiSoal::class, 'id_opsi_dipilih', 'id_opsi');
+    }
+}

@@ -1,0 +1,13 @@
+<?php
+
+namespace Database\Seeders;
+
+use Illuminate\Database\Seeder;
+
+class DatabaseSeeder extends Seeder
+{
+    public function run(): void
+    {
+        $this->command?->info('Akun dan data demo sudah disertakan di database/schema/asesmen.sql.');
+    }
+}

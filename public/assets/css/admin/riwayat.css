@@ -1,0 +1,219 @@
+/* Header dan navigasi */
+.riwayat-page .riwayat-header {
+    padding: 22px 24px;
+    background: linear-gradient(105deg, #ECF2FF, #F8FAFF 75%);
+    border: 1px solid #DCE5FC;
+    border-radius: 14px;
+}
+
+.riwayat-page .riwayat-header-icon {
+    display: grid;
+    place-items: center;
+    flex: 0 0 60px;
+    height: 60px;
+    background: #fff;
+    color: var(--app-primary-strong);
+    border: 1px solid #D6E2FF;
+    border-radius: 16px;
+    font-size: 1.9rem;
+}
+
+.riwayat-page .riwayat-header-label {
+    color: var(--app-primary-strong);
+    font-size: .72rem;
+    font-weight: 700;
+    letter-spacing: .07em;
+}
+
+.riwayat-page .riwayat-back {
+    display: grid;
+    place-items: center;
+    flex: 0 0 40px;
+    height: 40px;
+    background: #fff;
+    color: var(--app-text);
+    border: 1px solid var(--app-line);
+    border-radius: 10px;
+    font-size: 1.25rem;
+}
+
+.riwayat-page .riwayat-back:hover {
+    background: var(--app-primary-soft);
+    color: var(--app-primary-strong);
+}
+
+.riwayat-page .breadcrumb { overflow-wrap: anywhere; }
+.riwayat-page .riwayat-avatar { width: 42px; height: 42px; }
+.riwayat-page .riwayat-profile { width: 62px; height: 62px; font-size: 1.6rem; }
+
+/* Ringkasan dan tabel */
+.riwayat-page .riwayat-stat-icon,
+.riwayat-page .riwayat-nomor {
+    display: grid;
+    place-items: center;
+    flex: 0 0 42px;
+    height: 42px;
+    border-radius: 11px;
+    background: var(--app-primary-soft);
+    color: var(--app-primary-strong);
+    font-size: 1.35rem;
+}
+
+.riwayat-page .riwayat-stat-nilai {
+    color: var(--app-text);
+    font-size: clamp(1.45rem, 2.4vw, 1.9rem);
+    line-height: 1.3;
+    font-variant-numeric: tabular-nums;
+}
+
+.riwayat-page .riwayat-nomor { font-size: .95rem; font-weight: 700; }
+.riwayat-page .form-label { font-size: .85rem; font-weight: 600; }
+.riwayat-page .form-control,
+.riwayat-page .form-select { min-height: 44px; }
+.riwayat-page .input-group-text { border-color: var(--app-line); color: var(--app-muted); }
+
+.riwayat-page .table th,
+.riwayat-page .table td { padding: 13px 12px; }
+
+.riwayat-page .table thead th:first-child { border-radius: 8px 0 0 8px; }
+.riwayat-page .table thead th:last-child { border-radius: 0 8px 8px 0; }
+
+.riwayat-page .riwayat-progress-cell { min-width: 130px; max-width: 210px; }
+.riwayat-page .riwayat-meter {
+    display: block;
+    appearance: none;
+    width: 100%;
+    height: 8px;
+    border: 0;
+    border-radius: 20px;
+    overflow: hidden;
+    color: var(--app-primary);
+    background: var(--app-line);
+}
+
+.riwayat-page .riwayat-meter::-webkit-progress-bar { background: var(--app-line); border-radius: 20px; }
+.riwayat-page .riwayat-meter::-webkit-progress-value { background: currentColor; border-radius: 20px; }
+.riwayat-page .riwayat-meter::-moz-progress-bar { background: currentColor; border-radius: 20px; }
+.riwayat-page .meter-success { color: #159B83; }
+.riwayat-page .meter-warning { color: #D99022; }
+
+.riwayat-page .riwayat-pagination .pagination {
+    --bs-pagination-color: var(--app-primary);
+    --bs-pagination-border-color: var(--app-line);
+    --bs-pagination-hover-bg: var(--app-primary-soft);
+    --bs-pagination-hover-color: var(--app-primary-strong);
+    --bs-pagination-active-bg: var(--app-primary);
+    --bs-pagination-active-border-color: var(--app-primary);
+    --bs-pagination-disabled-bg: var(--app-bg);
+    --bs-pagination-disabled-border-color: var(--app-line);
+    margin: 0;
+}
+
+.riwayat-page .riwayat-empty { padding: 40px 12px; text-align: center; }
+.riwayat-page .riwayat-empty > i {
+    display: grid;
+    place-items: center;
+    width: 60px;
+    height: 60px;
+    margin: 0 auto 12px;
+    border-radius: 50%;
+    font-size: 1.7rem;
+    background: var(--app-primary-soft);
+    color: var(--app-primary-strong);
+}
+
+/* Status dan accordion pertemuan */
+.riwayat-page .riwayat-pill {
+    display: inline-flex;
+    align-items: center;
+    width: fit-content;
+    font-size: .76rem;
+    font-weight: 600;
+    border-radius: 99px;
+    padding: .35rem .65rem;
+}
+
+.riwayat-page .riwayat-success { color: #08705D; background: #DDFAF4; }
+.riwayat-page .riwayat-warning { color: #805600; background: #FFF1D6; }
+.riwayat-page .riwayat-danger { color: #A93A22; background: #FEEBE6; }
+.riwayat-page .riwayat-biru { color: var(--app-primary-strong); background: var(--app-primary-soft); }
+.riwayat-page .riwayat-muted { color: #566278; background: #EEF1F6; }
+
+.riwayat-page .riwayat-pertemuan { scroll-margin-top: 85px; overflow: hidden; }
+.riwayat-page .riwayat-pertemuan-head {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 18px 22px;
+    cursor: pointer;
+    list-style: none;
+}
+
+.riwayat-page .riwayat-pertemuan-head::-webkit-details-marker { display: none; }
+.riwayat-page .riwayat-pertemuan-head:hover { background: #F8FAFF; }
+.riwayat-page .riwayat-pertemuan[open] > summary {
+    background: #F8FAFF;
+    border-bottom: 1px solid var(--app-line);
+}
+
+.riwayat-page .riwayat-pertemuan-nama { flex: 1; }
+.riwayat-page .riwayat-pertemuan-nilai { min-width: 96px; text-align: right; }
+.riwayat-page .riwayat-chevron { color: var(--app-muted); font-size: 1.2rem; flex-shrink: 0; }
+.riwayat-page details[open] > summary .riwayat-chevron { transform: rotate(180deg); }
+.riwayat-page .riwayat-pertemuan-body { padding: 16px 22px; }
+.riwayat-page summary:focus-visible { outline: 2px solid var(--app-primary); outline-offset: -3px; }
+
+/* Analisis hasil dan tinjauan jawaban */
+.riwayat-page .riwayat-mastery + .riwayat-mastery {
+    border-top: 1px solid var(--app-line);
+    padding-top: 16px;
+}
+
+.riwayat-page .riwayat-cbm-table th,
+.riwayat-page .riwayat-cbm-table td { padding: 10px 8px; }
+
+.riwayat-page .riwayat-cbm-count {
+    display: inline-grid;
+    place-items: center;
+    min-width: 48px;
+    min-height: 38px;
+    border-radius: 9px;
+    font-size: 1.05rem;
+    font-weight: 700;
+}
+
+.riwayat-page .riwayat-info {
+    background: #F8FAFF;
+    border: 1px solid var(--app-line);
+    border-radius: 10px;
+    padding: 12px 14px;
+}
+
+.riwayat-page .riwayat-review {
+    border: 1px solid var(--app-line);
+    border-radius: 12px;
+    padding: 18px;
+}
+
+.riwayat-page .riwayat-opsi {
+    background: var(--app-bg);
+    border: 1px solid var(--app-line);
+    padding: 10px 14px;
+    border-radius: 9px;
+}
+
+.riwayat-page .review-benar { background: #E9FAF5; border-color: #A6DFD0; }
+.riwayat-page .review-salah { background: #FFF0EC; border-color: #F4B8A8; }
+
+@media (max-width: 767.98px) {
+    .riwayat-page .riwayat-header { padding: 16px; }
+    .riwayat-page .riwayat-header-icon { flex-basis: 44px; height: 44px; font-size: 1.4rem; }
+    .riwayat-page .riwayat-pertemuan-head { padding: 14px; gap: 10px; flex-wrap: wrap; }
+    .riwayat-page .riwayat-pertemuan-nama { flex: 1 1 calc(100% - 54px); }
+    .riwayat-page .riwayat-pertemuan-nilai { margin-left: 52px; text-align: left; margin-right: auto; }
+    .riwayat-page .riwayat-pertemuan-body { padding: 12px; }
+    .riwayat-page .table-stack td { padding: 8px 12px; }
+    .riwayat-page .table-stack td.text-end { justify-content: flex-end; }
+    .riwayat-page .riwayat-progress-cell { width: 55%; }
+    .riwayat-page .riwayat-review { padding: 12px; }
+}

@@ -1,0 +1,108 @@
+/* Header dan tahapan unggah */
+#materi-demo .materi-back { display: grid; place-items: center; flex: 0 0 40px; height: 40px; background: #fff; color: var(--app-text); border: 1px solid var(--app-line); border-radius: 10px; font-size: 1.2rem; }
+#materi-demo .materi-back:hover { background: var(--app-primary-soft); color: var(--app-primary-strong); }
+#materi-demo .materi-page-header {
+  display: flex; align-items: center; gap: 16px; padding: 22px 24px;
+  background: linear-gradient(105deg, #ecf2ff, #f8faff 75%);
+  border: 1px solid #dce5fc; border-radius: 14px;
+}
+#materi-demo .materi-header-icon {
+  display: grid; place-items: center; flex: 0 0 60px; height: 60px;
+  background: #fff; color: var(--app-primary-strong); border: 1px solid #d6e2ff;
+  border-radius: 16px; font-size: 1.9rem;
+}
+#materi-demo .materi-eyebrow { color: var(--app-primary-strong); font-size: .72rem; font-weight: 700; letter-spacing: .07em; }
+#materi-demo .materi-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+#materi-demo .materi-step { width: 100%; text-align: left; color: var(--app-text); display: flex; align-items: center; gap: 12px; height: 100%; padding: 12px 16px; border: 1px solid var(--app-line); border-radius: 12px; }
+#materi-demo .materi-step.bg-light-primary { background: var(--app-primary-soft, #ecf2ff) !important; border-color: #b9cbff !important; }
+#materi-demo .materi-step.bg-light-primary .materi-step-number { background: #5d87ff !important; color: #fff !important; }
+#materi-demo .materi-step-number { display: grid; place-items: center; flex: 0 0 36px; height: 36px; border-radius: 10px; font-weight: 700; }
+#materi-demo .materi-step-desc { font-size: .76rem; color: var(--app-muted); margin-top: 3px; }
+#materi-demo .materi-step-done { border-color: #bde9dd; background: #f0fbf7 !important; }
+#materi-demo .materi-step:not(:disabled) { cursor: pointer; transition: border-color .15s, background-color .15s; }
+#materi-demo .materi-step:not(:disabled):hover { border-color: #8ba8f7; }
+#materi-demo .materi-step:focus-visible { outline: 2px solid var(--app-primary); outline-offset: 2px; }
+#materi-demo .materi-step:disabled { cursor: default; opacity: 1; }
+#materi-demo .materi-step-done .materi-step-number { background: #ddfaf4 !important; color: #08705d !important; }
+
+/* Form pertemuan */
+#materi-demo .materi-form-card { border-radius: 14px; }
+#materi-demo .materi-section-heading { display: flex; align-items: center; gap: 12px; }
+#materi-demo .materi-section-icon { display: grid; place-items: center; flex: 0 0 44px; height: 44px; background: var(--app-primary-soft); color: var(--app-primary-strong); border-radius: 12px; font-size: 1.45rem; }
+#materi-demo .materi-section-divider { padding-top: 20px; border-top: 1px solid var(--app-line); }
+
+#materi-demo .materi-judul-input { min-height: 46px; }
+#materi-demo .materi-picker { position: relative; }
+#materi-demo .materi-picker [hidden], #materi-demo [data-picker-error][hidden] { display: none !important; }
+#materi-demo .materi-picker-trigger {
+  display: flex; align-items: center; gap: 10px; width: 100%; min-height: 46px;
+  padding: 10px 13px; background: #fff; border: 1px solid var(--app-line);
+  border-radius: 9px; color: var(--app-text); text-align: left;
+}
+#materi-demo .materi-picker-trigger:focus-visible, #materi-demo .materi-picker-trigger[aria-expanded="true"] { border-color: var(--app-primary); outline: 2px solid #e2eaff; }
+#materi-demo .materi-picker-trigger.is-invalid { border-color: var(--bs-danger, #fa896b); }
+#materi-demo .materi-picker-trigger:disabled { background: #f1f4f8; cursor: not-allowed; }
+#materi-demo .materi-picker-icon { color: var(--app-primary-strong); font-size: 1.2rem; }
+#materi-demo .materi-picker-value { flex: 1; min-width: 0; font-size: .9rem; }
+#materi-demo .materi-picker-chevron { color: var(--app-muted); transition: transform .15s; }
+#materi-demo .materi-picker-trigger[aria-expanded="true"] .materi-picker-chevron { transform: rotate(180deg); }
+#materi-demo .materi-picker-panel {
+  position: absolute; top: calc(100% + 8px); left: 0; z-index: 1050;
+  width: max(100%, 350px); max-width: min(420px, calc(100vw - 48px));
+  padding: 6px; background: #fff; border: 1px solid var(--app-line);
+  border-radius: 12px; box-shadow: 0 10px 28px rgba(42, 53, 71, .13);
+}
+#materi-demo .materi-picker-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 12px; border-bottom: 1px solid var(--app-line); font-size: .82rem; }
+#materi-demo .materi-picker-head > span { color: var(--app-muted); font-size: .72rem; }
+#materi-demo .materi-picker-list { max-height: 284px; overflow-y: auto; overscroll-behavior: contain; padding: 4px 0; }
+#materi-demo .materi-picker-option { display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px; text-align: left; background: transparent; border: 0; border-radius: 8px; color: var(--app-text); }
+#materi-demo .materi-picker-option:not(:disabled):hover, #materi-demo .materi-picker-option:focus-visible, #materi-demo .materi-picker-option.is-selected { background: var(--app-primary-soft); outline: none; }
+#materi-demo .materi-picker-option:disabled { cursor: not-allowed; background: #f8f9fb; }
+#materi-demo .materi-picker-number { flex: 0 0 28px; color: var(--app-primary-strong); font-size: .84rem; font-weight: 700; }
+#materi-demo .materi-picker-description { flex: 1; min-width: 0; }
+#materi-demo .materi-picker-name { display: block; font-size: .86rem; font-weight: 600; overflow-wrap: anywhere; }
+#materi-demo .materi-picker-status { display: block; margin-top: 2px; font-size: .72rem; }
+#materi-demo .status-terisi, #materi-demo .materi-picker-option:disabled .materi-picker-number { color: var(--app-muted); }
+#materi-demo .status-kosong { color: #a06a25; }
+#materi-demo .status-baru { color: #08705d; }
+#materi-demo .materi-picker-mark { color: var(--app-primary-strong); visibility: hidden; }
+#materi-demo .materi-picker-option:disabled .materi-picker-mark { color: var(--app-muted); visibility: visible; }
+#materi-demo .materi-picker-option.is-selected .materi-picker-mark { visibility: visible; }
+
+/* Dropzone */
+#materi-demo .materi-dropzone {
+  --drop-accent: var(--bs-primary, #5d87ff);
+  display: flex; flex-direction: column; justify-content: center;
+  width: 100%; min-height: 13rem; padding: 20px clamp(1rem, 4vw, 3rem);
+  text-align: center; border: 1.5px dashed #a9bdf1; border-radius: 14px;
+  background: #f8faff; transition: background-color .18s ease, border-color .18s ease;
+}
+#materi-demo .materi-dropzone--aktif { border-color: var(--drop-accent); background: #eaf0ff; }
+#materi-demo .materi-dropzone:focus-within { border-color: var(--drop-accent); }
+#materi-demo .materi-dropzone__isi { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+#materi-demo .materi-dropzone__isi > .d-flex { flex-direction: column; gap: 10px !important; }
+#materi-demo .materi-dropzone__ikon { display: grid; place-items: center; flex: 0 0 auto; width: 54px; height: 54px; border: 1px solid #d6e2ff; border-radius: 15px; background: #e9efff; color: #4669ce; font-size: 1.65rem; }
+#materi-demo .materi-dropzone__berkas { display: flex; align-items: center; gap: .75rem; width: fit-content; max-width: min(100%, 28rem); margin: 1rem auto 0; padding: .75rem 1rem; text-align: left; border: 1px solid #d9e4fb; border-radius: .75rem; background: #fff; }
+#materi-demo .materi-dropzone__berkas > i { font-size: 1.4rem; }
+#materi-demo .materi-file-ready { display: flex; align-items: center; gap: 12px; padding: 16px; border: 1px solid #cce9e0; border-radius: 12px; background: #f4fbf9; }
+#materi-demo .materi-file-ready .materi-section-icon { color: #08705d; background: #ddfaf4; }
+#materi-demo .materi-extraction-modal { max-width: 28rem; border-radius: 16px; }
+#materi-demo .materi-extraction-icon { display: grid; place-items: center; width: 72px; height: 72px; margin: 0 auto 18px; border-radius: 50%; background: var(--app-primary-soft); }
+#materi-demo [data-ekstraksi-progres] { height: 9px; border-radius: 99px; }
+
+@media (max-width: 767.98px) {
+  #materi-demo .materi-page-header { padding: 16px; }
+  #materi-demo .materi-header-icon { flex-basis: 46px; height: 46px; font-size: 1.4rem; }
+  #materi-demo .materi-step { padding: 10px; gap: 8px; }
+  #materi-demo .materi-step-number { flex-basis: 28px; height: 28px; }
+  #materi-demo .materi-step-desc { display: none; }
+}
+@media (max-width: 575.98px) {
+  #materi-demo .materi-steps { gap: 6px; }
+  #materi-demo .materi-step { flex-direction: column; align-items: flex-start; }
+  #materi-demo .materi-step-number { flex: none; width: 28px; }
+  #materi-demo .materi-dropzone { min-height: 12rem; padding: 16px; }
+}
+@media (prefers-reduced-motion: reduce) { #materi-demo .materi-dropzone { transition: none; } }
+
+@media (max-width: 575.98px) { #materi-demo .materi-picker-panel { width: 100%; max-width: none; } }

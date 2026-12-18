@@ -1,0 +1,28 @@
+/* Pengaturan latihan */
+#materi-demo .materi-kkm-panel { padding: 16px; background: #f8faff; border: 1px solid var(--app-line); border-radius: 12px; }
+#materi-demo .materi-kkm-label { font-size: .95rem; }
+#materi-demo .materi-kkm-angka { width: 5.25rem; padding: .25rem .5rem; font-size: 1.2rem; font-weight: 700; text-align: end; }
+#materi-demo .materi-kkm-range {
+  --kkm-progress: 70%;
+  --kkm-track: linear-gradient(to right, #5d87ff 0%, #5d87ff var(--kkm-progress), #e2e8f3 var(--kkm-progress), #e2e8f3 100%);
+  height: 34px; margin-top: 10px; padding: 0; cursor: pointer;
+  appearance: none; -webkit-appearance: none; background: transparent;
+}
+#materi-demo .materi-kkm-range::-webkit-slider-runnable-track { height: 10px; border-radius: 99px; background: var(--kkm-track); }
+#materi-demo .materi-kkm-range::-moz-range-track { height: 10px; border-radius: 99px; background: var(--kkm-track); }
+#materi-demo .materi-kkm-range::-webkit-slider-thumb { appearance: none; -webkit-appearance: none; width: 24px; height: 24px; margin-top: -7px; border: 3px solid #fff; border-radius: 50%; background: #416be0; box-shadow: 0 0 0 1px #5d87ff, 0 2px 5px #416be033; }
+#materi-demo .materi-kkm-range::-moz-range-thumb { width: 18px; height: 18px; border: 3px solid #fff; border-radius: 50%; background: #416be0; box-shadow: 0 0 0 1px #5d87ff, 0 2px 5px #416be033; }
+#materi-demo .materi-kkm-range:focus-visible { outline: 2px solid #8ba8f7; outline-offset: 3px; border-radius: 8px; }
+#materi-demo .materi-kkm-range:active { cursor: grabbing; }
+#materi-demo .materi-kkm-range:disabled { cursor: default; }
+#materi-demo .materi-kkm-tanda { display: none; }
+#materi-demo .materi-kkm-panel p { margin-bottom: 0 !important; }
+#materi-demo .materi-latihan-switch { border-bottom: 1px solid var(--app-line); }
+#materi-demo .materi-latihan-switch .form-check-input { float: none; flex: 0 0 auto; width: 2.5rem; height: 1.25rem; cursor: pointer; }
+#materi-demo .materi-latihan-switch .form-check-input:checked { border-color: var(--bs-primary, #5d87ff); background-color: var(--bs-primary, #5d87ff); }
+#materi-demo .materi-latihan-switch .form-check-input:disabled { cursor: not-allowed; }
+#materi-demo .materi-kuota-summary { background: var(--app-primary-soft); color: var(--app-primary-strong); border-radius: 10px; padding: 12px 16px; }
+#materi-demo [data-hasil] .table-responsive { border: 1px solid var(--app-line); border-radius: 10px; }
+#materi-demo [data-hasil] .table { margin-bottom: 0 !important; }
+#materi-demo [data-hasil] td:first-child { font-weight: 600; }
+#materi-demo [data-hasil] td:nth-child(3), #materi-demo [data-hasil] td:nth-child(4) { white-space: nowrap; }

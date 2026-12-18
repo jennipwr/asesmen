@@ -1,0 +1,435 @@
+@extends('layouts.index')
+@section('title', 'Pertemuan & Pengelolaan Materi')
+
+@section('ExtraCSS')
+  <link rel="stylesheet" href="{{ asset('assets/css/materi-upload.css') }}?v=6">
+  <link rel="stylesheet" href="{{ asset('assets/css/materi-latihan.css') }}?v=4">
+@endsection
+
+@section('content')
+@php
+  // Kompatibel dengan controller lama yang belum menggunakan withCount('materi').
+  if ($pertemuan->contains(fn ($p) => !array_key_exists('materi_count', $p->getAttributes()))) {
+    $pertemuan->loadCount('materi');
+  }
+  $pertemuan = $pertemuan->keyBy('nomor_pertemuan');
+  $terpakai = $pertemuan->filter(fn ($p) => (int) $p->materi_count > 0)->keys();
+  $jumlahTersedia = collect(range(1, 16))->reject(fn ($nomor) => $terpakai->contains($nomor))->count();
+@endphp
+<div id="materi-demo" data-ekstraksi="{{ route('materi.demo.ekstraksi') }}" data-buang="{{ route('materi.demo.buang') }}" data-mulai="{{ route('materi.demo.mulai') }}" data-kembali="{{ route('materi.index') }}">
+  <div class="d-flex align-items-center gap-3 mb-3">
+    <a class="btn-back materi-back" href="{{ route('materi.index') }}" aria-label="Kembali ke Pertemuan dan Materi"><i class="ti ti-chevron-left"></i></a>
+    <nav aria-label="Lokasi halaman">
+      <ol class="breadcrumb small mb-0">
+        <li class="breadcrumb-item"><a href="{{ route('materi.index') }}">Pertemuan &amp; Materi</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Unggah Materi</li>
+      </ol>
+    </nav>
+  </div>
+  <header class="materi-page-header mb-4">
+    <div class="materi-header-icon"><i class="ti ti-file-upload" aria-hidden="true"></i></div>
+    <div class="minw0">
+      <div class="materi-eyebrow mb-1">MANAJEMEN PEMBELAJARAN</div>
+      <h1 class="h3 mb-1">Unggah Materi</h1>
+      <p class="text-muted mb-0">Siapkan materi, atur latihan, dan bentuk bank soal pertemuan.</p>
+    </div>
+  </header>
+
+  <div class="alert alert-danger d-none" data-error role="alert"></div>
+
+  <ol class="materi-steps list-unstyled mb-4" aria-label="Tahapan pengelolaan materi">
+    @foreach ([
+      1 => ['Unggah materi', 'Informasi dan dokumen'],
+      2 => ['Atur latihan', 'Topik, kuota dan KKM'],
+      3 => ['Bentuk bank soal', 'Siapkan soal latihan'],
+    ] as $urutan => $tahap)
+      <li data-tahap="{{ $urutan }}" @if ($urutan === 1) aria-current="step" @endif>
+        <button type="button" class="materi-step {{ $urutan === 1 ? 'bg-light-primary border-primary' : 'bg-white' }}" data-tahap-kartu @disabled($urutan !== 1)>
+          <span class="materi-step-number {{ $urutan === 1 ? 'bg-primary text-white' : 'bg-light text-dark' }}" data-tahap-nomor>{{ $urutan }}</span>
+          <div class="minw0">
+            <div class="small fw-semibold">{{ $tahap[0] }}</div>
+            <div class="materi-step-desc">{{ $tahap[1] }}</div>
+          </div>
+        </button>
+      </li>
+    @endforeach
+  </ol>
+
+  <div class="row g-3 mb-4">
+    <div class="col-12" data-informasi>
+      <section class="card materi-form-card h-100 mb-0">
+        <div class="card-body p-3 p-lg-4">
+          <div class="materi-section-heading mb-4">
+            <span class="materi-section-icon" aria-hidden="true">
+              <i class="ti ti-calendar-event fs-5"></i>
+            </span>
+            <div>
+              <h2 class="h5 mb-1">Informasi pertemuan</h2>
+              <p class="small text-muted mb-0">Tentukan pertemuan untuk materi ini.</p>
+            </div>
+          </div>
+
+          <form
+            id="unggah-materi"
+            action="{{ route('materi.demo.ekstraksi') }}"
+            method="POST"
+            enctype="multipart/form-data"
+          >
+            @csrf
+
+            <div class="row g-3 mb-4">
+              <div class="col-sm-4">
+                <label class="form-label" for="nomor-pertemuan">Pertemuan ke- <span class="text-danger">*</span></label>
+                <div class="materi-picker" data-pertemuan-picker>
+                  <select class="form-select" id="nomor-pertemuan" name="nomor_pertemuan" aria-describedby="petunjuk-pertemuan" required @disabled($jumlahTersedia === 0)>
+                    <option value="" selected disabled>Pilih pertemuan</option>
+                    @for ($nomor = 1; $nomor <= 16; $nomor++)
+                      @php
+                        $item = $pertemuan->get($nomor);
+                        $terisi = $terpakai->contains($nomor);
+                      @endphp
+                      <option value="{{ $nomor }}" data-judul="{{ $item?->judul_pertemuan }}" data-status="{{ $terisi ? 'terisi' : ($item ? 'kosong' : 'baru') }}" @disabled($terisi)>
+                        Pertemuan {{ str_pad((string) $nomor, 2, '0', STR_PAD_LEFT) }}{{ $terisi ? ' — Sudah terisi' : ($item ? ' — Belum ada materi' : '') }}
+                      </option>
+                    @endfor
+                  </select>
+                  <button type="button" class="materi-picker-trigger" id="pilih-pertemuan" data-picker-trigger aria-expanded="false" aria-controls="daftar-pilihan-pertemuan" aria-label="Pilih pertemuan" aria-describedby="petunjuk-pertemuan" hidden>
+                    <i class="ti ti-calendar-event materi-picker-icon" aria-hidden="true"></i>
+                    <span class="materi-picker-value" data-picker-value>Pilih pertemuan</span>
+                    <i class="ti ti-chevron-down materi-picker-chevron" aria-hidden="true"></i>
+                  </button>
+                  <div class="materi-picker-panel" id="daftar-pilihan-pertemuan" data-picker-panel role="group" aria-label="Daftar pilihan pertemuan" hidden>
+                    <div class="materi-picker-head">
+                      <strong>Pilih pertemuan</strong>
+                      <span>{{ $jumlahTersedia }} dapat dipilih</span>
+                    </div>
+                    <div class="materi-picker-list">
+                      @for ($nomor = 1; $nomor <= 16; $nomor++)
+                        @php
+                          $item = $pertemuan->get($nomor);
+                          $terisi = $terpakai->contains($nomor);
+                        @endphp
+                        <button type="button" class="materi-picker-option" data-picker-option="{{ $nomor }}" @disabled($terisi)>
+                          <span class="materi-picker-number">{{ str_pad((string) $nomor, 2, '0', STR_PAD_LEFT) }}</span>
+                          <span class="materi-picker-description">
+                            <span class="materi-picker-name">{{ $item?->judul_pertemuan ?: 'Pertemuan '.str_pad((string) $nomor, 2, '0', STR_PAD_LEFT) }}</span>
+                            <span class="materi-picker-status {{ $terisi ? 'status-terisi' : ($item ? 'status-kosong' : 'status-baru') }}">{{ $terisi ? 'Sudah memiliki materi' : ($item ? 'Belum ada materi' : 'Belum dibuat') }}</span>
+                          </span>
+                          <i class="ti {{ $terisi ? 'ti-lock' : 'ti-check' }} materi-picker-mark" aria-hidden="true"></i>
+                        </button>
+                      @endfor
+                    </div>
+                  </div>
+                </div>
+                <div class="small text-danger mt-1" data-picker-error hidden>Pilih nomor pertemuan terlebih dahulu.</div>
+                <div class="form-text" id="petunjuk-pertemuan">Satu pertemuan hanya dapat memiliki satu materi.</div>
+              </div>
+              <div class="col-sm-8">
+                <label class="form-label" for="judul-pertemuan">Nama pertemuan <span class="text-danger">*</span></label>
+                <input class="form-control materi-judul-input" id="judul-pertemuan" name="judul_pertemuan" maxlength="200" placeholder="Contoh: Pemodelan Proses Bisnis" required>
+              </div>
+            </div>
+
+            @if ($jumlahTersedia === 0)
+              <div class="alert alert-warning mb-4">Semua pertemuan sudah memiliki materi. Hapus materi yang tidak diperlukan sebelum mengunggah kembali.</div>
+            @endif
+
+            <div class="materi-section-heading materi-section-divider mb-3">
+              <span class="materi-section-icon"><i class="ti ti-file-text" aria-hidden="true"></i></span>
+              <div>
+                <h3 class="h5 mb-1">Materi pembelajaran</h3>
+                <p class="small text-muted mb-0">Pilih satu dokumen sumber pembelajaran.</p>
+              </div>
+            </div>
+
+            <div data-pilih-berkas>
+              <div class="materi-dropzone" data-dropzone>
+                <div class="materi-dropzone__isi">
+                  <div class="d-flex align-items-center gap-3">
+                    <span class="materi-dropzone__ikon" aria-hidden="true">
+                      <i class="ti ti-file-upload"></i>
+                    </span>
+                    <div>
+                      <p class="fw-semibold text-dark mb-1" data-dropzone-petunjuk>
+                        Seret dan lepas berkas di sini
+                      </p>
+                      <p class="small text-muted mb-0" id="ketentuan-berkas-materi">
+                        PDF atau PPTX · Maksimal 20 MB
+                      </p>
+                    </div>
+                  </div>
+
+                  <div class="materi-dropzone__pilih">
+                    <input
+                      id="berkas-materi"
+                      name="file"
+                      type="file"
+                      class="btn-check"
+                      accept=".pdf,.pptx"
+                      aria-describedby="ketentuan-berkas-materi"
+                      required
+                    >
+                    <label class="btn btn-outline-primary" for="berkas-materi" data-label-berkas>
+                      Pilih berkas
+                    </label>
+                  </div>
+                </div>
+
+                <div aria-live="polite">
+                  <div class="materi-dropzone__berkas d-none" data-ringkasan-berkas>
+                    <i class="ti ti-file-check text-primary" aria-hidden="true"></i>
+                    <div class="minw0">
+                      <p class="small fw-semibold text-break mb-0" data-berkas-dipilih></p>
+                      <p class="small text-muted mb-0" data-ukuran-berkas></p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mt-3">
+                <p class="small text-muted mb-0">Setelah diunggah, materi akan langsung diproses.</p>
+                <button class="btn btn-primary" type="submit" @disabled($jumlahTersedia === 0)>
+                  <i class="ti ti-upload me-1" aria-hidden="true"></i>
+                  Unggah materi
+                </button>
+              </div>
+            </div>
+
+            <div class="d-none" data-berkas-siap>
+              <div class="materi-file-ready">
+                <div class="materi-section-icon"><i class="ti ti-file-check" aria-hidden="true"></i></div>
+                <div class="minw0 flex-grow-1">
+                  <strong class="d-block text-break mb-1" data-nama-berkas></strong>
+                  <span class="pill pill-success"><i class="ti ti-check me-1"></i>Ekstraksi demo selesai</span>
+                </div>
+              </div>
+              <p class="small text-muted mt-2 mb-0">Materi disimpan saat pembentukan bank soal dimulai.</p>
+              <div class="d-flex flex-wrap gap-2 mt-3">
+                <a class="btn btn-sm btn-outline-primary d-none" data-preview-pdf target="_blank" rel="noopener noreferrer"><i class="ti ti-eye me-1"></i> Buka PDF</a>
+                <button type="button" class="btn btn-sm btn-light d-none" data-ubah-materi><i class="ti ti-edit me-1"></i> Ubah materi</button>
+                <button type="button" class="btn btn-sm btn-primary d-none" data-lanjut-latihan>Lanjut ke pengaturan <i class="ti ti-chevron-right"></i></button>
+              </div>
+            </div>
+          </form>
+        </div>
+      </section>
+    </div>
+
+    <div class="col-lg-5 d-none" data-pengaturan>
+      <section class="card materi-form-card h-100 mb-0">
+        <div class="card-body d-flex flex-column p-3 p-lg-4">
+          <div class="materi-section-heading mb-4">
+            <span class="materi-section-icon"><i class="ti ti-adjustments" aria-hidden="true"></i></span>
+            <div>
+              <h2 class="h5 mb-1">Pengaturan latihan</h2>
+              <p class="small text-muted mb-0">Tentukan kuota dan batas penguasaan.</p>
+            </div>
+          </div>
+
+          <label class="form-label" for="minimum-topik">Minimum soal per topik</label>
+          <select class="form-select mb-3" id="minimum-topik">
+            <option value="" selected disabled>Pilih minimum soal</option>
+            <option value="5">5 soal</option>
+            <option value="6">6 soal</option>
+            <option value="7">7 soal</option>
+          </select>
+
+          <div class="materi-kkm-panel mb-3">
+          <div class="d-flex justify-content-between align-items-center gap-3 mb-1">
+            <label class="materi-kkm-label fw-semibold mb-0" for="kkm-topik">
+              Batas KKM per topik
+            </label>
+
+            <div class="d-flex align-items-center gap-1">
+              <input
+                class="form-control materi-kkm-angka"
+                id="kkm-angka"
+                type="number"
+                min="0"
+                max="100"
+                step="1"
+                value="70"
+                inputmode="numeric"
+                aria-label="Persentase KKM per topik"
+                required
+              >
+              <span class="fw-bold" aria-hidden="true">%</span>
+            </div>
+          </div>
+
+          <input
+            class="form-range materi-kkm-range"
+            id="kkm-topik"
+            type="range"
+            min="0"
+            max="100"
+            step="1"
+            value="70"
+            aria-describedby="petunjuk-kkm"
+          >
+          <div class="materi-kkm-tanda" aria-hidden="true"></div>
+          <div class="d-flex justify-content-between small text-muted mt-1" aria-hidden="true">
+            <span>0%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span>
+          </div>
+          <p class="small text-muted mt-2 mb-3" id="petunjuk-kkm">
+            Geser atau ketik nilai KKM (0–100).
+          </p>
+          </div>
+
+          <div class="form-check form-switch materi-latihan-switch d-flex justify-content-between align-items-center gap-3 ps-0 py-2 mb-0">
+            <label class="form-check-label" for="kunci-lanjutan">
+              Kunci pertemuan berikutnya jika belum KKM
+            </label>
+            <input class="form-check-input m-0" type="checkbox" role="switch" id="kunci-lanjutan" checked>
+          </div>
+
+          <div class="form-check form-switch materi-latihan-switch d-flex justify-content-between align-items-center gap-3 ps-0 py-2 mb-3">
+            <label class="form-check-label" for="tinjauan-jawaban">
+              Tampilkan tinjauan jawaban mahasiswa
+            </label>
+            <input class="form-check-input m-0" type="checkbox" role="switch" id="tinjauan-jawaban" checked>
+          </div>
+
+          <p class="small text-muted mb-0">Pengaturan disimpan saat bank soal dibentuk.</p>
+
+          <div class="mt-auto pt-3">
+            <button type="button" class="btn btn-primary w-100 rounded-2" data-bentuk disabled>
+              Bentuk Bank Soal
+            </button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <section class="card d-none mb-3" data-hasil>
+    <div class="card-body p-3 p-lg-4">
+      <div class="d-flex justify-content-between align-items-center gap-3 mb-3">
+        <div class="materi-section-heading">
+          <span class="materi-section-icon"><i class="ti ti-list-details" aria-hidden="true"></i></span>
+          <div>
+            <h2 class="h5 mb-1">Hasil pemrosesan materi</h2>
+            <p class="small text-muted mb-0"><span data-jumlah-topik></span> topik ditemukan</p>
+          </div>
+        </div>
+        <span class="pill pill-muted">Simulasi</span>
+      </div>
+
+      <div class="table-responsive">
+        <table class="table align-middle mb-2">
+          <thead class="table-light">
+            <tr>
+              <th scope="col">Topik</th>
+              <th scope="col">Subtopik</th>
+              <th scope="col">Soal tersedia</th>
+              <th scope="col">Kuota awal</th>
+            </tr>
+          </thead>
+          <tbody data-topik-baris></tbody>
+        </table>
+      </div>
+      <p class="materi-kuota-summary small fw-semibold mb-0" data-ringkasan>Pilih minimum soal untuk melihat kuota awal.</p>
+    </div>
+  </section>
+
+  <div
+    class="position-fixed top-0 start-0 w-100 h-100 d-none align-items-center justify-content-center p-3 bg-dark bg-opacity-50"
+    style="z-index: 1080; backdrop-filter: blur(3px)"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="ekstraksi-judul"
+    tabindex="-1"
+    data-overlay
+  >
+    <div class="card materi-extraction-modal shadow border-0 mb-0 w-100">
+      <div class="card-body text-center p-4">
+        <div class="materi-extraction-icon"><div class="spinner-border text-primary" aria-hidden="true"></div></div>
+        <h2 class="h5" id="ekstraksi-judul">Sedang mengekstrak materi</h2>
+        <span class="pill pill-muted mb-2">Simulasi</span>
+        <p class="text-muted mb-3" aria-live="polite" data-fase>Mengunggah berkas…</p>
+        <div
+          class="progress mb-2"
+          role="progressbar"
+          aria-label="Progres ekstraksi demo"
+          aria-valuemin="0"
+          aria-valuemax="100"
+          aria-valuenow="0"
+          data-ekstraksi-progres
+        >
+          <div class="progress-bar progress-bar-striped progress-bar-animated" style="width: 0%"></div>
+        </div>
+        <span class="fw-semibold" data-ekstraksi-persen>0%</span>
+      </div>
+    </div>
+  </div>
+
+  <div
+    class="modal fade"
+    id="konfirmasi-minimum-soal"
+    tabindex="-1"
+    aria-labelledby="judul-minimum-soal"
+    aria-describedby="pesan-minimum-soal"
+    aria-hidden="true"
+  >
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 class="modal-title fs-5" id="judul-minimum-soal">Jumlah soal belum mencukupi</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+        </div>
+
+        <div class="modal-body">
+          <p id="pesan-minimum-soal" data-pesan-kuota></p>
+          <p class="small text-muted mb-0">
+            Setelah kuota disesuaikan, klik <strong>Bentuk Bank Soal</strong> untuk memulai.
+          </p>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button>
+          <button type="button" class="btn btn-primary" data-terapkan-kuota></button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade" id="konfirmasi-ubah-materi" tabindex="-1" aria-labelledby="judul-ubah-materi" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 class="modal-title fs-5" id="judul-ubah-materi">Ubah materi?</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+        </div>
+        <div class="modal-body">Hasil ekstraksi dan pengaturan latihan akan direset. Unggah kembali materi setelah mengubah informasi atau berkas.</div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button>
+          <button type="button" class="btn btn-primary" data-konfirmasi-ubah>Ubah Materi</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade" id="konfirmasi-tinggalkan-materi" tabindex="-1" aria-labelledby="judul-tinggalkan-materi" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 class="modal-title fs-5" id="judul-tinggalkan-materi">Tinggalkan unggahan?</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+        </div>
+        <div class="modal-body">
+          Materi dan hasil ekstraksi ini belum disimpan. Jika keluar sekarang, kamu perlu mengunggahnya lagi.
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-light" data-bs-dismiss="modal">Tetap di sini</button>
+          <button type="button" class="btn btn-danger" data-tinggalkan>Tinggalkan</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+@endsection
+
+@push('scripts')
+  <script src="{{ asset('assets/js/materi-pilih-pertemuan.js') }}?v=1"></script>
+  <script src="{{ asset('assets/js/materi-demo.js') }}?v=8"></script>
+@endpush

@@ -1,0 +1,484 @@
+/* Navigasi dan header */
+.bank-pertemuan-page [hidden] {
+    display: none !important;
+}
+
+.bank-pertemuan-page .bank-back {
+    display: grid;
+    place-items: center;
+    flex: 0 0 40px;
+    height: 40px;
+    color: var(--app-text);
+    background: #fff;
+    border: 1px solid var(--app-line);
+    border-radius: 10px;
+    font-size: 1.25rem;
+}
+
+.bank-pertemuan-page .bank-back:hover {
+    color: var(--app-primary-strong);
+    background: var(--app-primary-soft);
+}
+
+.bank-pertemuan-page .bank-meeting-header {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 22px 24px;
+    background: #ECF2FF;
+    background: linear-gradient(105deg, #ECF2FF, #F8FAFF 75%);
+    border: 1px solid #DCE5FC;
+    border-radius: 14px;
+}
+
+.bank-pertemuan-page .bank-meeting-icon {
+    display: grid;
+    place-items: center;
+    flex: 0 0 60px;
+    height: 60px;
+    color: var(--app-primary-strong);
+    background: #fff;
+    border: 1px solid #D6E2FF;
+    border-radius: 16px;
+    font-size: 1.9rem;
+}
+
+.bank-pertemuan-page .bank-meeting-label {
+    color: var(--app-primary-strong);
+    font-size: .72rem;
+    font-weight: 700;
+    letter-spacing: .07em;
+}
+
+/* Ringkasan */
+.bank-pertemuan-page .bank-summary {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.bank-pertemuan-page .bank-summary-item {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    min-width: 0;
+    padding: 19px 20px;
+    background: #fff;
+    border: 1px solid var(--app-line);
+    border-radius: 12px;
+}
+
+.bank-pertemuan-page .bank-summary-icon {
+    display: grid;
+    place-items: center;
+    flex: 0 0 46px;
+    height: 46px;
+    color: var(--app-primary-strong);
+    background: var(--app-primary-soft);
+    border-radius: 11px;
+    font-size: 1.4rem;
+}
+
+.bank-pertemuan-page .bank-summary-icon.is-success {
+    color: #08705D;
+    background: #DDFAF4;
+}
+
+.bank-pertemuan-page .bank-summary-icon.is-warning {
+    color: #946000;
+    background: #FFF2D8;
+}
+
+.bank-pertemuan-page .bank-summary-icon.is-neutral {
+    color: var(--app-muted);
+    background: #F1F4F8;
+}
+
+.bank-pertemuan-page .bank-summary-label {
+    display: block;
+    margin-bottom: 5px;
+    color: var(--app-muted);
+    font-size: .8rem;
+    line-height: 1.4;
+}
+
+.bank-pertemuan-page .bank-summary-number {
+    display: block;
+    color: var(--app-text);
+    font-size: 1.65rem;
+    line-height: 1.15;
+}
+
+/* Pencarian */
+.bank-pertemuan-page .bank-list-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding-top: 6px;
+}
+
+.bank-pertemuan-page .bank-search {
+    position: relative;
+    width: 100%;
+    max-width: 330px;
+}
+
+.bank-pertemuan-page .bank-search > i {
+    position: absolute;
+    top: 50%;
+    left: 14px;
+    transform: translateY(-50%);
+    color: var(--app-muted);
+    font-size: 1.15rem;
+    pointer-events: none;
+}
+
+.bank-pertemuan-page .bank-search .form-control {
+    min-height: 44px;
+    padding: 10px 40px;
+    background: #fff;
+}
+
+.bank-pertemuan-page .bank-search input::-webkit-search-cancel-button {
+    -webkit-appearance: none;
+}
+
+.bank-pertemuan-page .bank-search-clear {
+    position: absolute;
+    top: 50%;
+    right: 8px;
+    transform: translateY(-50%);
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    color: var(--app-muted);
+    background: transparent;
+    border: 0;
+    border-radius: 6px;
+}
+
+.bank-pertemuan-page .bank-search-clear:hover {
+    color: var(--app-primary-strong);
+    background: var(--app-primary-soft);
+}
+
+/* Kelompok materi */
+.bank-pertemuan-page .bank-material {
+    overflow: hidden;
+    border: 1px solid var(--app-line);
+    border-radius: 14px;
+}
+
+.bank-pertemuan-page .bank-material-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px;
+    padding: 20px 24px;
+    background: #fff;
+    border-bottom: 1px solid var(--app-line);
+}
+
+.bank-pertemuan-page .bank-material-icon {
+    display: grid;
+    place-items: center;
+    flex: 0 0 44px;
+    height: 44px;
+    color: var(--app-primary-strong);
+    background: var(--app-primary-soft);
+    border-radius: 10px;
+    font-size: 1.4rem;
+}
+
+.bank-pertemuan-page .bank-material-title {
+    flex: 1;
+    min-width: 0;
+}
+
+.bank-pertemuan-page .bank-material-label {
+    margin-bottom: 3px;
+    color: var(--app-muted);
+    font-size: .73rem;
+    font-weight: 500;
+}
+
+.bank-pertemuan-page .bank-material-link {
+    white-space: nowrap;
+}
+
+/* Daftar topik */
+.bank-pertemuan-page .bank-topic-columns,
+.bank-pertemuan-page .bank-topic-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 150px 108px;
+    align-items: center;
+    gap: 20px;
+    padding-inline: 24px;
+}
+
+.bank-pertemuan-page .bank-topic-columns {
+    padding-block: 11px;
+    color: var(--app-muted);
+    background: #F5F7FB;
+    border-bottom: 1px solid var(--app-line);
+    font-size: .75rem;
+    font-weight: 600;
+}
+
+.bank-pertemuan-page .bank-topic-columns > :last-child {
+    text-align: right;
+}
+
+.bank-pertemuan-page .bank-topic-row {
+    min-height: 100px;
+    padding-block: 20px;
+    color: var(--app-text);
+    text-decoration: none;
+    background: #fff;
+    border-top: 1px solid var(--app-line);
+    transition: background-color .18s ease;
+}
+
+.bank-pertemuan-page .bank-topic-columns + .bank-topic-row {
+    border-top: 0;
+}
+
+.bank-pertemuan-page .bank-topic-row:hover {
+    color: var(--app-text);
+    background: #F7F9FF;
+}
+
+.bank-pertemuan-page .bank-topic-row:focus-visible {
+    outline: 2px solid var(--app-primary);
+    outline-offset: -2px;
+}
+
+.bank-pertemuan-page .bank-topic-main {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    min-width: 0;
+}
+
+.bank-pertemuan-page .bank-topic-number {
+    display: grid;
+    place-items: center;
+    flex: 0 0 36px;
+    height: 36px;
+    margin-top: 1px;
+    color: var(--app-primary-strong);
+    background: #F1F4FA;
+    border-radius: 9px;
+    font-size: .8rem;
+    font-weight: 700;
+}
+
+.bank-pertemuan-page .bank-topic-name {
+    margin: 0 0 5px;
+    color: var(--app-text);
+    font-size: .95rem;
+    font-weight: 700;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.bank-pertemuan-page .bank-topic-description {
+    margin: 0;
+    color: var(--app-muted);
+    font-size: .82rem;
+    line-height: 1.65;
+    overflow-wrap: anywhere;
+}
+
+.bank-pertemuan-page .bank-topic-stock {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 5px;
+}
+
+.bank-pertemuan-page .bank-stock-count {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 10px;
+    border-radius: 7px;
+    font-size: .83rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.bank-pertemuan-page .bank-stock-count.is-ready {
+    color: #08705D;
+    background: #DDFAF4;
+}
+
+.bank-pertemuan-page .bank-stock-count.is-empty {
+    color: #825500;
+    background: #FFF2D8;
+}
+
+.bank-pertemuan-page .bank-stock-caption {
+    color: var(--app-muted);
+    font-size: .73rem;
+}
+
+.bank-pertemuan-page .bank-topic-action {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 7px;
+    color: var(--app-primary-strong);
+    font-size: .83rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.bank-pertemuan-page .bank-topic-action > i {
+    font-size: 1.1rem;
+    transition: transform .18s ease;
+}
+
+.bank-pertemuan-page .bank-topic-row:hover .bank-topic-name {
+    color: var(--app-primary-strong);
+}
+
+.bank-pertemuan-page .bank-topic-row:hover .bank-topic-action > i {
+    transform: translateX(3px);
+}
+
+/* Empty state */
+.bank-pertemuan-page .bank-empty {
+    padding: 40px 20px;
+    text-align: center;
+}
+
+.bank-pertemuan-page .bank-empty-icon {
+    display: grid;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    margin: 0 auto 12px;
+    color: var(--app-primary-strong);
+    background: var(--app-primary-soft);
+    border-radius: 12px;
+    font-size: 1.5rem;
+}
+
+/* Responsive */
+@media (max-width: 991.98px) {
+    .bank-pertemuan-page .bank-summary-item {
+        gap: 10px;
+        padding: 14px;
+    }
+
+    .bank-pertemuan-page .bank-summary-icon {
+        flex-basis: 38px;
+        height: 38px;
+        font-size: 1.15rem;
+    }
+
+    .bank-pertemuan-page .bank-topic-columns,
+    .bank-pertemuan-page .bank-topic-row {
+        grid-template-columns: minmax(0, 1fr) 120px 90px;
+        gap: 12px;
+        padding-inline: 16px;
+    }
+}
+
+@media (max-width: 767.98px) {
+    .bank-pertemuan-page .bank-meeting-header {
+        gap: 1rem;
+        padding: 16px;
+    }
+
+    .bank-pertemuan-page .bank-meeting-icon {
+        flex-basis: 44px;
+        height: 44px;
+        font-size: 1.4rem;
+    }
+
+    .bank-pertemuan-page .bank-summary {
+        gap: 10px;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .bank-pertemuan-page .bank-summary-item:last-child {
+        grid-column: 1 / -1;
+    }
+
+    .bank-pertemuan-page .bank-summary-number {
+        font-size: 1.35rem;
+    }
+
+    .bank-pertemuan-page .bank-search {
+        max-width: none;
+    }
+
+    .bank-pertemuan-page .bank-material-header {
+        padding: 16px;
+        gap: 10px;
+    }
+
+    .bank-pertemuan-page .bank-material-link {
+        margin-left: auto;
+    }
+
+    .bank-pertemuan-page .bank-topic-columns {
+        display: none;
+    }
+
+    .bank-pertemuan-page .bank-topic-row {
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 12px;
+        padding: 16px;
+    }
+
+    .bank-pertemuan-page .bank-topic-main {
+        grid-column: 1 / -1;
+        gap: 12px;
+    }
+
+    .bank-pertemuan-page .bank-topic-stock {
+        padding-left: 48px;
+        flex-direction: row;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .bank-pertemuan-page .bank-topic-action {
+        gap: 3px;
+    }
+}
+
+@media (max-width: 399.98px) {
+    .bank-pertemuan-page .bank-material-link {
+        flex-basis: 100%;
+    }
+
+    .bank-pertemuan-page .bank-summary-item {
+        gap: 8px;
+        padding: 12px;
+    }
+
+    .bank-pertemuan-page .bank-summary-icon {
+        flex-basis: 32px;
+        height: 32px;
+    }
+
+    .bank-pertemuan-page .bank-topic-stock {
+        padding-left: 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .bank-pertemuan-page .bank-topic-row,
+    .bank-pertemuan-page .bank-topic-action > i {
+        transition: none;
+    }
+}

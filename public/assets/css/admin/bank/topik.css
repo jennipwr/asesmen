@@ -1,0 +1,326 @@
+/* Navigasi dan header */
+.bank-topik-page .bank-back {
+    display: grid;
+    place-items: center;
+    flex: 0 0 40px;
+    height: 40px;
+    color: var(--app-text);
+    background: #fff;
+    border: 1px solid var(--app-line);
+    border-radius: 10px;
+    font-size: 1.25rem;
+}
+
+.bank-topik-page .bank-back:hover {
+    color: var(--app-primary-strong);
+    background: var(--app-primary-soft);
+}
+
+.bank-topik-page .bank-topic-header {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 22px 24px;
+    background: #ECF2FF;
+    background: linear-gradient(105deg, #ECF2FF, #F8FAFF 75%);
+    border: 1px solid #DCE5FC;
+    border-radius: 14px;
+}
+
+.bank-topik-page .bank-topic-header-icon {
+    display: grid;
+    place-items: center;
+    flex: 0 0 60px;
+    height: 60px;
+    color: var(--app-primary-strong);
+    background: #fff;
+    border: 1px solid #D6E2FF;
+    border-radius: 16px;
+    font-size: 1.9rem;
+}
+
+.bank-topik-page .bank-topic-label {
+    color: var(--app-primary-strong);
+    font-size: .72rem;
+    font-weight: 700;
+    letter-spacing: .07em;
+}
+
+/* Filter soal */
+.bank-topik-page .bank-filter-card,
+.bank-topik-page .bank-question-card {
+    border: 1px solid var(--app-line);
+    border-radius: 14px;
+}
+
+.bank-topik-page .bank-filter-grid {
+    display: grid;
+    grid-template-columns: minmax(180px, 1.7fr) minmax(115px, 1fr) minmax(145px, 1.1fr) minmax(105px, .8fr) auto;
+    align-items: end;
+    gap: 14px;
+}
+
+.bank-topik-page .bank-filter-grid > div {
+    min-width: 0;
+}
+
+.bank-topik-page .bank-filter-grid .form-label {
+    margin-bottom: 6px;
+    color: var(--app-text);
+    font-size: .8rem;
+    font-weight: 600;
+}
+
+.bank-topik-page .bank-filter-grid .form-control,
+.bank-topik-page .bank-filter-grid .form-select,
+.bank-topik-page .bank-filter-submit {
+    min-height: 44px;
+}
+
+.bank-topik-page .bank-filter-submit {
+    padding-inline: 18px;
+    white-space: nowrap;
+}
+
+.bank-topik-page .bank-search-input {
+    position: relative;
+}
+
+.bank-topik-page .bank-search-input > i {
+    position: absolute;
+    top: 50%;
+    left: 14px;
+    transform: translateY(-50%);
+    color: var(--app-muted);
+    font-size: 1.15rem;
+    pointer-events: none;
+}
+
+.bank-topik-page .bank-search-input .form-control {
+    padding-left: 40px;
+}
+
+.bank-topik-page .bank-reset {
+    color: var(--app-primary-strong);
+    font-size: .8rem;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.bank-topik-page .bank-reset:hover {
+    text-decoration: underline;
+}
+
+/* Daftar soal */
+.bank-topik-page .bank-question-card {
+    overflow: hidden;
+}
+
+.bank-topik-page .bank-question-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 24px;
+    border-bottom: 1px solid var(--app-line);
+}
+
+.bank-topik-page .bank-question-table {
+    min-width: 790px;
+}
+
+.bank-topik-page .bank-question-table.is-empty {
+    min-width: 0;
+}
+
+.bank-topik-page .bank-question-table.is-empty thead {
+    display: none;
+}
+
+.bank-topik-page .bank-question-table thead th {
+    padding: 12px 16px;
+    color: var(--app-muted);
+    background: #F5F7FB;
+    border-bottom: 1px solid var(--app-line);
+    font-size: .78rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.bank-topik-page .bank-question-table tbody td {
+    padding: 18px 16px;
+    border-bottom: 1px solid var(--app-line);
+}
+
+.bank-topik-page .bank-question-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.bank-topik-page .bank-question-table tbody tr:hover > * {
+    background: #F8FAFF;
+}
+
+.bank-topik-page .bank-question-number {
+    width: 56px;
+    color: var(--app-muted);
+    font-size: .85rem;
+    font-weight: 600;
+}
+
+.bank-topik-page .bank-question-text {
+    width: 45%;
+    min-width: 260px;
+}
+
+.bank-topik-page .bank-question-link {
+    display: block;
+    color: var(--app-text);
+    font-size: .88rem;
+    font-weight: 600;
+    line-height: 1.7;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+}
+
+.bank-topik-page .bank-question-link:hover {
+    color: var(--app-primary-strong);
+}
+
+/* Metadata dan status */
+.bank-topik-page .bank-bloom {
+    display: inline-block;
+    padding: 5px 9px;
+    color: #46556D;
+    background: #EEF1F6;
+    border-radius: 7px;
+    font-size: .8rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.bank-topik-page .bank-difficulty {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--app-text);
+    font-size: .82rem;
+    white-space: nowrap;
+}
+
+.bank-topik-page .bank-difficulty::before {
+    content: '';
+    width: 7px;
+    height: 7px;
+    background: #A4B0C2;
+    border-radius: 50%;
+}
+
+.bank-topik-page .bank-difficulty.is-easy::before { background: #159A79; }
+.bank-topik-page .bank-difficulty.is-medium::before { background: #D49A30; }
+.bank-topik-page .bank-difficulty.is-hard::before { background: #D76A52; }
+
+.bank-topik-page .bank-status {
+    display: inline-block;
+    padding: 5px 9px;
+    border-radius: 7px;
+    font-size: .76rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.bank-topik-page .bank-status.is-ready { color: #08705D; background: #DDFAF4; }
+.bank-topik-page .bank-status.is-waiting { color: #825500; background: #FFF2D8; }
+.bank-topik-page .bank-status.is-rejected { color: #A93A22; background: #FEEBE6; }
+.bank-topik-page .bank-status.is-muted { color: #566278; background: #EEF1F6; }
+
+.bank-topik-page .bank-question-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 6px;
+    white-space: nowrap;
+}
+
+.bank-topik-page .bank-question-actions .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Empty state dan pagination */
+.bank-topik-page .bank-question-empty {
+    padding: 34px 16px;
+    text-align: center;
+}
+
+.bank-topik-page .bank-empty-icon {
+    display: grid;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    margin: 0 auto 12px;
+    color: var(--app-primary-strong);
+    background: var(--app-primary-soft);
+    border-radius: 12px;
+    font-size: 1.5rem;
+}
+
+.bank-topik-page .bank-question-footer {
+    padding: 16px 24px;
+    border-top: 1px solid var(--app-line);
+}
+
+.bank-topik-page .bank-question-footer .pagination {
+    --bs-pagination-color: var(--app-primary);
+    --bs-pagination-bg: #fff;
+    --bs-pagination-border-color: var(--app-line);
+    --bs-pagination-hover-color: var(--app-primary-strong);
+    --bs-pagination-hover-bg: var(--app-primary-soft);
+    --bs-pagination-hover-border-color: var(--app-line);
+    --bs-pagination-focus-color: var(--app-primary-strong);
+    --bs-pagination-focus-bg: var(--app-primary-soft);
+    --bs-pagination-focus-box-shadow: 0 0 0 3px rgba(var(--bs-primary-rgb), .2);
+    --bs-pagination-active-color: #fff;
+    --bs-pagination-active-bg: var(--app-primary);
+    --bs-pagination-active-border-color: var(--app-primary);
+    --bs-pagination-disabled-color: var(--app-muted);
+    --bs-pagination-disabled-bg: var(--app-bg);
+    --bs-pagination-disabled-border-color: var(--app-line);
+
+    margin-bottom: 0;
+    flex-wrap: wrap;
+}
+
+/* Responsive */
+@media (max-width: 1199.98px) {
+    .bank-topik-page .bank-filter-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .bank-topik-page .bank-filter-search {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (max-width: 767.98px) {
+    .bank-topik-page .bank-topic-header {
+        gap: 1rem;
+        padding: 16px;
+    }
+
+    .bank-topik-page .bank-topic-header-icon {
+        flex-basis: 44px;
+        height: 44px;
+        font-size: 1.4rem;
+    }
+
+    .bank-topik-page .bank-question-header,
+    .bank-topik-page .bank-question-footer {
+        padding: 16px;
+    }
+}
+
+@media (max-width: 479.98px) {
+    .bank-topik-page .bank-filter-grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+}

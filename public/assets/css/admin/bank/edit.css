@@ -1,0 +1,174 @@
+/* Navigasi */
+.edit-soal {
+    width: 100%;
+}
+
+.edit-soal .bank-back {
+    display: grid;
+    place-items: center;
+    flex: 0 0 40px;
+    height: 40px;
+    color: var(--app-text);
+    background: #fff;
+    border: 1px solid var(--app-line);
+    border-radius: 10px;
+    font-size: 1.25rem;
+}
+
+.edit-soal .bank-back:hover {
+    color: var(--app-primary-strong);
+    background: var(--app-primary-soft);
+}
+
+.edit-soal .bank-back:focus-visible {
+    outline: 2px solid var(--app-primary);
+    outline-offset: 2px;
+}
+
+.edit-soal .breadcrumb {
+    align-items: center;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+/* Formulir */
+.edit-soal .card {
+    border: 1px solid var(--app-line);
+    border-radius: 14px;
+}
+
+.edit-soal .edit-section + .edit-section {
+    margin-top: 24px;
+    padding-top: 24px;
+    border-top: 1px solid var(--app-line);
+}
+
+.edit-soal .form-control,
+.edit-soal .form-select {
+    min-height: 44px;
+}
+
+.edit-soal textarea.form-control {
+    padding: 12px 14px;
+    line-height: 1.65;
+    resize: vertical;
+}
+
+.edit-soal .edit-section-heading {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.edit-soal .edit-section-icon {
+    display: grid;
+    place-items: center;
+    flex: 0 0 40px;
+    height: 40px;
+    color: var(--app-primary-strong);
+    background: var(--app-primary-soft);
+    border-radius: 10px;
+    font-size: 1.3rem;
+}
+
+/* Pilihan jawaban */
+.edit-soal .edit-key-heading {
+    flex: 0 0 44px;
+    text-align: center;
+    color: var(--app-muted);
+}
+
+.edit-soal .edit-option-row {
+    display: grid;
+    grid-template-columns: 36px minmax(0, 1fr) 44px;
+    align-items: center;
+    gap: 10px;
+    padding: 10px;
+    background: var(--app-bg);
+    border: 1px solid var(--app-line);
+    border-radius: 10px;
+}
+
+.edit-soal .edit-option-letter {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    margin: 0;
+    color: var(--app-primary-strong);
+    background: #fff;
+    border: 1px solid var(--app-line);
+    border-radius: 9px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.edit-soal .edit-option-field {
+    min-width: 0;
+}
+
+.edit-soal .edit-soal-option {
+    min-height: 56px;
+    background: #fff;
+    font-size: .88rem;
+}
+
+.edit-soal .edit-soal-key {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    margin: 0;
+    cursor: pointer;
+}
+
+.edit-soal .edit-soal-key .form-check-input {
+    width: 22px;
+    height: 22px;
+    cursor: pointer;
+}
+
+.edit-soal .edit-soal-key .form-check-input:checked {
+    background-color: #08705D;
+    border-color: #08705D;
+}
+
+.edit-soal .edit-option-row:has(.form-check-input:checked) {
+    background: #F0FBF7;
+    border-color: #BDE9DD;
+}
+
+.edit-soal .edit-option-row:has(.form-check-input:checked) .edit-option-letter {
+    color: #08705D;
+    background: #DDFAF4;
+    border-color: #BDE9DD;
+}
+
+/* Responsive */
+@media (max-width: 575.98px) {
+    .edit-soal .edit-section + .edit-section {
+        margin-top: 20px;
+        padding-top: 20px;
+    }
+
+    .edit-soal .edit-option-row {
+        grid-template-columns: 28px minmax(0, 1fr) 36px;
+        gap: 7px;
+        padding: 8px;
+    }
+
+    .edit-soal .edit-option-letter {
+        width: 28px;
+        height: 32px;
+    }
+
+    .edit-soal .edit-key-heading,
+    .edit-soal .edit-soal-key {
+        width: 36px;
+        flex-basis: 36px;
+    }
+
+    .edit-soal textarea.edit-soal-option {
+        padding: 10px;
+    }
+}

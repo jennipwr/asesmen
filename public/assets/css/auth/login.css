@@ -1,0 +1,31 @@
+.probisa-login { margin: 0; color: #2a3547; background: #fff; font-family: 'Plus Jakarta Sans', sans-serif; }
+.login-layout { display: grid; grid-template-columns: minmax(0, 46fr) minmax(0, 54fr); min-height: 100vh; min-height: 100dvh; }
+.login-main { display: flex; flex-direction: column; padding: 42px clamp(28px, 5vw, 88px) 28px; }
+.login-logo { width: 172px; height: auto; align-self: flex-start; }
+.login-form-wrap { width: 100%; max-width: 410px; margin: auto; padding: 48px 0; }
+.login-form-wrap h1 { font-size: clamp(28px, 2.5vw, 36px); font-weight: 700; letter-spacing: -.8px; margin: 0 0 10px; }
+.login-intro { color: #66738a; font-size: 14px; margin-bottom: 32px; }
+.login-field { margin-bottom: 22px; }
+.login-field .form-label { font-weight: 600; font-size: 14px; margin-bottom: 9px; }
+.login-field .form-control { min-height: 50px; border: 1px solid #dce3ed; border-radius: 9px; padding: 12px 15px; font-size: 14px; background-color: #fff; }
+.login-field .form-control::placeholder { color: #8793a5; }
+.login-field .form-control:focus { border-color: #5d87ff; box-shadow: 0 0 0 3px #ecf2ff; }
+.login-field .form-control.is-invalid { border-color: #dc3545; background-image: none; }
+.login-password { position: relative; }
+.login-password .form-control { padding-right: 52px; }
+.password-toggle { position: absolute; right: 7px; top: 50%; transform: translateY(-50%); width: 38px; height: 38px; border: 0; border-radius: 7px; background: transparent; color: #66738a; display: grid; place-items: center; }
+.password-toggle[hidden] { display: none; }
+.password-toggle:hover { background: #ecf2ff; color: #416be0; }
+.password-toggle svg { width: 21px; height: 21px; }
+.password-toggle .eye-slash { display: none; }
+.password-toggle[aria-pressed='true'] .eye-slash { display: block; }
+.login-submit { min-height: 50px; margin-top: 6px; border-radius: 9px; background: #416be0; color: #fff; font-weight: 600; font-size: 14px; }
+.login-submit:hover, .login-submit:active { background: #3459c5; color: #fff; }
+.password-toggle:focus-visible, .login-submit:focus-visible { outline: 3px solid #8ba8ff; outline-offset: 3px; }
+.login-footer { color: #8993a4; font-size: 12px; }
+.login-visual { display: grid; place-items: center; padding: 48px 36px; background: radial-gradient(ellipse at 50% 40%, #e0eaff, #edf3ff 75%); }
+.login-visual-content { width: 100%; max-width: 610px; text-align: center; }
+.login-illustration { width: 100%; height: auto; display: block; margin: 0 auto 28px; }
+.login-visual h2 { font-size: clamp(23px, 2vw, 30px); font-weight: 700; letter-spacing: -.5px; margin: 0 0 12px; }
+.login-visual p { color: #66738a; font-size: 15px; margin: 0; }
+@media (max-width: 991px) { .login-layout { grid-template-columns: 1fr; } .login-visual { display: none; } .login-main { padding: 30px 24px 24px; } .login-form-wrap { padding: 40px 0; } }

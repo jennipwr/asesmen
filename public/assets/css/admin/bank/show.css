@@ -1,0 +1,28 @@
+/* Navigasi detail soal */
+.bank-show-heading .bank-back {
+    display: grid;
+    place-items: center;
+    flex: 0 0 40px;
+    height: 40px;
+    color: var(--app-text);
+    background: #fff;
+    border: 1px solid var(--app-line);
+    border-radius: 10px;
+    font-size: 1.25rem;
+}
+
+.bank-show-heading .bank-back:hover {
+    color: var(--app-primary-strong);
+    background: var(--app-primary-soft);
+}
+
+.bank-show-heading .bank-back:focus-visible {
+    outline: 2px solid var(--app-primary);
+    outline-offset: 2px;
+}
+
+.bank-show-heading .breadcrumb {
+    align-items: center;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}

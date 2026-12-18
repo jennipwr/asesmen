@@ -1,0 +1,282 @@
+/* Header halaman */
+.bank-page-header {
+    padding: 22px 24px;
+    border: 1px solid #DCE5FC;
+    border-radius: 14px;
+    background: linear-gradient(105deg, #ECF2FF, #F8FAFF 75%);
+}
+
+.bank-header-icon {
+    display: grid;
+    place-items: center;
+    flex: 0 0 60px;
+    height: 60px;
+    background: #FFFFFF;
+    color: var(--app-primary-strong);
+    border: 1px solid #D6E2FF;
+    border-radius: 16px;
+    font-size: 1.9rem;
+}
+
+.bank-header-label {
+    color: var(--app-primary-strong);
+    font-size: .72rem;
+    font-weight: 700;
+    letter-spacing: .07em;
+}
+
+/* Ringkasan bank soal */
+.bank-stat-card .card-body {
+    padding: 18px 20px;
+}
+
+.bank-stat-icon {
+    display: grid;
+    place-items: center;
+    flex: 0 0 48px;
+    height: 48px;
+    background: var(--app-primary-soft);
+    color: var(--app-primary-strong);
+    border-radius: 12px;
+    font-size: 1.5rem;
+}
+
+.bank-icon-success {
+    background: #DDFAF4;
+    color: #08705D;
+}
+
+.bank-icon-purple {
+    background: #F0EBFF;
+    color: #7955CC;
+}
+
+/* Card pertemuan */
+.bank-card {
+    border: 1px solid var(--app-line);
+    border-radius: 14px;
+    transition: border-color .2s, box-shadow .2s;
+}
+
+.bank-card:hover {
+    border-color: #C9D6FB;
+    box-shadow: 0 4px 16px rgba(65, 107, 224, .07);
+}
+
+.bank-nomor {
+    display: grid;
+    place-items: center;
+    flex: 0 0 48px;
+    width: 48px;
+    height: 48px;
+    background: var(--app-primary-soft);
+    color: var(--app-primary-strong);
+    border-radius: 12px;
+    font-size: 1.25rem;
+    font-weight: 700;
+}
+
+.bank-status-dot {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    margin-right: 4px;
+    background: currentColor;
+    border-radius: 50%;
+    vertical-align: middle;
+}
+
+.bank-card-title {
+    min-height: 65px;
+}
+
+.bank-pertemuan-label {
+    color: var(--app-muted);
+    font-size: .75rem;
+    font-weight: 600;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+}
+
+.bank-card-info {
+    display: grid;
+    grid-template-columns: 1fr 1.4fr;
+    padding: 14px;
+    background: var(--app-bg);
+    border: 1px solid var(--app-line);
+    border-radius: 10px;
+}
+
+.bank-card-metric {
+    min-width: 0;
+}
+
+.bank-card-metric + .bank-card-metric {
+    padding-left: 14px;
+    border-left: 1px solid var(--app-line);
+}
+
+.bank-card-metric .small {
+    font-size: .78rem;
+}
+
+.bank-card-note {
+    min-height: 36px;
+    font-size: .8rem;
+}
+
+.bank-card-footer {
+    border-top: 1px solid var(--app-line);
+}
+
+/* Tombol aksi */
+.bank-detail-link {
+    color: var(--app-primary-strong);
+    font-size: .9rem;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.bank-detail-link:hover {
+    color: #3259C4;
+}
+
+.bank-detail-link .ti {
+    font-size: 1.2rem;
+}
+
+.bank-action-delete {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 36px;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    background: #FEEBE6;
+    color: #B94736;
+    border: 0;
+    border-radius: 8px;
+    font-size: 1.15rem;
+    cursor: pointer;
+    transition: background-color .2s, color .2s;
+}
+
+.bank-action-delete:hover {
+    background: #C44632;
+    color: #FFFFFF;
+}
+
+/* Empty state */
+.bank-empty {
+    padding: 50px 20px;
+    text-align: center;
+}
+
+.bank-empty-icon {
+    display: grid;
+    place-items: center;
+    width: 72px;
+    height: 72px;
+    margin: 0 auto 18px;
+    background: var(--app-primary-soft);
+    color: var(--app-primary-strong);
+    border-radius: 50%;
+    font-size: 2rem;
+}
+
+/* Modal hapus */
+.bank-modal {
+    --bs-modal-width: 560px;
+}
+
+.bank-modal .modal-content {
+    border-radius: 16px;
+}
+
+.bank-modal-icon {
+    display: grid;
+    place-items: center;
+    width: 72px;
+    height: 72px;
+    margin: 0 auto 20px;
+    background: #FEEBE6;
+    color: #C44632;
+    border-radius: 50%;
+    font-size: 2rem;
+}
+
+.bank-modal-icon-warning {
+    background: #FFF5E9;
+    color: #A66A20;
+}
+
+.bank-modal-info {
+    padding: 16px;
+    background: var(--app-bg);
+    border: 1px solid var(--app-line);
+    border-radius: 12px;
+}
+
+.bank-warning {
+    padding: 14px;
+    background: #FFF5E9;
+    color: #89501F;
+    border: 1px solid #F5DEC3;
+    border-radius: 10px;
+}
+
+.bank-btn-hapus {
+    --bs-btn-color: #FFFFFF;
+    --bs-btn-bg: #C44632;
+    --bs-btn-border-color: #C44632;
+    --bs-btn-hover-color: #FFFFFF;
+    --bs-btn-hover-bg: #A93625;
+    --bs-btn-hover-border-color: #A93625;
+    --bs-btn-active-color: #FFFFFF;
+    --bs-btn-active-bg: #A93625;
+    --bs-btn-active-border-color: #A93625;
+    --bs-btn-disabled-color: #FFFFFF;
+    --bs-btn-disabled-bg: #C44632;
+    --bs-btn-disabled-border-color: #C44632;
+}
+
+/* Responsive */
+@media (min-width: 576px) {
+    .bank-modal .modal-dialog {
+        max-width: 560px;
+    }
+}
+
+@media (max-width: 767.98px) {
+    .bank-page-header {
+        padding: 16px;
+    }
+
+    .bank-header-icon {
+        flex-basis: 44px;
+        height: 44px;
+        font-size: 1.4rem;
+    }
+
+    .bank-stat-card .card-body {
+        padding: 14px;
+    }
+
+    .bank-stat-icon {
+        flex-basis: 42px;
+        height: 42px;
+    }
+
+    .bank-card-title {
+        min-height: 0;
+    }
+
+    .bank-card-note {
+        min-height: 0;
+    }
+
+    .bank-empty {
+        padding: 32px 16px;
+    }
+}

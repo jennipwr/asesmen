@@ -1,0 +1,327 @@
+/* Daftar Mahasiswa */
+
+.akun-card { border: 1px solid var(--app-line); border-radius: 14px; overflow: visible; }
+
+.akun-search { display: flex; gap: 8px; width: 100%; max-width: 420px; }
+
+.akun-search .input-group-text { border-color: var(--app-line); color: var(--app-muted); }
+
+.akun-search .form-control { min-width: 0; }
+
+.akun-table th { padding: 12px; border-bottom: 1px solid var(--app-line); }
+
+.akun-table td { padding: 14px 12px; vertical-align: middle; }
+
+.akun-table tbody tr:hover > * { --bs-table-accent-bg: #F9FBFF; }
+
+.akun-table thead th:first-child { border-radius: 8px 0 0 8px; }
+
+.akun-table thead th:last-child { border-radius: 0 8px 8px 0; }
+
+.akun-avatar { width: 42px; height: 42px; font-size: 1rem; }
+
+.status-dot {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    margin-right: 4px;
+    border-radius: 50%;
+    background: currentColor;
+    vertical-align: middle;
+}
+
+/* Tombol Aksi */
+
+.akun-action {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    width: 35px;
+    height: 35px;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    font-size: 1.1rem;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color .2s, color .2s;
+}
+
+.action-detail { background: #F1F4F9; color: #64748B; }
+
+.action-detail:hover { background: #E2E8F0; color: var(--app-text); }
+
+.action-edit { background: var(--app-primary-soft); color: var(--app-primary-strong); }
+
+.action-edit:hover { background: var(--app-primary-strong); color: #FFFFFF; }
+
+.action-delete { background: #FEEBE6; color: #B94736; }
+
+.action-delete:not(:disabled):hover { background: #C44632; color: #FFFFFF; }
+
+.akun-action:disabled { opacity: .4; cursor: not-allowed; }
+
+/* Empty State */
+
+.akun-empty { width: 100%; padding: 50px 16px; text-align: center; }
+
+.akun-empty-icon {
+    display: grid;
+    place-items: center;
+    width: 72px;
+    height: 72px;
+    margin: 0 auto 18px;
+    background: var(--app-primary-soft);
+    color: var(--app-primary-strong);
+    border-radius: 50%;
+    font-size: 2rem;
+}
+
+/* Form Tambah dan Edit Mahasiswa */
+
+.akun-form-wrap { width: 100%; max-width: 980px; margin-inline: auto; }
+
+.akun-form-section + .akun-form-section {
+    margin-top: 28px;
+    padding-top: 28px;
+    border-top: 1px solid var(--app-line);
+}
+
+.akun-section-header { display: flex; align-items: center; gap: 14px; margin-bottom: 24px; }
+
+.akun-section-icon {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 46px;
+    height: 46px;
+    border-radius: 12px;
+    background: var(--app-primary-soft);
+    color: var(--app-primary-strong);
+    font-size: 1.4rem;
+}
+
+.akun-info-box {
+    padding: 18px;
+    background: var(--app-bg);
+    border: 1px solid var(--app-line);
+    border-radius: 12px;
+}
+
+.akun-form-wrap .card-footer { border-top: 1px solid var(--app-line); }
+
+/* Modal Hapus Mahasiswa */
+
+#hapusModal .akun-hapus-dialog { --bs-modal-width: 560px; }
+
+.hapus-icon {
+    display: grid;
+    place-items: center;
+    width: 72px;
+    height: 72px;
+    margin: 0 auto 20px;
+    background: #FEEBE6;
+    color: #C44632;
+    border-radius: 50%;
+    font-size: 2rem;
+}
+
+.akun-warning {
+    padding: 14px;
+    background: #FFF5E9;
+    color: #89501F;
+    border: 1px solid #F5DEC3;
+    border-radius: 10px;
+}
+
+.btn-hapus {
+    --bs-btn-color: #FFFFFF;
+    --bs-btn-bg: #C44632;
+    --bs-btn-border-color: #C44632;
+    --bs-btn-hover-color: #FFFFFF;
+    --bs-btn-hover-bg: #A93625;
+    --bs-btn-hover-border-color: #A93625;
+    --bs-btn-active-color: #FFFFFF;
+    --bs-btn-active-bg: #A93625;
+    --bs-btn-active-border-color: #A93625;
+    --bs-btn-disabled-color: #FFFFFF;
+    --bs-btn-disabled-bg: #C44632;
+    --bs-btn-disabled-border-color: #C44632;
+}
+
+/* Modal Impor Mahasiswa */
+#imporMahasiswaModal .modal-content { border-radius: 16px; }
+#imporMahasiswaModal .modal-body { min-height: 0; }
+.impor-upload-ringkas {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    padding: 14px;
+    background: #F9FBFF;
+    border: 1px dashed #A9BFF7;
+    border-radius: 12px;
+    cursor: pointer;
+}
+.impor-upload-ringkas:hover, .impor-upload-ringkas:focus-within {
+    border-color: var(--app-primary);
+    background: var(--app-primary-soft);
+}
+.impor-upload-icon {
+    display: grid;
+    place-items: center;
+    flex: 0 0 42px;
+    height: 42px;
+    border-radius: 10px;
+    background: var(--app-primary-soft);
+    color: var(--app-primary-strong);
+    font-size: 1.5rem;
+}
+.impor-upload-text { flex: 1 1 200px; }
+.impor-file { flex: 1 1 260px; max-width: 380px; background: #fff; }
+.impor-panduan { display: flex; align-items: flex-start; gap: 10px; padding: 12px; }
+.table-contoh { font-size: .85rem; white-space: nowrap; }
+.table-contoh th, .table-contoh td { padding: 9px 12px; }
+.impor-tabel-scroll { max-height: min(36vh, 300px); overflow: auto; }
+.table-edit { min-width: 900px; font-size: .85rem; }
+.table-edit th { padding: 10px; position: sticky; top: 0; z-index: 1; }
+.table-edit td { padding: 8px; vertical-align: top; }
+.table-edit .form-control { min-height: 38px; font-size: .85rem; background-color: #fff; }
+.table-edit td:nth-child(1) { min-width: 110px; }
+.table-edit td:nth-child(2) { min-width: 170px; }
+.table-edit td:nth-child(3) { min-width: 230px; }
+.table-edit td:nth-child(4) { min-width: 95px; }
+.table-edit td:nth-child(5) { min-width: 190px; }
+.table-edit .invalid-feedback { font-size: .75rem; }
+.impor-password-panel { padding: 12px 24px; border-top: 1px solid var(--app-line); background: #F9FBFF; }
+.impor-password-field { width: 100%; max-width: 380px; }
+.impor-password-field .form-control { background-color: #fff; }
+#imporMahasiswaModal .modal-footer { background: #fff; border-top: 1px solid var(--app-line); }
+
+/* Header halaman */
+.akun-page-header {
+    padding: 22px 24px;
+    border: 1px solid #DCE5FC;
+    border-radius: 14px;
+    background: #ECF2FF;
+    background: linear-gradient(105deg, #ECF2FF, #F8FAFF 75%);
+}
+.akun-header-icon {
+    display: grid;
+    place-items: center;
+    flex: 0 0 60px;
+    height: 60px;
+    border: 1px solid #D6E2FF;
+    border-radius: 16px;
+    background: #fff;
+    color: var(--app-primary-strong);
+    font-size: 1.9rem;
+}
+.akun-header-label { color: var(--app-primary-strong); font-size: .72rem; font-weight: 700; letter-spacing: .07em; }
+.akun-page-header .btn-outline-primary { background-color: #fff; }
+
+/* Ikon validasi realtime: tidak bergantung pada ikon bawaan tema. */
+#formMahasiswa .form-control[data-cek].is-valid {
+    border-color: #198754;
+    padding-right: 38px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m5 12 4 4L19 6' fill='none' stroke='%23198754' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    background-size: 20px 20px;
+}
+#formMahasiswa input[type="number"].is-valid { appearance: textfield; -moz-appearance: textfield; }
+#formMahasiswa input[type="number"].is-valid::-webkit-inner-spin-button,
+#formMahasiswa input[type="number"].is-valid::-webkit-outer-spin-button { appearance: none; margin: 0; }
+
+/* Responsive */
+
+@media (max-width: 767.98px) {
+
+    .akun-search {
+        max-width: none;
+    }
+
+    .akun-table td {
+        padding: 10px 14px;
+    }
+
+    .akun-form-section + .akun-form-section {
+        margin-top: 22px;
+        padding-top: 22px;
+    }
+
+    .akun-section-header {
+        gap: 10px;
+        margin-bottom: 18px;
+    }
+
+    .akun-section-icon {
+        width: 40px;
+        height: 40px;
+    }
+
+    .akun-page-header { padding: 16px; }
+    .akun-header-icon { flex-basis: 44px; height: 44px; font-size: 1.4rem; }
+    .impor-password-panel { padding: 12px 16px; }
+    .impor-upload-ringkas { padding: 10px; }
+    .impor-file { max-width: none; }
+
+    .akun-empty {
+        padding: 30px 12px;
+    }
+
+}
+/* Tombol kembali dan input khusus halaman akun */
+.btn-back {
+    display: grid;
+    place-items: center;
+    flex: 0 0 42px;
+    width: 42px;
+    height: 42px;
+    border: 1px solid var(--app-line);
+    border-radius: 10px;
+    background: #fff;
+    color: var(--app-text);
+    text-decoration: none;
+}
+.btn-back:hover { background: var(--app-primary-soft); color: var(--app-primary-strong); }
+.akun-form-wrap .form-control, .akun-form-wrap .form-select,
+#imporMahasiswaModal .form-control { min-height: 44px; }
+.akun-form-wrap .form-control[readonly] { background: var(--app-bg); color: var(--app-muted); }
+#imporMahasiswaModal .modal-header,
+#hapusModal .modal-footer { border-color: var(--app-line); }
+#imporMahasiswaModal .modal-header { border-bottom: 1px solid var(--app-line); }
+#imporMahasiswaModal .modal-body { overscroll-behavior: contain; }
+#imporMahasiswaModal .table-edit .form-control { min-height: 38px; }
+#imporMahasiswaModal .input-group .btn { border-color: var(--app-line); }
+.akun-action:focus-visible, .btn-back:focus-visible {
+    outline: 2px solid var(--app-primary-strong);
+    outline-offset: 2px;
+}
+@media (min-width: 768px) {
+    .akun-table { min-width: 780px; }
+}
+@media (max-width: 767.98px) {
+    .akun-table td[colspan] { display: block; }
+    .akun-table td:first-child { text-align: left; }
+    .akun-table td:last-child { justify-content: flex-end; }
+    #imporMahasiswaModal .modal-body,
+    #imporMahasiswaModal .modal-header { padding: 1rem !important; }
+    .akun-form-wrap .card-footer .btn { padding-inline: 12px !important; }
+}
+
+/* Saat preview aktif, hanya tabel yang scroll pada layar desktop. */
+@media (min-width: 768px) and (min-height: 650px) {
+    #imporMahasiswaModal .modal-body:has(#imporPratinjau:not(.d-none)) {
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+    }
+    #imporPratinjau:not(.d-none) { display: flex; flex: 1 1 auto; flex-direction: column; min-height: 0; }
+    #imporPratinjau .impor-tabel-scroll { min-height: 0; flex: 1 1 auto; }
+    #imporMahasiswaModal .impor-upload-ringkas, #imporMahasiswaModal #imporInfo,
+    #imporPratinjau > .d-flex { flex-shrink: 0; }
+}
+@media (max-height: 649px) {
+    .impor-tabel-scroll { max-height: 180px; }
+}
