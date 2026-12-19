@@ -1,39 +1,139 @@
 /* Sidebar mahasiswa saja */
-.student-shell { --student-sidebar-width: 250px; grid-template-columns: var(--student-sidebar-width) minmax(0, 1fr); transition: grid-template-columns .2s ease; }
-.student-shell.sidebar-collapsed { --student-sidebar-width: 76px; }
-.student-shell .sidenav { position: relative; z-index: 21; min-width: 0; }
-.student-shell .sidenav nav { position: sticky; top: 24px; }
-.student-shell .sidenav .brand { min-height: 40px; }
-.student-shell .sidenav .brand .student-brand-symbol { display: none; }
-.student-sidebar-toggle { position: absolute; top: 12px; right: -30px; width: 28px; height: 28px; display: grid; place-items: center; padding: 0; border: 1px solid #cbd7ee; border-radius: 50%; background: white; color: var(--app-primary-strong); z-index: 2; }
-.student-sidebar-toggle:hover { background: var(--app-primary-soft); }
-.student-sidebar-toggle:focus-visible { outline: 2px solid var(--app-primary); outline-offset: 3px; }
-.student-sidebar-toggle .ti { font-size: 1rem; transition: transform .2s; }
-.sidebar-collapsed .student-sidebar-toggle .ti { transform: rotate(180deg); }
-.student-shell .nav-link { white-space: nowrap; }
-.student-shell.sidebar-collapsed .sidenav { padding-inline: 12px; }
-.student-shell.sidebar-collapsed .sidenav .brand { padding-left: 0 !important; display: grid !important; place-items: center; }
-.student-shell.sidebar-collapsed .brand img:first-child { display: none; }
-.student-shell.sidebar-collapsed .brand .student-brand-symbol { display: block; width: 40px; }
-.student-shell.sidebar-collapsed .nav-link { justify-content: center; padding-inline: 0; }
-.student-shell.sidebar-collapsed .nav-link span { display: none; }
-.student-shell.sidebar-collapsed .menu-label { font-size: 0; padding: 0 !important; margin: 12px 6px !important; border-top: 1px solid var(--app-line); }
-.student-shell.sidebar-collapsed .menu-label:first-child { border: 0; margin-top: 0 !important; }
+.student-shell {
+    --student-sidebar-width: 250px;
+    grid-template-columns: var(--student-sidebar-width) minmax(0, 1fr);
+    transition: grid-template-columns 0.2s ease;
+}
+.student-shell.sidebar-collapsed {
+    --student-sidebar-width: 76px;
+}
+.student-shell .sidenav {
+    position: relative;
+    z-index: 21;
+    min-width: 0;
+}
+.student-shell .sidenav nav {
+    position: sticky;
+    top: 24px;
+}
+.student-shell .sidenav .brand {
+    min-height: 40px;
+}
+.student-shell .sidenav .brand .student-brand-symbol {
+    display: none;
+}
+.student-sidebar-toggle {
+    position: absolute;
+    top: 12px;
+    right: -30px;
+    width: 28px;
+    height: 28px;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border: 1px solid #cbd7ee;
+    border-radius: 50%;
+    background: white;
+    color: var(--app-primary-strong);
+    z-index: 2;
+}
+.student-sidebar-toggle:hover {
+    background: var(--app-primary-soft);
+}
+.student-sidebar-toggle:focus-visible {
+    outline: 2px solid var(--app-primary);
+    outline-offset: 3px;
+}
+.student-sidebar-toggle .ti {
+    font-size: 1rem;
+    transition: transform 0.2s;
+}
+.sidebar-collapsed .student-sidebar-toggle .ti {
+    transform: rotate(180deg);
+}
+.student-shell .nav-link {
+    white-space: nowrap;
+}
+.student-shell.sidebar-collapsed .sidenav {
+    padding-inline: 12px;
+}
+.student-shell.sidebar-collapsed .sidenav .brand {
+    padding-left: 0 !important;
+    display: grid !important;
+    place-items: center;
+}
+.student-shell.sidebar-collapsed .brand img:first-child {
+    display: none;
+}
+.student-shell.sidebar-collapsed .brand .student-brand-symbol {
+    display: block;
+    width: 40px;
+}
+.student-shell.sidebar-collapsed .nav-link {
+    justify-content: center;
+    padding-inline: 0;
+}
+.student-shell.sidebar-collapsed .nav-link span {
+    display: none;
+}
+.student-shell.sidebar-collapsed .menu-label {
+    font-size: 0;
+    padding: 0 !important;
+    margin: 12px 6px !important;
+    border-top: 1px solid var(--app-line);
+}
+.student-shell.sidebar-collapsed .menu-label:first-child {
+    border: 0;
+    margin-top: 0 !important;
+}
 @media (max-width: 767.98px) {
-    .student-shell { display: block; }
-    .student-shell .sidenav { padding: 12px 20px; border-bottom: 1px solid var(--app-line); }
-    .student-shell .sidenav nav { position: relative; top: auto; }
-    .student-shell .student-sidebar-toggle { right: 0; top: 6px; }
-    .student-shell .sidenav .nav { flex-direction: column !important; }
-    .student-shell .sidenav .menu-label { display: block !important; }
-    .student-shell.sidebar-collapsed .sidenav { padding-inline: 20px; }
-    .student-shell.sidebar-collapsed .sidenav .brand { display: block !important; margin-bottom: 0 !important; }
-    .student-shell.sidebar-collapsed .brand img:first-child { display: block; }
-    .student-shell.sidebar-collapsed .brand .student-brand-symbol { display: none; }
-    .student-shell.sidebar-collapsed .sidenav .nav { display: none !important; }
-    .student-shell.sidebar-collapsed .student-sidebar-toggle .ti { transform: rotate(-90deg); }
-    .student-shell .student-sidebar-toggle .ti { transform: rotate(90deg); }
+    .student-shell {
+        display: block;
+    }
+    .student-shell .sidenav {
+        padding: 12px 20px;
+        border-bottom: 1px solid var(--app-line);
+    }
+    .student-shell .sidenav nav {
+        position: relative;
+        top: auto;
+    }
+    .student-shell .student-sidebar-toggle {
+        right: 0;
+        top: 6px;
+    }
+    .student-shell .sidenav .nav {
+        flex-direction: column !important;
+    }
+    .student-shell .sidenav .menu-label {
+        display: block !important;
+    }
+    .student-shell.sidebar-collapsed .sidenav {
+        padding-inline: 20px;
+    }
+    .student-shell.sidebar-collapsed .sidenav .brand {
+        display: block !important;
+        margin-bottom: 0 !important;
+    }
+    .student-shell.sidebar-collapsed .brand img:first-child {
+        display: block;
+    }
+    .student-shell.sidebar-collapsed .brand .student-brand-symbol {
+        display: none;
+    }
+    .student-shell.sidebar-collapsed .sidenav .nav {
+        display: none !important;
+    }
+    .student-shell.sidebar-collapsed .student-sidebar-toggle .ti {
+        transform: rotate(-90deg);
+    }
+    .student-shell .student-sidebar-toggle .ti {
+        transform: rotate(90deg);
+    }
 }
 @media (prefers-reduced-motion: reduce) {
-    .student-shell, .student-sidebar-toggle .ti { transition: none; }
+    .student-shell,
+    .student-sidebar-toggle .ti {
+        transition: none;
+    }
 }

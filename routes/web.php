@@ -134,8 +134,11 @@ Route::middleware(['auth', 'mahasiswa'])->prefix('mahasiswa')->group(function ()
     Route::get('latihan/aktif', [LatihanController::class, 'aktif'])
         ->name('latihan.aktif');
 
-    Route::get('latihan/riwayat', [LatihanController::class, 'riwayat'])
+    Route::get('latihan/riwayat', [\App\Http\Controllers\RiwayatController::class, 'index'])
         ->name('latihan.riwayat');
+
+    Route::get('latihan/riwayat/{pertemuan}', [\App\Http\Controllers\RiwayatController::class, 'show'])
+        ->name('latihan.riwayat.detail');
 
     Route::get('pertemuan/{pertemuan}', [LatihanController::class, 'detail'])
         ->name('latihan.detail');

@@ -1,0 +1,58 @@
+.detail-meeting { --reader-height: max(650px, 80vh); }
+.detail-back { display: inline-flex; align-items: center; gap: 7px; margin-bottom: 16px; color: var(--app-primary-strong); font-size: .9rem; font-weight: 500; }
+.detail-meeting-grid { display: grid; grid-template-columns: minmax(0, 2.7fr) minmax(260px, 1fr); gap: 20px; align-items: stretch; }
+.detail-materials { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+.detail-reader, .detail-status-card { background: #fff; border: 1px solid var(--app-line); border-radius: 14px; overflow: hidden; min-width: 0; }
+.detail-reader { display: flex; flex-direction: column; }
+.detail-reader-head { display: flex; align-items: center; gap: 8px; padding: 14px 18px; }
+.detail-reader-title { flex: 1; min-width: 0; }
+.detail-reader-title h2, .detail-status-body h2, .detail-material-note h2 { font-size: 1.08rem; font-weight: 600; margin: 0 0 4px; }
+.detail-reader-title span, .detail-muted { color: var(--app-muted); font-size: .85rem; }
+.detail-tool { display: grid; place-items: center; width: 36px; height: 36px; flex-shrink: 0; border: 1px solid var(--app-line); border-radius: 8px; background: #fff; color: var(--app-primary-strong); font-size: 1.15rem; }
+.detail-tool:hover { background: #ecf2ff; color: var(--app-primary-strong); }
+.detail-pdf { display: block; width: 100%; height: var(--reader-height); border: 0; background: #525659; }
+.detail-reader-footer { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; padding: 12px 18px; font-size: .82rem; color: var(--app-muted); }
+.detail-reader-footer a, .detail-material-note a { color: var(--app-primary-strong); }
+.detail-material-note { padding: 20px; overflow-wrap: anywhere; }
+.detail-material-note h3 { font-size: 1rem; }
+.detail-material-note p { color: var(--app-muted); margin-bottom: 8px; }
+.detail-status-card { display: flex; flex-direction: column; }
+.detail-status-body { display: flex; flex-direction: column; flex: 1; gap: 12px; padding: 20px; }
+.detail-status-body h2 { margin: 0; }
+.detail-status-section { border-top: 1px solid var(--app-line); padding-top: 16px; margin-top: 4px; }
+.detail-score { display: block; font-size: 2.5rem; line-height: 1.3; font-weight: 600; font-variant-numeric: tabular-nums; }
+.detail-kkm { display: flex; justify-content: space-between; gap: 8px; color: var(--app-muted); font-size: .88rem; margin: 12px 0; }
+.detail-kkm strong { color: var(--app-text); }
+.detail-result { display: flex; justify-content: center; align-items: center; gap: 6px; padding: 10px; background: #ecf2ff; border-radius: 8px; color: var(--app-primary-strong); font-size: .88rem; font-weight: 500; }
+.detail-status-section h3 { font-size: .95rem; font-weight: 600; margin-bottom: 8px; }
+.detail-status-section p { color: var(--app-muted); font-size: .88rem; line-height: 1.65; margin: 0; }
+.detail-actions { display: grid; gap: 10px; margin-top: auto; padding-top: 20px; }
+.detail-next { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; padding: 12px; border: 1px solid var(--app-primary); border-radius: 8px; background: #fff; color: var(--app-primary-strong); text-align: left; }
+.detail-next span { min-width: 0; }
+.detail-next small, .detail-next strong { display: block; overflow-wrap: anywhere; }
+.detail-next small { font-size: .75rem; margin-bottom: 3px; }
+.detail-next strong { font-size: .88rem; font-weight: 600; }
+.detail-next i { flex-shrink: 0; font-size: 1.1rem; }
+.detail-next:disabled { background: #f5f6f8; border-color: #e0e4eb; color: #778396; cursor: not-allowed; }
+.detail-lock-note { font-size: .78rem; color: var(--app-muted); text-align: center; margin: 0; }
+.detail-reader.is-focused { position: fixed; inset: 12px; z-index: 2000; box-shadow: 0 0 0 100vmax rgba(25,35,50,.55); }
+.detail-reader.is-focused .detail-pdf { flex: 1; min-height: 0; height: auto; }
+body.detail-reader-open { overflow: hidden; }
+
+.meeting-topic-progress {
+    margin: 16px 0;
+    font-size: .875rem;
+}
+
+.meeting-topic-progress .progress {
+    background: #e6ebf3;
+    border-radius: 50px;
+    overflow: hidden;
+}
+
+.meeting-topic-progress .progress-bar {
+    background-color: #27886e !important;
+}
+
+@container (max-width: 850px) { .detail-meeting-grid { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 575px) { .detail-meeting { --reader-height: max(440px, 70vh); } .detail-reader-head, .detail-reader-footer { padding: 12px; } .detail-reader.is-focused { inset: 0; border-radius: 0; } }

@@ -1,78 +1,83 @@
 @extends('layouts.index')
-
 @section('title', 'Daftar Pertemuan')
-
+@section('ExtraCSS')
+    <link rel="stylesheet" href="{{ asset('assets/css/mahasiswa-pertemuan.css') }}">
+@endsection
 @section('content')
-    <header class="mb-4">
-        <h1 class="h2 fw-bold mb-3">Daftar Pertemuan</h1>
-
-        <nav aria-label="Lokasi halaman">
-            <ol class="breadcrumb mb-0">
-                <li class="breadcrumb-item">
-                    <a href="{{ route('mahasiswa.dashboard') }}">Beranda</a>
-                </li>
-                <li class="breadcrumb-item active" aria-current="page">Pertemuan</li>
-            </ol>
-        </nav>
+@php
+    $total = $kartu->count();
+    $tuntas = $kartu->where('tuntas', true)->count();
+    $persen = $total ? (int) round($tuntas / $total * 100) : 0;
+@endphp
+<div class="meeting-page">
+    <header class="meeting-hero mb-4">
+        <div class="meeting-hero-main">
+            <span class="meeting-hero-icon"><i class="ti ti-books" aria-hidden="true"></i></span>
+            <div>
+                <div class="meeting-eyebrow">Pembelajaran</div>
+                <h1>Daftar Pertemuan</h1>
+                <p>Akses materi dan latihan mata kuliah Proses Bisnis.</p>
+            </div>
+        </div>
+        <div class="meeting-progress" aria-label="{{ $tuntas }} dari {{ $total }} pertemuan tuntas">
+            <div class="meeting-ring" aria-hidden="true">
+                <svg viewBox="0 0 56 56">
+                    <circle class="meeting-ring-track" cx="28" cy="28" r="24"/>
+                    <circle class="meeting-ring-fill" cx="28" cy="28" r="24" pathLength="100" stroke-dasharray="{{ $persen }} 100" transform="rotate(-90 28 28)"/>
+                </svg>
+                <strong>{{ $persen }}%</strong>
+            </div>
+            <div><strong>{{ $tuntas }} dari {{ $total }}</strong><span>Pertemuan tuntas</span></div>
+        </div>
     </header>
-
-    <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-3 g-xl-4">
-        @forelse ($kartu as $item)
-            @php
-                $p = $item['pertemuan'];
-                $nomor = str_pad((string) $item['nomor'], 2, '0', STR_PAD_LEFT);
-                [$label, $warna, $keterangan] = match ($item['status']) {
-                    'terkunci' => ['Terkunci', 'bg-light text-dark', 'Pertemuan belum terbuka.'],
-                    'berjalan' => ['Belum selesai', 'bg-light-primary text-primary', 'Latihan masih dikerjakan.'],
-                    'tuntas' => ['Tuntas', 'bg-light-success text-dark', 'Sudah memenuhi KKM.'],
-                    'remedial' => ['Perlu remedial', 'bg-light-warning text-dark', 'Ada topik yang belum mencapai KKM.'],
-                    'sementara' => ['Hasil sementara', 'bg-light-warning text-dark', 'Hasil latihan belum final.'],
-                    'selesai' => ['Selesai', 'bg-light-success text-dark', 'Latihan sudah selesai.'],
-                    default => ['Belum dikerjakan', 'bg-light-primary text-primary', 'Latihan bisa dimulai.'],
-                };
-            @endphp
-
-            <div class="col" id="pertemuan-{{ $p->getKey() }}" style="scroll-margin-top: 5rem">
-                <article class="card rounded-3 h-100 mb-0" style="min-height: 16rem">
-                    <div class="card-body d-flex flex-column p-4 pb-0">
-                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-                            <span class="small text-uppercase text-muted fw-semibold">
-                                Pertemuan {{ $nomor }}
-                            </span>
-                            <span class="badge rounded-pill px-3 py-2 {{ $warna }}">{{ $label }}</span>
+    @if ($total)
+        <div class="meeting-heading mb-3">
+            <h2>Materi perkuliahan</h2>
+            <span>{{ $total }} pertemuan</span>
+        </div>
+        <div class="meeting-grid">
+            @foreach ($kartu as $item)
+                @php
+                    $p = $item['pertemuan'];
+                    $nomor = str_pad((string) $item['nomor'], 2, '0', STR_PAD_LEFT);
+                    [$label, $warna, $ikon, $keterangan, $aksi] = match ($item['status']) {
+                        'terkunci' => ['Terkunci', 'locked', 'lock', 'Akses pertemuan belum terbuka.', 'Belum dapat diakses'],
+                        'berjalan' => ['Belum selesai', 'purple', 'clock', 'Latihan terakhir belum diselesaikan.', 'Lanjutkan latihan'],
+                        'tuntas' => ['Tuntas', 'green', 'circle-check', 'Ketuntasan pembelajaran telah tercapai.', 'Tinjau pertemuan'],
+                        'remedial' => ['Perlu remedial', 'orange', 'refresh', 'Masih ada topik yang belum mencapai KKM.', 'Lihat detail'],
+                        'sementara' => ['Hasil sementara', 'yellow', 'clock', 'Hasil latihan belum final.', 'Lihat detail'],
+                        'selesai' => ['Selesai', 'green', 'check', 'Latihan telah diselesaikan.', 'Tinjau pertemuan'],
+                        default => ['Belum dikerjakan', 'blue', 'book', 'Belum ada percobaan latihan.', 'Mulai belajar'],
+                    };
+                @endphp
+                <article id="pertemuan-{{ $p->getKey() }}" class="card meeting-card meeting-tone-{{ $warna }} {{ $item['terbuka'] ? '' : 'meeting-locked' }} mb-0">
+                    <div class="meeting-cover">
+                        <span class="meeting-cover-label">Pertemuan</span>
+                        <span class="meeting-cover-number">{{ $nomor }}</span>
+                    </div>
+                    <div class="meeting-body">
+                        <div class="meeting-status"><i class="ti ti-{{ $ikon }}" aria-hidden="true"></i>{{ $label }}</div>
+                        <h3>{{ $p->judul_pertemuan }}</h3>
+                        <p class="meeting-description">{{ $keterangan }}</p>
+                        <div class="meeting-score">
+                            <span>Nilai terakhir</span>
+                            <strong>{{ $item['nilai'] !== null ? $item['nilai'].'%' : '—' }}</strong>
                         </div>
-
-                        <h2 class="h5 fw-bold text-break mb-4">{{ $p->judul_pertemuan }}</h2>
-
-                        <div class="mt-auto pb-3">
-                            <p class="text-muted mb-0">{{ $keterangan }}</p>
-                            @if ($item['nilai'] !== null)
-                                <p class="text-muted mb-0">Nilai terakhir: <strong>{{ $item['nilai'] }}%</strong></p>
-                            @endif
-                        </div>
-
                         @if ($item['terbuka'])
-                            <a
-                                class="d-flex justify-content-between align-items-center gap-2 border-top py-3 fw-semibold"
-                                href="{{ route('latihan.detail', $p) }}"
-                                aria-label="Lihat detail pertemuan {{ $nomor }}: {{ $p->judul_pertemuan }}"
-                            >
-                                Lihat detail
-                                <i class="ti ti-chevron-right" aria-hidden="true"></i>
-                            </a>
+                            <a class="meeting-action" href="{{ route('latihan.detail', $p) }}" aria-label="{{ $aksi }}: {{ $p->judul_pertemuan }} (pertemuan {{ $nomor }})">{{ $aksi }} <i class="ti ti-arrow-right" aria-hidden="true"></i></a>
                         @else
-                            <div class="d-flex justify-content-between align-items-center gap-2 border-top py-3 text-muted">
-                                <span class="fw-semibold">Belum dapat diakses</span>
-                                <i class="ti ti-lock" aria-hidden="true"></i>
-                            </div>
+                            <div class="meeting-action meeting-disabled">Belum dapat diakses <i class="ti ti-lock" aria-hidden="true"></i></div>
                         @endif
                     </div>
                 </article>
-            </div>
-        @empty
-            <div class="col-12">
-                <div class="alert alert-info mb-0">Belum ada pertemuan yang diterbitkan.</div>
-            </div>
-        @endforelse
-    </div>
+            @endforeach
+        </div>
+    @else
+        <section class="card meeting-empty mb-0">
+            <i class="ti ti-books" aria-hidden="true"></i>
+            <h2>Belum ada pertemuan</h2>
+            <p>Pertemuan akan tampil setelah diterbitkan.</p>
+        </section>
+    @endif
+</div>
 @endsection
