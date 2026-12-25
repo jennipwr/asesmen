@@ -53,3 +53,24 @@
   #materi-detail .detail-step small { display: none; }
   #materi-detail .detail-steps { gap: 6px; }
 }
+
+.detail-topic-table { min-width: 680px; table-layout: fixed; }
+.detail-topic-table th:first-child { width: 25%; overflow-wrap: break-word; word-break: normal !important; }
+.detail-topic-table th:nth-child(2) { width: 49%; }
+.detail-topic-table th:nth-child(3), .detail-topic-table th:nth-child(4) { width: 13%; }
+.detail-topic-table td, .detail-topic-table th { vertical-align: top; }
+.detail-topic-table summary { cursor: pointer; }
+
+#materi-detail .detail-subtopik-tree { list-style: none; padding: 0; margin: 0; }
+#materi-detail .detail-subtopik-tree li { margin: 0 0 7px; line-height: 1.5; overflow-wrap: anywhere; }
+#materi-detail .detail-subtopik-tree li:last-child { margin-bottom: 0; }
+#materi-detail .detail-subtopik-tree .detail-subtopik-tree { margin: 7px 0 10px 8px; padding-left: 14px; border-left: 1px solid var(--app-line); font-size: .92em; }
+#materi-detail .detail-subtopik-parent { font-weight: 600; color: var(--app-text, #2a3547); }
+#materi-detail .detail-subtopik-branch > summary { display: flex; align-items: baseline; gap: 9px; list-style: none; cursor: pointer; }
+#materi-detail .detail-subtopik-branch > summary::-webkit-details-marker { display: none; }
+#materi-detail .detail-subtopik-branch > summary::before { content: ''; flex: 0 0 7px; height: 7px; border-right: 2px solid var(--app-primary-strong, #416be0); border-bottom: 2px solid var(--app-primary-strong, #416be0); transform: rotate(-45deg); }
+#materi-detail .detail-subtopik-branch[open] > summary::before { transform: rotate(45deg); }
+#materi-detail .detail-subtopik-branch > summary:focus-visible { outline: 2px solid var(--app-primary-strong, #416be0); outline-offset: 3px; border-radius: 3px; }
+#materi-detail .detail-subtopik-count { display: block; font-size: .78em; font-weight: 400; color: var(--app-muted, #66738a); }
+#materi-detail .detail-subtopik-leaf { display: block; padding-left: 16px; }
+#materi-detail .detail-subtopik-branch > summary:hover { color: var(--app-primary-strong, #416be0); }

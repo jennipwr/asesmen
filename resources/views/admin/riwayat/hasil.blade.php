@@ -11,7 +11,7 @@
         $dinilai = $percobaan->jumlah_benar + $percobaan->jumlah_salah;
         $kartuStatistik = [
             ['chart-bar', 'Nilai keseluruhan', $formatNilai($percobaan->nilai_akhir),
-                $percobaan->jumlah_benar . ' dari ' . $dinilai . ' soal dinilai benar'],
+                $percobaan->jumlah_benar . ' dari ' . $dinilai . ' PG benar · ' . $percobaan->soalPercobaan->where('tipe_soal_snapshot', 'uraian')->count() . ' uraian'],
             ['target', 'Topik memenuhi KKM', $ringkasan['topik_tuntas'] . '/' . $ringkasan['total_topik'],
                 'KKM saat latihan ' . $formatNilai($percobaan->batas_penguasaan_snapshot)],
             ['bulb', 'Skor CBM total', $formatPoin($skorCbm), 'Skor ketepatan dan keyakinan'],
@@ -49,8 +49,26 @@
             <span class="riwayat-pill riwayat-{{ $ringkasan['warna'] }}">{{ $ringkasan['status'] }}</span>
         </header>
 
+        @if (session('success'))
+            <div class="alert alert-success">{{ session('success') }}</div>
+        @endif
+
+        @if ($errors->any())
+            <div class="alert alert-danger">{{ $errors->first() }}</div>
+        @endif
+
+        @if ($percobaan->status_hasil === 'belum_dinilai')
+            <div class="alert alert-warning">
+                <p class="mb-2">{{ $percobaan->ringkasan_hasil ?? 'Penilaian uraian belum final.' }}</p>
+                <form method="POST" action="{{ route('riwayat.ulang-uraian', [$mahasiswa, $percobaan]) }}">
+                    @csrf
+                    <button type="submit" class="btn btn-outline-primary">Antrekan ulang penilaian</button>
+                </form>
+            </div>
+        @endif
+
         @if ($percobaan->status_hasil !== 'final')
-            <div class="alert alert-warning">Hasil masih sementara. Nilai dan rekomendasi dapat berubah setelah pemeriksaan.</div>
+            <div class="alert alert-warning">Penilaian belum selesai. Nilai final dan rekomendasi tersedia setelah penilaian selesai.</div>
         @endif
 
         @include('admin.riwayat._statistik')
@@ -75,7 +93,7 @@
                                             value="{{ min(100, max(0, $h->persentase)) }}" max="100" aria-label="Mastery topik"></progress>
                                     @endif
                                     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-2">
-                                        <small class="text-muted">{{ $h->jumlah_benar }}/{{ $h->jumlah_benar + $h->jumlah_salah }} benar · CBM {{ $formatPoin($item['cbm']) }}</small>
+                                        <small class="text-muted">{{ $h->jumlah_benar }}/{{ $h->jumlah_benar + $h->jumlah_salah }} PG benar · CBM {{ $formatPoin($item['cbm']) }}</small>
                                         <span class="riwayat-pill riwayat-{{ $item['warna'] }}">{{ $item['keterangan'] }}</span>
                                     </div>
                                 </div>
@@ -114,11 +132,9 @@
                         </div>
                         <div class="riwayat-info small">
                             Benar: +3 / +2 / +1 &nbsp;·&nbsp; Salah: −6 / −2 / 0
-                            <div class="mt-1">CBM bukan penentu KKM. Soal batal atau keyakinan yang tidak tersedia tidak ikut dihitung.</div>
+                            <div class="mt-1">CBM bukan penentu KKM. Uraian dan jawaban tanpa keyakinan tidak ikut dihitung.</div>
                         </div>
-                        @if ($percobaan->jumlah_soal_dibatalkan)
-                            <p class="small text-muted mt-3 mb-0">{{ $percobaan->jumlah_soal_dibatalkan }} soal dibatalkan dari penilaian.</p>
-                        @endif
+
                     </div>
                 </section>
             </div>

@@ -14,6 +14,11 @@ class Materi extends Model
     protected $primaryKey = 'id_materi';
 
     protected $fillable = [
+        'nlp_job_id',
+        'nlp_request_id',
+        'nlp_material_id',
+        'source_sha256',
+        'nlp_registry_version',
         'id_pertemuan',
         'judul_materi',
         'deskripsi',
@@ -48,8 +53,4 @@ class Materi extends Model
         return $this->hasOne(GenerasiBankMateri::class, 'id_materi');
     }
 
-    public function visual(): HasMany
-    {
-        return $this->hasMany(VisualMateri::class, 'id_materi', 'id_materi');
-    }
 }

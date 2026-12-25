@@ -41,6 +41,40 @@
             @endforeach
         </div>
 
+        <section class="card mb-4" aria-labelledby="judul-akses-global">
+            <div class="card-body p-3 p-lg-4">
+                <form id="formAksesGlobal" method="POST" action="{{ route('materi.akses-global') }}">
+                    @csrf
+                    @method('PATCH')
+                    <input type="hidden" id="nilaiAksesGlobal" name="kunci_pertemuan_berikutnya" value="{{ $kunciGlobal ? 1 : 0 }}">
+                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+                        <div class="d-flex align-items-start gap-3 flex-grow-1">
+                            <div class="materi-stat-icon">
+                                <i class="ti ti-lock" aria-hidden="true"></i>
+                            </div>
+                            <div>
+                                <h2 class="h5 mb-1" id="judul-akses-global">Pengaturan Akses Pertemuan</h2>
+                                <p class="small text-muted mb-1">
+                                    Wajibkan ketuntasan materi sebelum melanjutkan ke pertemuan berikutnya.
+                                </p>
+                                <small class="text-muted">
+                                    {{ $kunciGlobal ? 'Penguncian aktif untuk seluruh pertemuan.' : 'Seluruh pertemuan terbit dapat diakses.' }}
+                                </small>
+                            </div>
+                        </div>
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="form-check form-switch mb-0">
+                                <input class="form-check-input" type="checkbox" role="switch"
+                                    id="kunci-global"
+                                    @checked($kunciGlobal)>
+                                <label class="form-check-label" for="kunci-global">Kunci akses</label>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </section>
+
         <section class="card mb-0" aria-labelledby="judul-daftar-materi">
             <div class="card-body p-3 p-lg-4">
                 <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
@@ -173,6 +207,33 @@
     </div>
 
     @include('materi._hapus')
+
+    <div class="modal fade materi-modal" id="aksesGlobalModal" tabindex="-1"
+        aria-labelledby="judulKonfirmasiAkses" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-body p-4">
+                    <div class="d-flex justify-content-end">
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                    </div>
+                    <div class="text-center mb-3">
+                        <div class="materi-modal-icon bg-primary-subtle text-primary">
+                            <i class="ti ti-lock" id="ikonKonfirmasiAkses" aria-hidden="true"></i>
+                        </div>
+                        <h2 class="h4 mb-2" id="judulKonfirmasiAkses"></h2>
+                        <p class="text-muted mb-0" id="pesanKonfirmasiAkses"></p>
+                    </div>
+                    <p class="small text-muted mb-0 text-center">
+                        Perubahan berlaku untuk seluruh mahasiswa. Nilai dan riwayat asesmen tidak berubah.
+                    </p>
+                </div>
+                <div class="modal-footer border-0 px-4 pb-4 pt-0">
+                    <button type="button" class="btn btn-light flex-fill" data-bs-dismiss="modal">Batal</button>
+                    <button type="button" class="btn btn-primary flex-fill" id="simpanAksesGlobal">Simpan</button>
+                </div>
+            </div>
+        </div>
+    </div>
 @endsection
 
 @section('ExtraCSS')
@@ -181,4 +242,5 @@
 
 @section('ExtraJS')
     <script src="{{ asset('assets/js/materi/index.js') }}"></script>
+    <script src="{{ asset('assets/js/materi/akses-global.js') }}"></script>
 @endsection

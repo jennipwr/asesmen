@@ -17,6 +17,7 @@ class Notifikasi extends Model
         'id_user',
         'id_laporan',
         'pesan',
+        'kunci_peristiwa',
         'dibaca_pada',
     ];
 

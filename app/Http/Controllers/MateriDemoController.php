@@ -7,6 +7,7 @@ use App\Models\GenerasiBankMateri;
 use App\Models\Materi;
 use App\Models\Pertemuan;
 use App\Services\MateriDemo;
+use App\Services\DistribusiBloom;
 use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Crypt;
@@ -19,70 +20,130 @@ use Throwable;
 
 class MateriDemoController extends Controller
 {
-    public function ekstraksi(Request $request, MateriDemo $demo)
+    public function ekstraksi(Request $request, \App\Services\EkstraksiNlp $nlp)
     {
         $data = $request->validate([
-            'nomor_pertemuan' => ['required', 'integer', 'between:1,16'],
-            'judul_pertemuan' => ['required', 'string', 'max:200'],
-            'file' => ['required', 'file', 'extensions:pdf,pptx', 'mimes:pdf,pptx', 'max:20480'],
-        ], [
-            'file.extensions' => 'Format berkas harus PDF atau PPTX.',
-            'file.mimes' => 'Isi berkas tidak terdeteksi sebagai PDF atau PPTX yang valid.',
-            'file.max' => 'Ukuran berkas maksimal 20 MB.',
+            'nomor_pertemuan' => 'required|integer|between:1,16',
+            'judul_pertemuan' => 'required|string|max:200',
+            'file' => 'required|file|extensions:pdf|mimes:pdf|max:20480',
         ]);
-        $nomor = (int) $data['nomor_pertemuan'];
-        if (Pertemuan::where('nomor_pertemuan', $nomor)->whereHas('materi')->exists()) {
-            $this->pertemuanTerpakai();
-        }
-
-        $demo->bersihkanSementara();
         $file = $request->file('file');
-        $tipe = strtolower($file->getClientOriginalExtension());
-        $namaPenyimpanan = Str::uuid().'.'.$tipe;
-        $sementara = $file->storeAs(MateriDemo::SEMENTARA, $namaPenyimpanan, 'local');
-        if ($sementara === false) {
-            throw ValidationException::withMessages(['file' => 'Dokumen tidak dapat disimpan sementara.']);
+        $sha = hash_file('sha256', $file->getRealPath());
+        $path = $file->store('materi', 'local');
+        abort_unless($path, 500, 'PDF tidak dapat disimpan.');
+        try {
+            $m = DB::transaction(function () use ($data, $file, $path, $sha) {
+                $p = Pertemuan::firstOrCreate(['nomor_pertemuan' => $data['nomor_pertemuan']], ['judul_pertemuan' => $data['judul_pertemuan']]);
+                $p = Pertemuan::lockForUpdate()->findOrFail($p->getKey());
+                abort_unless($p->status_pertemuan === 'draft' && !$p->percobaan()->exists(), 409, 'Pertemuan tidak tersedia.');
+                $lama = $p->materi()->first();
+                if ($lama) {
+                    abort_unless($p->materi()->count() === 1 && $lama->status_materi === 'draft' && $lama->source_sha256 === $sha && $lama->judul_materi === $data['judul_pertemuan'] && $lama->nlp_request_id && !$lama->generasiBank()->exists(), 409, 'Pertemuan sudah memiliki materi lain.');
+                    return $lama;
+                }
+                $p->update(['judul_pertemuan' => $data['judul_pertemuan']]);
+                return $p->materi()->create([
+                    'judul_materi' => $data['judul_pertemuan'], 'nama_file_asli' => mb_substr($file->getClientOriginalName(), 0, 255),
+                    'path_file' => $path, 'tipe_file' => 'pdf', 'status_materi' => 'draft', 'status_pemrosesan' => 'diproses',
+                    'source_sha256' => $sha, 'nlp_request_id' => (string) Str::uuid(),
+                ]);
+            });
+        } catch (Throwable $e) {
+            Storage::disk('local')->delete($path);
+            throw $e;
         }
+        if ($m->path_file !== $path) Storage::disk('local')->delete($path);
+        return response()->json(['token' => Crypt::encrypt(['admin' => (string) $request->user()->getAuthIdentifier(), 'materi' => $m->getKey(), 'kedaluwarsa' => now()->addDay()->timestamp]), 'nama_file' => $m->nama_file_asli, 'nomor' => (int) $data['nomor_pertemuan'], 'judul' => $m->judul_materi], 201);
+    }
 
-        $draft = [
-            'admin' => (string) $request->user()->getAuthIdentifier(),
-            'nama_penyimpanan' => $namaPenyimpanan,
-            'nama_file' => mb_substr($file->getClientOriginalName(), 0, 255),
-            'tipe' => $tipe,
-            'nomor' => $nomor,
-            'judul' => $data['judul_pertemuan'],
-            'selesai_ekstraksi' => now()->timestamp + MateriDemo::DURASI_EKSTRAKSI,
-            'kedaluwarsa' => now()->timestamp + MateriDemo::MASA_DRAF,
-        ];
+    public function pantau(Request $request, \App\Services\EkstraksiNlp $nlp, \App\Services\SimpanBlueprintNlp $blueprint)
+    {
+        $draft = $this->bacaDraft($request);
+        $m = Materi::findOrFail($draft['materi']);
+        abort_unless($m->status_materi === 'draft' && $m->nlp_request_id && !$m->generasiBank()->exists(), 409);
+        if ($m->status_pemrosesan !== 'berhasil') {
+            if (!$m->nlp_job_id) $nlp->ajukan($m->getKey());
+            if ($request->boolean('lanjut')) $nlp->lanjut($m->getKey());
+            $status = $nlp->sinkron($m->getKey());
+            if ($status !== 'completed') return response()->json(['status' => $status]);
+        }
+        if (!DB::table('job_bank_nlp')->where('id_materi', $m->getKey())->exists()) $blueprint->simpan($m->getKey());
+        return response()->json(['status' => 'completed', 'topik' => $m->topik()->orderBy('urutan_topik')->get()->map(fn ($t) => ['id_topik' => $t->getKey(), 'kuota' => $t->kuota_soal_awal, 'nama' => $t->nama_topik, 'subtopik' => $t->subtopik_json ?? [], 'kapasitas' => $t->kelayakan_bloom_json, 'blueprint' => $t->blueprint_bloom_json])->values()]);
+    }
 
-        return response()->json([
-            'token' => Crypt::encrypt($draft),
-            'durasi' => MateriDemo::DURASI_EKSTRAKSI,
-            'nama_file' => $draft['nama_file'],
-            'nomor' => $nomor,
-            'judul' => $draft['judul'],
-            'topik' => $demo->topikPublik(),
-        ], 201);
+    public function blueprint(Request $request, \App\Services\SimpanBlueprintNlp $service, \App\Services\BlueprintBloomNlp $algoritma)
+    {
+        $draft = $this->bacaDraft($request);
+        abort_unless(isset($draft['materi']), 422);
+        $data = $request->validate([
+            'jumlah' => 'required|integer|between:6,8',
+            'reset' => 'sometimes|boolean',
+            'bloom' => 'sometimes|array',
+            'bloom.*' => 'required|array:C1,C2,C3,C4,C5,C6',
+            'bloom.*.*' => 'required|integer|between:0,8',
+        ]);
+        $id = $draft['materi'];
+        $jumlah = (int) $data['jumlah'];
+        $manual = isset($data['bloom']) ? array_map(fn ($row) => array_map('intval', $row), $data['bloom']) : null;
+        try {
+            if ($request->boolean('reset')) {
+                $m = Materi::findOrFail($id);
+                $topik = $m->topik()->orderBy('urutan_topik')->get();
+                abort_unless($m->status_materi === 'draft' && $m->status_pemrosesan === 'berhasil' && $jumlah >= $algoritma->jumlahMinimum($topik->count()), 422);
+                return response()->json(['rows' => $topik->map(fn ($t) => ['id_topik' => $t->getKey(), 'blueprint' => $algoritma->rekomendasi($t->kelayakan_bloom_json, $jumlah)])->values()]);
+            }
+            return response()->json(['rows' => $service->simpan($id, $jumlah, $manual)]);
+        } catch (\RuntimeException|\InvalidArgumentException $e) {
+            throw ValidationException::withMessages(['bloom' => $e->getMessage()]);
+        }
     }
 
     public function buang(Request $request)
     {
-        $draft = $this->bacaDraft($request);
-        Storage::disk('local')->delete(MateriDemo::SEMENTARA.'/'.$draft['nama_penyimpanan']);
-
-        return response()->noContent();
+        abort(409, 'Draft NLP sudah disimpan. Penggantian materi belum tersedia pada tahap integrasi ini.');
     }
 
     public function mulai(Request $request, MateriDemo $demo)
     {
+        $draft = $this->bacaDraft($request);
+        if (isset($draft['materi'])) {
+            $data = $request->validate(['kkm' => 'required|integer|between:0,100', 'tampilkan_tinjauan_jawaban' => 'required|boolean']);
+            $m = Materi::findOrFail($draft['materi']);
+            DB::transaction(function () use ($m, $data) {
+                $p = Pertemuan::lockForUpdate()->findOrFail($m->id_pertemuan);
+                $m = Materi::lockForUpdate()->findOrFail($m->getKey());
+                abort_unless($p->status_pertemuan === 'draft' && $m->status_materi === 'draft' && !$p->percobaan()->exists(), 409);
+                app(\App\Services\StokBankNlp::class)->materi($m, 1);
+                $p->update(['batas_penguasaan' => $data['kkm'], 'tampilkan_tinjauan_jawaban' => $data['tampilkan_tinjauan_jawaban']]);
+            });
+            app(\App\Services\GenerasiStokNlp::class)->ajukan($m->getKey(), 1);
+            return response()->json(['url' => route('materi.show', $m)], 202);
+        }
         $data = $request->validate([
-            'minimum_per_topik' => ['required', 'integer', 'between:5,7'],
+            'minimum_per_topik' => ['required', 'integer', 'between:6,8'],
+            'bloom' => ['sometimes', 'array'],
+            'bloom.*' => ['required', 'array:C1,C2,C3,C4,C5,C6'],
+            'bloom.*.*' => ['required', 'integer', 'between:1,3'],
             'kkm' => ['required', 'integer', 'between:0,100'],
-            'kunci_pertemuan_berikutnya' => ['required', 'boolean'],
             'tampilkan_tinjauan_jawaban' => ['required', 'boolean'],
         ]);
         $draft = $this->bacaDraft($request);
         abort_if(now()->timestamp < $draft['selesai_ekstraksi'], 409, 'Tunggu sampai ekstraksi selesai.');
+
+        $jumlahTopik = count($demo->topikPublik());
+        $kuota = $demo->kuota((int) $data['minimum_per_topik'], $jumlahTopik);
+        $algoritma = app(DistribusiBloom::class);
+        $blueprint = $data['bloom'] ?? array_fill(0, $jumlahTopik, $algoritma->awal($kuota));
+        if (array_keys($blueprint) !== range(0, $jumlahTopik - 1)) {
+            throw ValidationException::withMessages(['bloom' => 'Distribusi harus mencakup seluruh topik.']);
+        }
+        foreach ($blueprint as &$baris) {
+            $baris = array_map('intval', $baris);
+            if (!$algoritma->validasi($baris, $kuota) || max($baris) > 3) {
+                throw ValidationException::withMessages(['bloom' => 'Kuota Bloom tidak sesuai.']);
+            }
+        }
+        unset($baris);
 
         $disk = Storage::disk('local');
         $sementara = MateriDemo::SEMENTARA.'/'.$draft['nama_penyimpanan'];
@@ -90,7 +151,7 @@ class MateriDemoController extends Controller
         $tersalin = false;
 
         try {
-            $materi = DB::transaction(function () use ($data, $draft, $demo, $disk, $sementara, $tujuan, &$tersalin) {
+            $materi = DB::transaction(function () use ($data, $draft, $demo, $disk, $sementara, $tujuan, $blueprint, &$tersalin) {
                 $pertemuan = Pertemuan::firstOrCreate(
                     ['nomor_pertemuan' => $draft['nomor']],
                     ['judul_pertemuan' => $draft['judul']],
@@ -112,7 +173,6 @@ class MateriDemoController extends Controller
 
                 $pertemuan->update([
                     'judul_pertemuan' => $draft['judul'],
-                    'kunci_pertemuan_berikutnya' => $data['kunci_pertemuan_berikutnya'],
                     'tampilkan_tinjauan_jawaban' => $data['tampilkan_tinjauan_jawaban'],
                 ]);
                 $materi = $pertemuan->materi()->create([
@@ -129,6 +189,7 @@ class MateriDemoController extends Controller
                         'nama_topik' => $topik['nama'],
                         'subtopik_json' => $topik['subtopik'],
                         'urutan_topik' => $urutan + 1,
+                        'blueprint_bloom_json' => $blueprint[$urutan],
                     ]);
                 }
 

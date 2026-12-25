@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\Mahasiswa;
 use App\Models\PercobaanAsesmen;
 use App\Models\Pertemuan;
+use App\Models\PengaturanPembelajaran;
 use App\Models\ProgresPertemuan;
 use Illuminate\Support\Collection;
 
@@ -36,14 +37,12 @@ class AksesPertemuanService
         Collection $daftar,
         Collection $progres
     ): array {
-        $idTerbuka = [];
-        $nomorPertama = $daftar->first()?->nomor_pertemuan;
-        $pertemuanPerNomor = $daftar->keyBy('nomor_pertemuan');
-        $nomorTuntas = $progres
-            ->where('status_penguasaan', 'tuntas')
-            ->pluck('pertemuan.nomor_pertemuan')
-            ->flip();
+        if (! PengaturanPembelajaran::kunciAktif()) {
+            return $daftar->map(fn ($pertemuan) => $pertemuan->getKey())->all();
+        }
 
+        $idTerbuka = [];
+        $sebelumnya = null;
         $riwayat = $mahasiswa->percobaan()
             ->whereIn('status_percobaan', ['dikerjakan', 'selesai'])
             ->select('id_pertemuan', 'status_percobaan')
@@ -51,30 +50,22 @@ class AksesPertemuanService
             ->get();
 
         $pernahMulai = $riwayat->pluck('id_pertemuan')->flip();
-        $pernahSelesai = $riwayat->where('status_percobaan', 'selesai')
-            ->pluck('id_pertemuan')
-            ->flip();
 
         foreach ($daftar as $pertemuan) {
             $id = $pertemuan->getKey();
             $nomor = $pertemuan->nomor_pertemuan;
             $status = $progres->get($id);
-            $sebelumnya = $pertemuanPerNomor->get($nomor - 1);
-
-            // Kunci pada pertemuan sebelumnya mengatur akses ke pertemuan ini.
-            $tanpaKkm = $sebelumnya
-                && ! $sebelumnya->kunci_pertemuan_berikutnya
-                && $pernahSelesai->has($sebelumnya->getKey());
 
             if (
-                $nomor === $nomorPertama
+                $sebelumnya === null
                 || $status?->akses_dibuka_pada !== null
                 || $pernahMulai->has($id)
-                || ($nomor > 1 && $nomorTuntas->has($nomor - 1))
-                || $tanpaKkm
+                || $progres->get($sebelumnya)?->status_penguasaan === 'tuntas'
             ) {
                 $idTerbuka[] = $id;
             }
+
+            $sebelumnya = $id;
         }
 
         return $idTerbuka;
@@ -83,7 +74,8 @@ class AksesPertemuanService
     public function pertemuanBerikutnya(Pertemuan $pertemuan): ?Pertemuan
     {
         return Pertemuan::where('status_pertemuan', 'published')
-            ->where('nomor_pertemuan', $pertemuan->nomor_pertemuan + 1)
+            ->where('nomor_pertemuan', '>', $pertemuan->nomor_pertemuan)
+            ->orderBy('nomor_pertemuan')
             ->first();
     }
 
@@ -163,18 +155,18 @@ class AksesPertemuanService
         }
 
         if (
-            $hasil?->status_hasil === 'sementara'
+            in_array($hasil?->status_hasil, ['sementara', 'belum_dinilai'], true)
             || $progres?->status_penguasaan === 'tuntas_sementara'
         ) {
             return 'sementara';
         }
 
-        if ($progres?->status_penguasaan === 'tuntas') {
-            return 'tuntas';
-        }
-
         if ((bool) $progres?->perlu_remedial) {
             return 'remedial';
+        }
+
+        if ($progres?->status_penguasaan === 'tuntas') {
+            return 'tuntas';
         }
 
         if ($hasil !== null) {

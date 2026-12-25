@@ -45,6 +45,13 @@
             <p class="text-muted mb-0">Materi: {{ $materi->judul_materi }}</p>
         </div>
 
+        @if ($soal->dikarantina)
+            <div class="alert alert-warning">
+                Soal dikarantina. Simpan perbaikan setelah seluruh laporan aktif disetujui untuk revisi.
+                Penyimpanan membuat versi baru dan menyelesaikan laporan terkait.
+            </div>
+        @endif
+
         <form method="POST" action="{{ route('bank.update', $soal) }}">
             @csrf
             @method('PUT')
@@ -83,10 +90,8 @@
                                                 <textarea class="form-control edit-soal-option @error('opsi.' . $o->id_opsi) is-invalid @enderror"
                                                     id="opsi-{{ $o->id_opsi }}" name="opsi[{{ $o->id_opsi }}]"
                                                     rows="2" maxlength="10000" aria-label="Opsi {{ $o->label_opsi }}"
-                                                    @if (! $o->path_gambar) required @endif>{{ old('opsi.' . $o->id_opsi, $o->isi_opsi) }}</textarea>
-                                                @if ($o->path_gambar)
-                                                    <div class="small text-muted mt-1">Opsi memiliki gambar tersimpan.</div>
-                                                @endif
+                                                    required>{{ old('opsi.' . $o->id_opsi, $o->isi_opsi) }}</textarea>
+
                                                 @error('opsi.' . $o->id_opsi)
                                                     <div class="invalid-feedback">{{ $message }}</div>
                                                 @enderror
@@ -137,28 +142,13 @@
                                 <h2 class="h5 fw-bold mb-0">Pengaturan soal</h2>
                             </div>
 
-                            <div class="mb-3">
-                                <label class="form-label fw-semibold" for="kesulitan">Kesulitan</label>
-                                <select class="form-select @error('tingkat_kesulitan') is-invalid @enderror"
-                                    id="kesulitan" name="tingkat_kesulitan" required>
-                                    @foreach (['mudah', 'sedang', 'sulit'] as $tingkat)
-                                        <option value="{{ $tingkat }}"
-                                            @selected(old('tingkat_kesulitan', $soal->tingkat_kesulitan) === $tingkat)>
-                                            {{ ucfirst($tingkat) }}
-                                        </option>
-                                    @endforeach
-                                </select>
-                                @error('tingkat_kesulitan')
-                                    <div class="invalid-feedback">{{ $message }}</div>
-                                @enderror
-                            </div>
 
                             <div>
                                 <label class="form-label fw-semibold" for="level">Level Bloom</label>
                                 <select class="form-select @error('level_kognitif') is-invalid @enderror"
                                     id="level" name="level_kognitif">
                                     <option value="">Tidak ditentukan</option>
-                                    @foreach (['C2', 'C3', 'C4'] as $level)
+                                    @foreach (['C1', 'C2', 'C3', 'C4'] as $level)
                                         <option value="{{ $level }}"
                                             @selected(old('level_kognitif', $soal->level_kognitif) === $level)>
                                             {{ $level }}

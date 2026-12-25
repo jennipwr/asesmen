@@ -14,7 +14,7 @@
   const minimum = find('#minimum-topik');
   const kkm = find('#kkm-topik');
   const kkmAngka = find('#kkm-angka');
-  const sakelarLatihan = [find('#kunci-lanjutan'), find('#tinjauan-jawaban')];
+  const sakelarLatihan = [find('#tinjauan-jawaban')];
   const tombolBank = find('[data-bentuk]');
   const overlay = find('[data-overlay]');
   const error = find('[data-error]');
@@ -36,6 +36,101 @@
   let tahapAktif = 1;
   let previewUrl;
   let ubahMateri = false;
+  const bloomModal = find('#demo-bloom-modal');
+  const bloomOpen = find('[data-demo-bloom-open]');
+  const bloomApply = find('[data-demo-bloom-apply]');
+  const levels = ['C1', 'C2', 'C3', 'C4', 'C5', 'C6'];
+  let bloom = [];
+  let simpanBloom = false;
+  let khusus = false;
+  const resetBloom = find('[data-demo-bloom-reset]');
+  function statusBloom() {
+    tombolBank.disabled = !draft || !kuotaDisetujui || !!kuotaUsulan || kirimBank || simpanBloom;
+    bloomOpen.disabled = !draft || !kuotaDisetujui || !!kuotaUsulan || kirimBank || simpanBloom;
+    find('[data-demo-bloom-status]').textContent = !kuotaDisetujui ? 'Pilih minimum soal terlebih dahulu.' : khusus ? 'Distribusi khusus tersimpan.' : 'Distribusi Bloom tersimpan.';
+  }
+  async function mintaBlueprint(n, rows = null, reset = false) {
+    const data = new FormData();
+    data.append('token', draft.token);
+    data.append('jumlah', String(n));
+    if (reset) data.append('reset', '1');
+    if (rows) rows.forEach((row, i) => levels.forEach(level => data.append(`bloom[${draft.topik[i].id_topik}][${level}]`, String(row[level]))));
+    const hasil = await kirim(root.dataset.blueprint, data);
+    return draft.topik.map(t => hasil.rows.find(r => Number(r.id_topik) === Number(t.id_topik)).blueprint);
+  }
+  async function ubahKuota(n) {
+    if (n === kuotaDisetujui) return true;
+    if (simpanBloom || (khusus && !window.confirm('Perubahan kuota akan mereset distribusi khusus. Lanjutkan?'))) return false;
+    simpanBloom = true; minimum.disabled = true; statusBloom();
+    try {
+      bloom = await mintaBlueprint(n);
+      kuotaDisetujui = n; khusus = false;
+      tampilkanError(''); return true;
+    } catch (e) { tampilkanError(e.message); return false; }
+    finally { simpanBloom = false; minimum.disabled = false; statusBloom(); }
+  }
+  function bacaBloom() {
+    return Array.from(find('[data-demo-bloom-rows]').rows, row => Object.fromEntries(levels.map((level, j) => [level, Number(row.querySelectorAll('input')[j].value)])));
+  }
+  function validasiBloom() {
+    const rows = bacaBloom();
+    let valid = rows.length === draft.topik.length;
+    let pg = 0, uraian = 0;
+    rows.forEach((row, i) => {
+      const n = Object.values(row).reduce((a,b) => a+b, 0);
+      const ok = n === kuotaDisetujui && row.C5 + row.C6 === 2 && levels.every(c => Number.isInteger(row[c]) && row[c] >= Math.min(1, draft.topik[i].kapasitas[c]) && row[c] <= draft.topik[i].kapasitas[c]);
+      valid = valid && ok;
+      const total = find('[data-demo-bloom-rows]').rows[i].lastElementChild;
+      total.textContent = n + '/' + kuotaDisetujui;
+      total.className = ok ? 'text-success text-nowrap' : 'text-danger text-nowrap';
+      pg += row.C1 + row.C2 + row.C3 + row.C4;
+      uraian += row.C5 + row.C6;
+    });
+    bloomApply.disabled = !valid || simpanBloom;
+    find('[data-demo-bloom-count]').textContent = pg + ' pilihan ganda · ' + uraian + ' uraian' + (valid ? '' : ' — Periksa kuota setiap topik.');
+    return valid;
+  }
+  function renderBloom(rows) {
+    const body = find('[data-demo-bloom-rows]');
+    body.replaceChildren();
+    rows.forEach((row, i) => {
+      const tr = body.insertRow();
+      tr.insertCell().textContent = draft.topik[i].nama;
+      levels.forEach(level => {
+        const input = document.createElement('input');
+        const cap = draft.topik[i].kapasitas[level];
+        input.type = 'number'; input.min = String(Math.min(1, cap)); input.max = String(Math.min(cap, kuotaDisetujui)); input.step = '1';
+        input.disabled = cap === 0; input.title = 'Kapasitas: ' + cap;
+        input.className = 'form-control form-control-sm'; input.style.minWidth = '58px';
+        input.value = row[level]; input.setAttribute('aria-label', draft.topik[i].nama + ' ' + level);
+        input.addEventListener('input', validasiBloom);
+        tr.insertCell().append(input);
+      });
+      tr.insertCell();
+    });
+    validasiBloom();
+  }
+  bloomOpen.addEventListener('click', () => {
+    renderBloom(bloom);
+    bootstrap.Modal.getOrCreateInstance(bloomModal).show();
+  });
+  resetBloom.addEventListener('click', async () => {
+    if (simpanBloom) return;
+    simpanBloom = true; resetBloom.disabled = true; bloomApply.disabled = true;
+    try { renderBloom(await mintaBlueprint(kuotaDisetujui, null, true)); }
+    catch (e) { window.alert(e.message); }
+    finally { simpanBloom = false; resetBloom.disabled = false; validasiBloom(); }
+  });
+  bloomApply.addEventListener('click', async () => {
+    if (simpanBloom || !validasiBloom()) return;
+    const rows = bacaBloom();
+    simpanBloom = true; resetBloom.disabled = true; bloomApply.disabled = true;
+    try {
+      bloom = await mintaBlueprint(kuotaDisetujui, rows); khusus = true;
+      bootstrap.Modal.getOrCreateInstance(bloomModal).hide();
+    } catch (e) { window.alert(e.message); }
+    finally { simpanBloom = false; resetBloom.disabled = false; validasiBloom(); statusBloom(); }
+  });
 
   function tampilkanError(pesan) {
     error.textContent = pesan;
@@ -81,28 +176,28 @@
     if (fase.textContent !== pesan) fase.textContent = pesan;
   }
 
-  function animasiEkstraksi(durasi) {
-    const mulai = performance.now();
-    const fase = [
-      'Membaca dokumen…',
-      'Mengelompokkan topik…',
-      'Menyiapkan daftar subtopik…',
-      'Menyelesaikan hasil ekstraksi…',
-    ];
-
-    return new Promise((resolve) => {
-      function frame(waktu) {
-        const bagian = Math.min(1, (waktu - mulai) / (durasi * 1000));
-        aturProgres(
-          Math.max(0, Math.floor(bagian * 100)),
-          fase[Math.max(0, Math.min(3, Math.floor(bagian * 4)))],
-        );
-        if (bagian < 1) requestAnimationFrame(frame);
-        else resolve();
+  async function pantauEkstraksi() {
+    let lanjut = false;
+    while (true) {
+      const data = new FormData();
+      data.append('token', draft.token);
+      if (lanjut) data.append('lanjut', '1');
+      const hasil = await kirim(root.dataset.pantau, data);
+      lanjut = false;
+      if (hasil.status === 'completed') {
+        draft.topik = hasil.topik;
+        aturProgres(100, 'Ekstraksi selesai');
+        return;
       }
-
-      requestAnimationFrame(frame);
-    });
+      if (hasil.status === 'failed') throw new Error('Job NLP gagal. Periksa log worker.');
+      if (hasil.status === 'paused') {
+        if (!window.confirm('NLP dijeda. Lanjutkan job yang sama?')) throw new Error('Job dijeda. Kirim ulang formulir untuk melanjutkan draft yang sama.');
+        lanjut = true;
+      }
+      aturProgres(0, hasil.status === 'queued' ? 'Menunggu worker NLP…' : 'NLP sedang memproses materi…');
+      find('[data-ekstraksi-persen]').textContent = 'Menunggu hasil';
+      await new Promise(resolve => setTimeout(resolve, 10000));
+    }
   }
 
   function tandaiDraf() {
@@ -183,6 +278,7 @@
       // Berkas tetap dapat dipilih ulang atau langsung diekstrak kembali.
       minimum.value = '';
       kuotaDisetujui = kuotaUsulan = 0;
+      bloom = []; statusBloom();
       kkm.value = kkmAngka.value = '70';
       isiBarKKM();
       for (const sakelar of sakelarLatihan) sakelar.checked = true;
@@ -231,6 +327,11 @@
     }
 
     aturTahap(2);
+    kuotaDisetujui = Number(draft.topik[0].kuota);
+    bloom = draft.topik.map(t => t.blueprint);
+    minimum.value = String(kuotaDisetujui);
+    minimum.disabled = false;
+    perbaruiKuota();
     form.elements.nomor_pertemuan.disabled = true;
     form.elements.judul_pertemuan.readOnly = true;
     inputFile.disabled = true;
@@ -293,7 +394,7 @@
       if (!files?.length || inputFile.disabled || ekstraksi || draft) return;
 
       if (files.length !== 1) {
-        tampilkanError('Lepas satu berkas PDF atau PPTX saja.');
+        tampilkanError('Lepas satu berkas PDF saja.');
         return;
       }
 
@@ -315,9 +416,9 @@
     tampilkanError('');
     if (!file) return;
 
-    if (!/\.(pdf|pptx)$/i.test(file.name)) {
+    if (!/\.pdf$/i.test(file.name)) {
       inputFile.value = '';
-      tampilkanError('Format berkas harus PDF atau PPTX.');
+      tampilkanError('Format berkas harus PDF.');
       return;
     }
     if (file.size > 20 * 1024 * 1024) {
@@ -342,7 +443,7 @@
     let pesan = '';
     try {
       draft = await kirim(root.dataset.ekstraksi, new FormData(form));
-      await animasiEkstraksi(draft.durasi);
+      await pantauEkstraksi();
     } catch (e) {
       pesan = e.message;
     } finally {
@@ -350,8 +451,8 @@
       tampilkanOverlay(false);
     }
 
-    if (draft) tampilkanHasil();
-    else tampilkanError(pesan);
+    if (draft?.topik) tampilkanHasil();
+    else { draft = null; tampilkanError(pesan); }
   });
 
   function perbaruiKuota() {
@@ -364,17 +465,18 @@
     find('[data-ringkasan]').textContent = kuota
       ? k + ' topik × ' + kuota + ' soal = ' + (k * kuota) + ' soal.'
       : 'Pilih minimum soal untuk melihat kuota awal.';
-    tombolBank.disabled = kirimBank || Boolean(kuotaUsulan) || k * kuota < jumlahMinimum;
+    tombolBank.disabled = !kuotaDisetujui || !!kuotaUsulan || kirimBank || simpanBloom;
+    statusBloom();
   }
 
-  minimum.addEventListener('change', () => {
+  minimum.addEventListener('change', async () => {
     const k = draft?.topik.length;
     if (!k || !minimum.value || kirimBank) return;
 
     const dipilih = Number(minimum.value);
     const total = dipilih * k;
     if (total >= jumlahMinimum) {
-      kuotaDisetujui = dipilih;
+      if (!await ubahKuota(dipilih)) minimum.value = kuotaDisetujui || '';
       perbaruiKuota();
       return;
     }
@@ -397,10 +499,10 @@
     bootstrap.Modal.getOrCreateInstance(kuotaModal).show();
   });
 
-  terapkanKuota.addEventListener('click', () => {
+  terapkanKuota.addEventListener('click', async () => {
     if (!kuotaUsulan) return;
 
-    kuotaDisetujui = kuotaUsulan;
+    await ubahKuota(kuotaUsulan);
     bootstrap.Modal.getOrCreateInstance(kuotaModal).hide();
   });
 
@@ -456,15 +558,16 @@
     tombolBank.disabled = true;
     tombolBank.textContent = 'Memulai pembentukan…';
     minimum.disabled = true;
+    statusBloom();
     kkm.disabled = true;
     kkmAngka.disabled = true;
     for (const sakelar of sakelarLatihan) sakelar.disabled = true;
     const data = new FormData();
     data.append('token', draft.token);
     data.append('minimum_per_topik', String(kuotaDisetujui));
+    bloom.forEach((row, i) => levels.forEach(level => data.append(`bloom[${i}][${level}]`, String(row[level]))));
     data.append('kkm', kkm.value);
-    data.append('kunci_pertemuan_berikutnya', sakelarLatihan[0].checked ? '1' : '0');
-    data.append('tampilkan_tinjauan_jawaban', sakelarLatihan[1].checked ? '1' : '0');
+    data.append('tampilkan_tinjauan_jawaban', sakelarLatihan[0].checked ? '1' : '0');
 
     try {
       const hasil = await kirim(root.dataset.mulai, data);

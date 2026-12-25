@@ -20,16 +20,16 @@ class PercobaanAsesmen extends Model
         'id_percobaan_sumber',
         'percobaan_ke',
         'tipe_percobaan',
+        'jenis_latihan',
+        'baseline_baru',
         'waktu_mulai',
         'waktu_selesai',
         'status_percobaan',
         'status_hasil',
         'jumlah_benar',
         'jumlah_salah',
-        'jumlah_soal_dibatalkan',
         'nilai_akhir',
         'batas_penguasaan_snapshot',
-        'versi_hasil',
         'ringkasan_hasil',
     ];
 
@@ -40,14 +40,14 @@ class PercobaanAsesmen extends Model
             'id_pertemuan' => 'integer',
             'id_percobaan_sumber' => 'integer',
             'percobaan_ke' => 'integer',
+            'baseline_baru' => 'boolean',
             'waktu_mulai' => 'datetime',
             'waktu_selesai' => 'datetime',
             'jumlah_benar' => 'integer',
             'jumlah_salah' => 'integer',
-            'jumlah_soal_dibatalkan' => 'integer',
             'nilai_akhir' => 'float',
             'batas_penguasaan_snapshot' => 'float',
-            'versi_hasil' => 'integer',
+
         ];
     }
 
@@ -88,10 +88,12 @@ class PercobaanAsesmen extends Model
         }
 
         return $query->where(function ($filterJenis) use ($jenis) {
-            $filterJenis->where('tipe_percobaan', $jenis);
+            $filterJenis->where('jenis_latihan', $jenis)
+                ->orWhere(fn ($lama) => $lama->whereNull('jenis_latihan')
+                    ->where('tipe_percobaan', $jenis));
 
             // Riwayat versi lama masih memakai tipe "adaptif".
-            if (in_array($jenis, ['remedial', 'penguatan'], true)) {
+            if (in_array($jenis, ['remedial', 'penguatan', 'mandiri'], true)) {
                 $sumberRemedial = DB::table('percobaan_asesmen as sumber')
                     ->join(
                         'hasil_topik_percobaan as hasil',
@@ -109,14 +111,37 @@ class PercobaanAsesmen extends Model
                     })
                     ->select('sumber.id_percobaan');
 
-                $filterJenis->orWhere(function ($lama) use ($jenis, $sumberRemedial) {
-                    $lama->where('tipe_percobaan', 'adaptif')
+                $sumberBermasalah = DB::table('soal_percobaan as soal')
+                    ->leftJoin('jawaban_mahasiswa as jawaban', 'jawaban.id_soal_percobaan', '=', 'soal.id_soal_percobaan')
+                    ->where(function ($kebutuhan) {
+                        $kebutuhan->whereNull('jawaban.id_jawaban')
+                            ->orWhereNull('jawaban.skor_normalisasi')
+                            ->orWhere('jawaban.skor_normalisasi', '<', 1)
+                            ->orWhere(function ($pg) {
+                                $pg->where('soal.tipe_soal_snapshot', 'pilihan_ganda')
+                                    ->where(fn ($yakin) => $yakin->whereNull('jawaban.tingkat_keyakinan')
+                                        ->orWhere('jawaban.tingkat_keyakinan', '<', 3));
+                            });
+                    })
+                    ->select('soal.id_percobaan');
+
+                $sumberTeruji = DB::table('soal_percobaan')->select('id_percobaan');
+
+                $filterJenis->orWhere(function ($lama) use ($jenis, $sumberRemedial, $sumberBermasalah, $sumberTeruji) {
+                    $lama->whereNull('jenis_latihan')
+                        ->where('tipe_percobaan', 'adaptif')
                         ->whereHas('sumber.hasilTopik');
 
                     if ($jenis === 'remedial') {
                         $lama->whereIn('id_percobaan_sumber', $sumberRemedial);
+                    } elseif ($jenis === 'mandiri') {
+                        $lama->whereNotIn('id_percobaan_sumber', $sumberRemedial)
+                            ->whereIn('id_percobaan_sumber', $sumberTeruji)
+                            ->whereNotIn('id_percobaan_sumber', $sumberBermasalah);
                     } else {
-                        $lama->whereNotIn('id_percobaan_sumber', $sumberRemedial);
+                        $lama->whereNotIn('id_percobaan_sumber', $sumberRemedial)
+                            ->where(fn ($sumber) => $sumber->whereIn('id_percobaan_sumber', $sumberBermasalah)
+                                ->orWhereNotIn('id_percobaan_sumber', $sumberTeruji));
                     }
                 });
             }

@@ -14,7 +14,7 @@
         'berjalan' => ['Belum selesai', 'purple', 'clock', 'Lanjutkan latihan yang sedang kamu kerjakan.'],
         'tuntas' => ['Tuntas', 'green', 'circle-check', 'Kamu sudah memenuhi KKM. Lanjutkan ke pertemuan berikutnya jika tersedia.'],
         'remedial' => ['Perlu remedial', 'orange', 'alert-circle', 'Pelajari kembali topik yang belum mencapai KKM, lalu mulai remedial.'],
-        'sementara' => ['Hasil sementara', 'yellow', 'clock', 'Hasil terakhir belum final. Buka hasil asesmen untuk melihat rinciannya.'],
+        'sementara' => ['Menunggu penilaian', 'yellow', 'clock', 'Hasil terakhir belum final. Buka hasil asesmen untuk melihat rinciannya.'],
         'selesai' => ['Selesai', 'green', 'circle-check', 'Buka hasil asesmen untuk meninjau jawaban dan penguasaan topik.'],
         default => ['Belum dikerjakan', 'blue', 'book', 'Pelajari materi terlebih dahulu, lalu mulai latihan.'],
     };
@@ -79,7 +79,7 @@
                     <span class="detail-muted">{{ $hasil?->status_hasil === 'sementara' ? 'Nilai terakhir · sementara' : 'Nilai terakhir' }}</span>
                     <strong class="detail-score">{{ $hasil?->nilai_akhir !== null ? $hasil->nilai_akhir . '%' : '—' }}</strong>
                     <div class="detail-kkm"><span>KKM per topik</span><strong>{{ $kkm }}%</strong></div>
-                    @if ($hasil && $topik->isNotEmpty() && $hasil->status_hasil !== 'sementara')
+                    @if ($hasil && $topik->isNotEmpty() && $hasil->status_hasil === 'final')
                         <div class="meeting-topic-progress">
                             <div class="d-flex justify-content-between align-items-center mb-2">
                                 <span class="text-muted">Ketuntasan topik</span>

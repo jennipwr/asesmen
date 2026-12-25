@@ -16,7 +16,7 @@
   $terpakai = $pertemuan->filter(fn ($p) => (int) $p->materi_count > 0)->keys();
   $jumlahTersedia = collect(range(1, 16))->reject(fn ($nomor) => $terpakai->contains($nomor))->count();
 @endphp
-<div id="materi-demo" data-ekstraksi="{{ route('materi.demo.ekstraksi') }}" data-buang="{{ route('materi.demo.buang') }}" data-mulai="{{ route('materi.demo.mulai') }}" data-kembali="{{ route('materi.index') }}">
+<div id="materi-demo" data-blueprint="{{ route('materi.demo.blueprint') }}" data-pantau="{{ route('materi.demo.pantau') }}" data-ekstraksi="{{ route('materi.demo.ekstraksi') }}" data-buang="{{ route('materi.demo.buang') }}" data-mulai="{{ route('materi.demo.mulai') }}" data-kembali="{{ route('materi.index') }}">
   <div class="d-flex align-items-center gap-3 mb-3">
     <a class="btn-back materi-back" href="{{ route('materi.index') }}" aria-label="Kembali ke Pertemuan dan Materi"><i class="ti ti-chevron-left"></i></a>
     <nav aria-label="Lokasi halaman">
@@ -154,7 +154,7 @@
                         Seret dan lepas berkas di sini
                       </p>
                       <p class="small text-muted mb-0" id="ketentuan-berkas-materi">
-                        PDF atau PPTX · Maksimal 20 MB
+                        PDF · Maksimal 20 MB
                       </p>
                     </div>
                   </div>
@@ -165,7 +165,7 @@
                       name="file"
                       type="file"
                       class="btn-check"
-                      accept=".pdf,.pptx"
+                      accept=".pdf"
                       aria-describedby="ketentuan-berkas-materi"
                       required
                     >
@@ -200,7 +200,7 @@
                 <div class="materi-section-icon"><i class="ti ti-file-check" aria-hidden="true"></i></div>
                 <div class="minw0 flex-grow-1">
                   <strong class="d-block text-break mb-1" data-nama-berkas></strong>
-                  <span class="pill pill-success"><i class="ti ti-check me-1"></i>Ekstraksi demo selesai</span>
+                  <span class="pill pill-success"><i class="ti ti-check me-1"></i>Ekstraksi NLP selesai</span>
                 </div>
               </div>
               <p class="small text-muted mt-2 mb-0">Materi disimpan saat pembentukan bank soal dimulai.</p>
@@ -229,11 +229,15 @@
           <label class="form-label" for="minimum-topik">Minimum soal per topik</label>
           <select class="form-select mb-3" id="minimum-topik">
             <option value="" selected disabled>Pilih minimum soal</option>
-            <option value="5">5 soal</option>
             <option value="6">6 soal</option>
             <option value="7">7 soal</option>
+            <option value="8">8 soal</option>
           </select>
 
+          <div class="d-flex align-items-center justify-content-between gap-2 mb-3">
+            <div><div class="fw-semibold small">Distribusi Taksonomi Bloom</div><small class="text-muted" data-demo-bloom-status>Pilih minimum soal terlebih dahulu.</small></div>
+            <button type="button" class="btn btn-outline-primary btn-sm text-nowrap" data-demo-bloom-open disabled>Atur distribusi</button>
+          </div>
           <div class="materi-kkm-panel mb-3">
           <div class="d-flex justify-content-between align-items-center gap-3 mb-1">
             <label class="materi-kkm-label fw-semibold mb-0" for="kkm-topik">
@@ -276,13 +280,6 @@
           </p>
           </div>
 
-          <div class="form-check form-switch materi-latihan-switch d-flex justify-content-between align-items-center gap-3 ps-0 py-2 mb-0">
-            <label class="form-check-label" for="kunci-lanjutan">
-              Kunci pertemuan berikutnya jika belum KKM
-            </label>
-            <input class="form-check-input m-0" type="checkbox" role="switch" id="kunci-lanjutan" checked>
-          </div>
-
           <div class="form-check form-switch materi-latihan-switch d-flex justify-content-between align-items-center gap-3 ps-0 py-2 mb-3">
             <label class="form-check-label" for="tinjauan-jawaban">
               Tampilkan tinjauan jawaban mahasiswa
@@ -312,7 +309,7 @@
             <p class="small text-muted mb-0"><span data-jumlah-topik></span> topik ditemukan</p>
           </div>
         </div>
-        <span class="pill pill-muted">Simulasi</span>
+        <span class="pill pill-muted">NLP</span>
       </div>
 
       <div class="table-responsive">
@@ -345,12 +342,12 @@
       <div class="card-body text-center p-4">
         <div class="materi-extraction-icon"><div class="spinner-border text-primary" aria-hidden="true"></div></div>
         <h2 class="h5" id="ekstraksi-judul">Sedang mengekstrak materi</h2>
-        <span class="pill pill-muted mb-2">Simulasi</span>
+        <span class="pill pill-muted mb-2">NLP</span>
         <p class="text-muted mb-3" aria-live="polite" data-fase>Mengunggah berkas…</p>
         <div
           class="progress mb-2"
           role="progressbar"
-          aria-label="Progres ekstraksi demo"
+          aria-label="Status ekstraksi NLP"
           aria-valuemin="0"
           aria-valuemax="100"
           aria-valuenow="0"
@@ -393,6 +390,23 @@
     </div>
   </div>
 
+  <div class="modal fade" id="demo-bloom-modal" tabindex="-1" aria-labelledby="demo-bloom-title" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable"><div class="modal-content">
+      <div class="modal-header"><h2 class="modal-title fs-5" id="demo-bloom-title">Atur distribusi Taksonomi Bloom</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button></div>
+      <div class="modal-body">
+        <p class="small text-muted">Atur jumlah soal sesuai kapasitas setiap topik. Level tanpa kapasitas bernilai 0. Setiap topik memiliki dua soal uraian.</p>
+        <div class="table-responsive"><table class="table align-middle">
+          <thead><tr><th rowspan="2">Topik</th><th colspan="4" class="text-center text-primary">Pilihan ganda</th><th colspan="2" class="text-center">Uraian</th><th rowspan="2">Total</th></tr><tr>
+          @foreach (['Mengingat','Memahami','Menerapkan','Menganalisis','Mengevaluasi','Mencipta'] as $i => $label)
+            <th class="text-center" title="{{ $label }}">C{{ $i+1 }}</th>
+          @endforeach
+          </tr></thead><tbody data-demo-bloom-rows></tbody>
+        </table></div><p class="small mb-0" data-demo-bloom-count aria-live="polite"></p>
+      </div>
+      <div class="modal-footer"><button type="button" class="btn btn-light me-auto" data-demo-bloom-reset>Reset rekomendasi</button><button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button><button type="button" class="btn btn-primary" data-demo-bloom-apply>Terapkan</button></div>
+    </div></div>
+  </div>
+
   <div class="modal fade" id="konfirmasi-ubah-materi" tabindex="-1" aria-labelledby="judul-ubah-materi" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
       <div class="modal-content">
@@ -431,5 +445,5 @@
 
 @push('scripts')
   <script src="{{ asset('assets/js/materi-pilih-pertemuan.js') }}?v=1"></script>
-  <script src="{{ asset('assets/js/materi-demo.js') }}?v=8"></script>
+  <script src="{{ asset('assets/js/materi-demo.js') }}?v=11"></script>
 @endpush

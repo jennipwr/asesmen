@@ -255,7 +255,7 @@
           <a class="btn btn-primary" href="{{ route('latihan.kerjakan', $terbaru) }}">
             Lanjutkan latihan <i class="ti ti-chevron-right"></i>
           </a>
-        @elseif ($terbaru?->status_percobaan === 'selesai' && $terbaru?->status_hasil === 'sementara')
+        @elseif ($terbaru?->status_percobaan === 'selesai' && in_array($terbaru?->status_hasil, ['sementara', 'belum_dinilai'], true))
           <h3 class="h6 mb-2">Hasil latihan masih sementara</h3>
           <p class="text-muted small mb-3">
             Grafik akan muncul setelah hasil latihan difinalisasi.
@@ -341,7 +341,7 @@
           [$label, $warna] = match ($item['status']) {
             'tuntas' => ['Tuntas', 'pill-success'],
             'remedial' => ['Perlu remedial', 'student-pill-warning'],
-            'sementara' => ['Hasil sementara', 'student-pill-warning'],
+            'sementara' => ['Menunggu penilaian', 'student-pill-warning'],
             'berjalan' => ['Belum selesai', 'dash-pill-blue'],
             'belum_mulai' => ['Belum dikerjakan', 'dash-pill-blue'],
             'selesai' => ['Selesai', 'pill-success'],
@@ -395,7 +395,7 @@
           [$label, $warna, $rute] = match (true) {
             $terbaru->status_percobaan === 'dikerjakan' => ['Sedang dikerjakan', 'dash-pill-blue', 'latihan.kerjakan'],
             $terbaru->status_percobaan === 'dibatalkan' => ['Dibatalkan', 'pill-muted', null],
-            $terbaru->status_hasil === 'sementara' => ['Hasil sementara', 'student-pill-warning', 'latihan.hasil'],
+            in_array($terbaru->status_hasil, ['sementara', 'belum_dinilai'], true) => ['Hasil sementara', 'student-pill-warning', 'latihan.hasil'],
             default => ['Latihan selesai', 'pill-success', 'latihan.hasil'],
           };
         @endphp
@@ -441,7 +441,7 @@
         <h3 class="student-previous-title">Aktivitas sebelumnya</h3>
         @foreach ($sebelumnya as $a)
           @php
-            $jenis = match ($a->tipe_percobaan) {
+            $jenis = match ($a->jenis_latihan ?? $a->tipe_percobaan) {
               'awal' => 'Latihan utama',
               'remedial' => 'Latihan remedial',
               'penguatan' => 'Latihan penguatan',

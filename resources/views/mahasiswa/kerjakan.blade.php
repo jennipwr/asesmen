@@ -13,7 +13,14 @@
         $soal->loadMissing('topik:id_topik,nama_topik');
         $total = $soal->count();
         $detik = max(0, now()->timestamp - $percobaan->waktu_mulai->timestamp);
-        $jenis = $percobaan->tipe_percobaan === 'awal' ? 'Latihan awal' : 'Latihan ulang adaptif';
+        $jenis = match ($percobaan->jenis_latihan ?? $percobaan->tipe_percobaan) {
+            'awal' => 'Latihan awal',
+            'remedial' => 'Latihan remedial',
+            'penguatan' => 'Latihan penguatan',
+            'mandiri' => 'Latihan mandiri',
+            default => 'Latihan ulang adaptif',
+        };
+        $batasUraian = \App\Http\Requests\SimpanLatihanRequest::BATAS_URAIAN;
         $keyakinan = [1 => 'Tidak yakin', 2 => 'Cukup yakin', 3 => 'Yakin'];
     @endphp
 
@@ -65,27 +72,32 @@
                                 @foreach ($soal as $s)
                                     @php
                                         $id = $s->getKey();
-                                        $batal = $s->status_penilaian === 'dibatalkan';
                                         $pilihan = old('jawaban.' . $id, $s->jawaban?->jawaban_dipilih_snapshot);
                                         $yakin = (int) old('keyakinan.' . $id, $s->jawaban?->tingkat_keyakinan);
                                     @endphp
 
                                     <div data-question data-report-url="{{ route('latihan.lapor', $s) }}"
                                          data-topic="{{ $s->topik?->nama_topik ?? '' }}"
-                                         @if ($batal) data-cancelled @endif>
+                                         data-report-type="{{ $s->tipe_soal_snapshot }}">
                                         <fieldset class="quiz-answer mb-4">
                                             <legend class="h5 fw-bold mb-3 prewrap" tabindex="-1" data-question-text>{{ trim($s->pertanyaan_snapshot) }}</legend>
 
-                                            @if ($s->path_gambar_snapshot)
-                                                <p class="text-muted text-break">
-                                                    Referensi gambar: {{ $s->path_gambar_snapshot }}
-                                                </p>
-                                            @endif
-
-                                            @if ($batal)
-                                                <p class="alert alert-secondary mb-0">
-                                                    Soal ini dibatalkan dan tidak perlu dijawab.
-                                                </p>
+                                            @if ($s->tipe_soal_snapshot === 'uraian')
+                                                <label class="form-label" for="uraian-{{ $id }}">Jawaban uraian</label>
+                                                <textarea class="form-control @error('jawaban_teks.' . $id) is-invalid @enderror"
+                                                          id="uraian-{{ $id }}"
+                                                          name="jawaban_teks[{{ $id }}]"
+                                                          data-essay
+                                                          data-limit="{{ $batasUraian }}"
+                                                          aria-describedby="jumlah-karakter-{{ $id }}"
+                                                          rows="6"
+                                                          placeholder="Tuliskan jawaban Anda di sini...">{{ old('jawaban_teks.' . $id, $s->jawaban?->jawaban_teks) }}</textarea>
+                                                <div class="form-text text-end" id="jumlah-karakter-{{ $id }}" data-essay-count>
+                                                    Maksimal {{ number_format($batasUraian, 0, ',', '.') }} karakter
+                                                </div>
+                                                @error('jawaban_teks.' . $id)
+                                                    <div class="invalid-feedback d-block" data-essay-error>{{ $message }}</div>
+                                                @enderror
                                             @else
                                                 <div class="d-grid gap-2">
                                                     @foreach ($s->opsi_snapshot as $o)
@@ -100,14 +112,14 @@
                                                             <span class="quiz-letter rounded-circle border bg-white d-inline-flex align-items-center justify-content-center flex-shrink-0 fw-semibold">
                                                                 {{ $o['label_opsi'] }}
                                                             </span>
-                                                            <span class="prewrap">{{ $o['isi_opsi'] ?? '[Opsi gambar]' }}</span>
+                                                            <span class="prewrap">{{ $o['isi_opsi'] ?? '—' }}</span>
                                                         </label>
                                                     @endforeach
                                                 </div>
                                             @endif
                                         </fieldset>
 
-                                        @unless ($batal)
+                                        @if ($s->tipe_soal_snapshot !== 'uraian')
                                             <fieldset class="quiz-answer">
                                                 <legend class="h6 fw-bold mb-2">Tingkat keyakinan</legend>
                                                 <div class="row g-2">
@@ -124,7 +136,7 @@
                                                     @endforeach
                                                 </div>
                                             </fieldset>
-                                        @endunless
+                                        @endif
                                     </div>
                                 @endforeach
 
@@ -186,5 +198,5 @@
 @endsection
 
 @section('ExtraJS')
-    <script src="{{ asset('assets/js/mahasiswa/kerjakan.js') }}"></script>
+    <script src="{{ asset('assets/js/mahasiswa/kerjakan.js') . '?v=20261225-essay2' }}"></script>
 @endsection

@@ -1,0 +1,177 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\Materi;
+use App\Models\Soal;
+use Illuminate\Http\Client\RequestException;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Str;
+use RuntimeException;
+
+class GenerasiStokNlp
+{
+    public function __construct(
+        private StokBankNlp $stok,
+        private EkstraksiNlp $api,
+        private SimpanBankNlp $simpan
+    ) {
+    }
+
+    private function http()
+    {
+        return Http::baseUrl(config('nlp.base_url'))
+            ->acceptJson()
+            ->connectTimeout(5)
+            ->timeout(config('nlp.timeout', 30));
+    }
+
+    public function ajukan(int $id, int $faktor): ?string
+    {
+        // Simpan request ID sebelum memanggil Flask, agar pengiriman ulang idempotent.
+        $job = DB::transaction(function () use ($id, $faktor) {
+            $materi = Materi::query()->lockForUpdate()->findOrFail($id);
+            $this->stok->pastikanSiap($materi);
+
+            $aktif = DB::table('job_bank_nlp')
+                ->where('id_materi', $id)
+                ->whereIn('status', ['baru', 'queued', 'processing', 'paused'])
+                ->first();
+
+            if ($aktif) {
+                return $aktif;
+            }
+
+            $kuota = array_filter(array_map(
+                fn ($item) => $item['kurang'],
+                $this->stok->materi($materi, $faktor, true)
+            ));
+
+            if (! $kuota) {
+                return null;
+            }
+
+            $uuid = (string) Str::uuid();
+            $payload = [
+                'request_id' => $uuid,
+                'extraction_job_id' => $materi->nlp_job_id,
+                'quota' => $kuota,
+                'existing_stems' => Soal::whereIn(
+                    'id_topik',
+                    $materi->topik()->pluck('id_topik')
+                )->pluck('pertanyaan')->all(),
+            ];
+
+            DB::table('job_bank_nlp')->insert([
+                'id' => $uuid,
+                'id_materi' => $id,
+                'payload' => json_encode($payload, JSON_THROW_ON_ERROR),
+                'status' => 'baru',
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+
+            return DB::table('job_bank_nlp')->where('id', $uuid)->first();
+        });
+
+        if (! $job) {
+            return null;
+        }
+
+        if ($job->status === 'baru') {
+            try {
+                $respons = $this->http()->post(
+                    config('nlp.generate_path', '/generate'),
+                    json_decode($job->payload, true, 512, JSON_THROW_ON_ERROR)
+                )->throw()->json();
+
+                if (($respons['job_id'] ?? null) !== $job->id) {
+                    throw new RuntimeException('ID job generasi tidak sesuai.');
+                }
+            } catch (RequestException $e) {
+                // Input permanen gagal tidak dikirim ulang setiap menit.
+                if ($e->response->status() >= 400 && $e->response->status() < 500
+                    && ! in_array($e->response->status(), [408, 429], true)) {
+                    DB::table('job_bank_nlp')->where('id', $job->id)
+                        ->where('status', 'baru')
+                        ->update(['status' => 'failed', 'updated_at' => now()]);
+                }
+
+                throw $e;
+            }
+
+            DB::table('job_bank_nlp')->where('id', $job->id)
+                ->where('status', 'baru')
+                ->update(['status' => 'queued', 'updated_at' => now()]);
+        }
+
+        return $job->id;
+    }
+
+    public function sinkron(int $id, string $uuid): array
+    {
+        $job = DB::table('job_bank_nlp')->where('id_materi', $id)->where('id', $uuid)->first();
+
+        if (! $job) {
+            throw new RuntimeException('Job bukan milik materi ini.');
+        }
+
+        if (in_array($job->status, ['completed', 'failed'], true)) {
+            return ['status' => $job->status, 'error' => null];
+        }
+
+        $respons = $this->api->ambil($uuid);
+        $payload = json_decode($job->payload, true, 512, JSON_THROW_ON_ERROR);
+
+        return DB::transaction(function () use ($id, $uuid, $respons, $payload) {
+            Materi::query()->lockForUpdate()->findOrFail($id);
+            $job = DB::table('job_bank_nlp')->where('id', $uuid)->first();
+
+            // Polling lain mungkin telah mengimpor job ini; jangan impor dua kali.
+            if (in_array($job->status, ['completed', 'failed'], true)) {
+                return ['status' => $job->status, 'error' => null];
+            }
+
+            $hasil = [
+                'status' => $respons['status'],
+                'error' => $respons['error'] ?? null,
+                'attempts' => $respons['attempts'] ?? 0,
+            ];
+
+            if ($respons['status'] === 'completed') {
+                $hasil += $this->simpan->simpan(
+                    $id,
+                    $respons,
+                    $payload['extraction_job_id'],
+                    $payload['quota']
+                );
+            }
+
+            if ($job->status !== $respons['status']) {
+                DB::table('job_bank_nlp')->where('id', $uuid)->update([
+                    'status' => $respons['status'],
+                    'updated_at' => now(),
+                ]);
+            }
+
+            return $hasil;
+        });
+    }
+
+    public function lanjut(int $id, string $uuid): void
+    {
+        $ada = DB::table('job_bank_nlp')->where('id_materi', $id)->where('id', $uuid)->exists();
+
+        if (! $ada || $this->api->ambil($uuid)['status'] !== 'paused') {
+            throw new RuntimeException('Job tidak sedang dijeda.');
+        }
+
+        $this->http()->post('/jobs/' . $uuid . '/resume')->throw();
+
+        DB::table('job_bank_nlp')->where('id', $uuid)->where('status', 'paused')->update([
+            'status' => 'queued',
+            'updated_at' => now(),
+        ]);
+    }
+}

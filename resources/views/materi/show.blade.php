@@ -3,7 +3,7 @@
 @section('title', 'Detail Materi')
 
 @section('ExtraCSS')
-  <link rel="stylesheet" href="{{ asset('assets/css/materi/show.css') }}?v=1">
+  <link rel="stylesheet" href="{{ asset('assets/css/materi/show.css') }}?v=2">
 @endsection
 
 @section('content')
@@ -334,19 +334,27 @@
               @csrf
               @method('PATCH')
 
+              @if (!$proses && !$terbit && $materi->status_materi === 'draft' && $topik->count() >= 3 && (!$materi->nlp_registry_version || ($pertemuan->status_pertemuan === 'draft' && !$pertemuan->percobaan()->exists() && $pertemuan->materi()->count() === 1 && !\Illuminate\Support\Facades\DB::table('job_bank_nlp')->where('id_materi', $materi->getKey())->exists() && $topik->every(fn ($t) => !$t->soal()->exists()))))
+                @include('materi._blueprint')
+              @elseif ($topik->isNotEmpty() && $topik->every(fn ($t) => is_array($t->blueprint_bloom_json)))
+                <div class="d-flex justify-content-between align-items-center gap-2 border-bottom pb-3 mb-3">
+                  <div><div class="fw-semibold">Distribusi Taksonomi Bloom</div><small class="text-muted">Blueprint tersimpan.</small></div>
+                  <button type="button" class="btn btn-outline-primary btn-sm text-nowrap" data-bs-toggle="modal" data-bs-target="#bloom-tersimpan">Lihat distribusi</button>
+                </div>
+                <div class="modal fade" id="bloom-tersimpan" tabindex="-1" aria-labelledby="judul-bloom-tersimpan" aria-hidden="true">
+                  <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable"><div class="modal-content">
+                    <div class="modal-header"><h2 class="modal-title fs-5" id="judul-bloom-tersimpan">Distribusi Taksonomi Bloom</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button></div>
+                    <div class="modal-body"><div class="table-responsive"><table class="table align-middle">
+                      <thead><tr><th>Topik</th>@foreach (range(1,6) as $level)<th>C{{ $level }}</th>@endforeach<th>Total</th></tr></thead>
+                      <tbody>@foreach ($topik as $t)<tr><td>{{ $t->nama_topik }}</td>@foreach (range(1,6) as $level)<td>{{ $t->blueprint_bloom_json['C'.$level] ?? 0 }}</td>@endforeach<td>{{ array_sum($t->blueprint_bloom_json) }}</td></tr>@endforeach</tbody>
+                    </table></div><p class="small text-muted mb-0">Blueprint tidak dapat diubah setelah pembentukan bank dimulai.</p></div>
+                    <div class="modal-footer"><button type="button" class="btn btn-light" data-bs-dismiss="modal">Tutup</button></div>
+                  </div></div>
+                </div>
+              @endif
               <h3 class="h6 mb-2">Aturan latihan</h3>
 
-              <input type="hidden" name="kunci_pertemuan_berikutnya" value="0">
               <input type="hidden" name="tampilkan_tinjauan_jawaban" value="0">
-
-              <div class="form-check form-switch d-flex justify-content-between align-items-center gap-3 ps-0 py-3 border-bottom">
-                <label class="form-check-label fw-semibold mb-0" for="detail-kunci-lanjutan">
-                  Kunci pertemuan berikutnya jika belum mencapai KKM
-                </label>
-                <input class="form-check-input flex-shrink-0 m-0" type="checkbox" role="switch"
-                  id="detail-kunci-lanjutan" name="kunci_pertemuan_berikutnya" value="1"
-                  @checked(old('kunci_pertemuan_berikutnya', $pertemuan->kunci_pertemuan_berikutnya))>
-              </div>
 
               <div class="form-check form-switch d-flex justify-content-between align-items-center gap-3 ps-0 py-3 mb-0">
                 <label class="form-check-label fw-semibold mb-0" for="detail-tinjauan-jawaban">
@@ -367,7 +375,11 @@
     @endif
   </div>
 
+
   {{-- Tabel Hasil Pemrosesan Materi --}}
+  @if ($berhasil && $materi->nlp_registry_version && !$terbit)
+    @include('materi._bank-nlp')
+  @endif
   @if ($berhasil)
     <section class="card detail-card mb-3" id="kesiapan-bank">
       <div class="card-body p-3 p-lg-4">
@@ -394,7 +406,7 @@
         </div>
 
         <div class="table-responsive detail-table">
-          <table class="table align-middle mb-0">
+          <table class="table align-top mb-0 detail-topic-table">
             <thead class="table-light">
               <tr>
                 <th scope="col">Topik</th>
@@ -406,13 +418,24 @@
             <tbody>
               @forelse ($topik as $t)
                 @php
-                  $subtopik = collect($t->subtopik_json)
-                    ->filter(fn ($s) => is_string($s))
-                    ->implode(', ');
+                  $subtopik = [];
+                  foreach (collect($t->subtopik_json)->filter(fn ($s) => is_string($s)) as $path) {
+                    $parts = array_values(array_filter(array_map('trim', explode(' > ', $path)), fn ($part) => $part !== ''));
+                    $branch = &$subtopik;
+                    foreach ($parts as $part) {
+                      if (!isset($branch[$part])) $branch[$part] = [];
+                      $branch = &$branch[$part];
+                    }
+                    unset($branch);
+                  }
                 @endphp
                 <tr>
                   <th scope="row" class="text-break">{{ $t->nama_topik }}</th>
-                  <td class="text-break text-muted">{{ $subtopik ?: '—' }}</td>
+                  <td class="text-muted">
+                    @if (count($subtopik))
+                      @include('materi._subtopik-tree', ['nodes' => $subtopik])
+                    @else — @endif
+                  </td>
                   <td class="text-nowrap">
                     <span class="pill {{ $t->soal_valid > 0 ? 'pill-success' : 'pill-muted' }}">
                       {{ $t->soal_valid }} soal
@@ -443,3 +466,7 @@
     <script src="{{ asset('assets/js/materi-bank-progress.js') }}"></script>
   @endpush
 @endif
+
+@push('scripts')
+  <script src="{{ asset('assets/js/materi-blueprint.js') }}?v=2"></script>
+@endpush

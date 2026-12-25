@@ -30,7 +30,7 @@ class RiwayatController extends Controller
             $pr = $progres->get($p->id_pertemuan);
             return match (true) {
                 $p->status_percobaan === 'dikerjakan' => ['Belum selesai', 'progress'],
-                $p->status_hasil === 'sementara' => ['Hasil sementara', 'progress'],
+                in_array($p->status_hasil, ['sementara', 'belum_dinilai'], true) => ['Menunggu penilaian', 'progress'],
                 (bool) $pr?->perlu_remedial => ['Perlu remedial', 'remedial'],
                 $pr?->status_penguasaan === 'tuntas' => ['Memenuhi ketuntasan', 'success'],
                 default => ['Riwayat latihan', 'neutral'],

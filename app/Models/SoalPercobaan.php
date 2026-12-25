@@ -19,13 +19,14 @@ class SoalPercobaan extends Model
         'versi_soal_snapshot',
         'nomor_urut',
         'pertanyaan_snapshot',
-        'path_gambar_snapshot',
         'opsi_snapshot',
         'jawaban_benar_snapshot',
         'penjelasan_snapshot',
-        'jawaban_benar_koreksi',
-        'status_penilaian',
         'metadata_soal_snapshot',
+        'tipe_soal_snapshot',
+        'rubrik_snapshot',
+        'jawaban_acuan_snapshot',
+        'alternatif_jawaban_snapshot',
     ];
 
     protected function casts(): array
@@ -39,6 +40,7 @@ class SoalPercobaan extends Model
             'nomor_urut' => 'integer',
             'opsi_snapshot' => 'array',
             'metadata_soal_snapshot' => 'array',
+            'rubrik_snapshot' => 'array',
         ];
     }
 

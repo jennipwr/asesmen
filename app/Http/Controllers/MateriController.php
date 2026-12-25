@@ -51,7 +51,9 @@ class MateriController extends Controller
             ->paginate(12)
             ->withQueryString();
 
-        return view('materi.index', compact('daftar', 'statistik', 'q', 'status'));
+        $kunciGlobal = \App\Models\PengaturanPembelajaran::kunciAktif();
+
+        return view('materi.index', compact('daftar', 'statistik', 'q', 'status', 'kunciGlobal'));
     }
 
     public function destroy(Materi $materi)
@@ -68,7 +70,7 @@ class MateriController extends Controller
 
                 $generasi = $materi->generasiBank()->lockForUpdate()->first();
 
-                if ($materi->status_pemrosesan === 'diproses' || $generasi?->status === 'diproses') {
+                if ($materi->status_pemrosesan === 'diproses' || $generasi?->status === 'diproses' || DB::table('job_bank_nlp')->where('id_materi', $materi->getKey())->whereIn('status', ['baru','queued','processing','paused'])->exists()) {
                     throw ValidationException::withMessages([
                         'hapus_materi' => 'Materi sedang diproses. Selesaikan pemrosesan sebelum menghapusnya.',
                     ]);
@@ -116,10 +118,10 @@ class MateriController extends Controller
 
                 $opsi->delete();
                 $soal->delete();
-                DB::table('visual_materi')->where('id_materi', $materi->getKey())->delete();
                 $chunk->delete();
                 $topik->delete();
                 $materi->generasiBank()->delete();
+                DB::table('job_bank_nlp')->where('id_materi', $materi->getKey())->delete();
                 $materi->delete();
 
                 // Pertemuan tetap ada. Sesuaikan kuota jika materi terbit dihapus.
@@ -132,7 +134,6 @@ class MateriController extends Controller
                     $pertemuan->update([
                         'status_pertemuan' => 'draft',
                         'jumlah_soal_awal' => 20,
-                        'jumlah_soal_ulang' => 20,
                     ]);
                 } elseif ($diterbitkan) {
                     $topikSisa = $sisa->flatMap->topik;
@@ -149,10 +150,6 @@ class MateriController extends Controller
 
                     $pertemuan->update([
                         'jumlah_soal_awal' => $total,
-                        'jumlah_soal_ulang' => max(
-                            $topikSisa->count(),
-                            min($pertemuan->jumlah_soal_ulang, $stok)
-                        ),
                     ]);
                 }
 
@@ -264,6 +261,7 @@ class MateriController extends Controller
 
     public function proses(Materi $materi, NlpClient $nlp)
     {
+        abort_if($materi->nlp_request_id, 409, 'Gunakan alur NLP pada detail materi.');
         $locked = Materi::whereKey($materi->getKey())
             ->whereIn('status_pemrosesan', ['belum_diproses', 'gagal'])
             ->update([
@@ -291,12 +289,14 @@ class MateriController extends Controller
 
     public function generasi(Request $request, Materi $materi, NlpClient $nlp)
     {
+        abort_if($materi->nlp_request_id, 409, 'Gunakan alur NLP pada detail materi.');
         $data = $this->pengaturan($request, $materi);
         $kurang = [];
 
         foreach ($materi->topik as $t) {
             $stok = $t->soal()
                 ->where('is_aktif', true)
+                ->whereNotExists(Soal::laporanAktifQuery())
                 ->whereIn('status_validasi', ['valid', 'draft'])
                 ->count();
 
@@ -333,6 +333,7 @@ class MateriController extends Controller
 
     public function simpanBank(Request $request, Materi $materi)
     {
+        abort_if($materi->nlp_request_id, 409, 'Gunakan alur NLP pada detail materi.');
         $data = $this->pengaturan($request, $materi);
 
         DB::transaction(function () use ($materi, $data) {
@@ -340,7 +341,7 @@ class MateriController extends Controller
                 ->lockForUpdate()
                 ->firstOrFail();
 
-            Materi::whereKey($materi->getKey())
+            $materi = Materi::whereKey($materi->getKey())
                 ->lockForUpdate()
                 ->firstOrFail();
 
@@ -348,6 +349,7 @@ class MateriController extends Controller
                 $kuota = (int) $data['kuota'][$t->id_topik];
                 $soal = $t->soal()
                     ->where('is_aktif', true)
+                    ->whereNotExists(Soal::laporanAktifQuery())
                     ->whereIn('status_validasi', ['valid', 'draft'])
                     ->lockForUpdate()
                     ->get();
@@ -358,6 +360,18 @@ class MateriController extends Controller
                     ]);
                 }
 
+                if ($t->blueprint_bloom_json !== null) {
+                    $bloom = app(\App\Services\DistribusiBloom::class);
+                    if (!$bloom->validasi($t->blueprint_bloom_json, $kuota)) {
+                        throw ValidationException::withMessages(['kuota' => 'Kuota tidak sesuai blueprint '.$t->nama_topik]);
+                    }
+                    foreach ($t->blueprint_bloom_json as $level => $n) {
+                        $tipe = in_array($level, ['C5', 'C6'], true) ? 'uraian' : 'pilihan_ganda';
+                        if ($soal->where('level_kognitif', $level)->where('tipe_soal', $tipe)->count() < $n) {
+                            throw ValidationException::withMessages(['kuota' => "Stok {$level} topik {$t->nama_topik} belum cukup."]);
+                        }
+                    }
+                }
                 $draftIds = $soal->where('status_validasi', 'draft')->modelKeys();
                 $t->soal()->whereKey($draftIds)->update(['status_validasi' => 'valid']);
                 $t->update(['kuota_soal_awal' => $kuota]);
@@ -371,13 +385,7 @@ class MateriController extends Controller
                 ->get();
 
             $total = $materiTerbit->flatMap->topik->sum('kuota_soal_awal');
-            $jumlahTopikTerbit = $materiTerbit->sum(fn ($m) => $m->topik->count());
 
-            if ((int) $data['jumlah_soal_ulang'] < $jumlahTopikTerbit) {
-                throw ValidationException::withMessages([
-                    'jumlah_soal_ulang' => 'Jumlah soal ulang minimal satu untuk setiap topik yang diterbitkan.',
-                ]);
-            }
 
             $stok = Soal::tersedia()
                 ->whereHas('topik.materi', function ($q) use ($pertemuan) {
@@ -386,15 +394,14 @@ class MateriController extends Controller
                 })
                 ->count();
 
-            if ($stok < (int) $data['jumlah_soal_ulang']) {
+            if ($stok < $total) {
                 throw ValidationException::withMessages([
-                    'jumlah_soal_ulang' => 'Stok bank soal pertemuan belum cukup untuk jumlah soal ulang. Naikkan target stok atau kurangi jumlah soal ulang.',
+                    'kuota' => 'Stok bank soal pertemuan belum cukup untuk kuota latihan.',
                 ]);
             }
 
             $pertemuan->update([
                 'jumlah_soal_awal' => $total,
-                'jumlah_soal_ulang' => $data['jumlah_soal_ulang'],
                 'batas_penguasaan' => $data['batas_penguasaan'],
                 'status_pertemuan' => 'published',
             ]);
@@ -413,7 +420,6 @@ class MateriController extends Controller
 
         $data = $request->validate([
             'batas_penguasaan' => ['required', 'numeric', 'between:0,100'],
-            'jumlah_soal_ulang' => ['required', 'integer', 'between:1,200'],
             'minimum_stok' => ['nullable', 'integer', 'between:1,50'],
             'kuota' => ['required', 'array'],
             'kuota.*' => ['required', 'integer', 'between:1,50'],

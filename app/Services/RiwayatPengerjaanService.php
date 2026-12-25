@@ -70,7 +70,7 @@ class RiwayatPengerjaanService
 
     public function ringkasanPercobaan(PercobaanAsesmen $percobaan): array
     {
-        $jenis = $percobaan->tipe_percobaan;
+        $jenis = $percobaan->jenis_latihan ?? $percobaan->tipe_percobaan;
         $sumber = $percobaan->sumber;
 
         // Kompatibilitas dengan percobaan lama yang bertipe adaptif.
@@ -78,6 +78,17 @@ class RiwayatPengerjaanService
             $jenis = $sumber->hasilTopik->contains(
                 fn ($h) => $h->persentase === null || $h->persentase < $sumber->batas_penguasaan_snapshot
             ) ? 'remedial' : 'penguatan';
+
+            if ($jenis === 'penguatan') {
+                $soal = $sumber->soalPercobaan()->with('jawaban')->get();
+
+                if ($soal->isNotEmpty() && $soal->every(fn ($item) =>
+                    $item->jawaban?->skor_normalisasi === 1.0
+                    && ($item->tipe_soal_snapshot === 'uraian' || $item->jawaban->tingkat_keyakinan === 3)
+                )) {
+                    $jenis = 'mandiri';
+                }
+            }
         }
 
         $total = $percobaan->hasilTopik->count();
@@ -131,9 +142,9 @@ class RiwayatPengerjaanService
         }
 
         foreach ($percobaan->soalPercobaan as $soal) {
-            $batal = $soal->status_penilaian === 'dibatalkan';
+            $batal = false; // Kompatibilitas tampilan riwayat lama.
             $dipilih = $soal->jawaban?->jawaban_dipilih_snapshot;
-            $kunci = $batal ? null : ($soal->jawaban_benar_koreksi ?? $soal->jawaban_benar_snapshot);
+            $kunci = $soal->jawaban_benar_snapshot;
             $level = $soal->jawaban?->tingkat_keyakinan;
             $benar = $dipilih !== null && $kunci !== null ? $dipilih === $kunci : null;
             $poin = null;

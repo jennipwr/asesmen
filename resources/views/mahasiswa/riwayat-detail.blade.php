@@ -3,7 +3,7 @@
 @section('content')
 @php
     $format = fn ($v) => $v === null ? '—' : rtrim(rtrim(number_format($v, 2, ',', '.'), '0'), ',') . '%';
-    $jenis = fn ($p) => match ($p->tipe_percobaan) {
+    $jenis = fn ($p) => match ($p->jenis_latihan ?? $p->tipe_percobaan) {
         'awal' => 'Latihan awal', 'remedial' => 'Remedial', 'penguatan' => 'Penguatan', 'mandiri' => 'Latihan mandiri',
         'adaptif' => !$p->sumber || $p->sumber->hasilTopik->isEmpty() ? 'Adaptif' : ($p->sumber->hasilTopik->contains(fn ($h) => $h->persentase === null || $h->persentase < $p->sumber->batas_penguasaan_snapshot) ? 'Remedial' : 'Penguatan'),
         default => 'Latihan',
@@ -32,7 +32,7 @@
                 $aktif = $p->status_percobaan === 'dikerjakan';
                 $tuntas = $p->hasilTopik->filter(fn ($h) => $h->persentase !== null && $h->persentase >= $p->batas_penguasaan_snapshot)->count();
                 [$label,$warna] = match (true) {
-                    $aktif => ['Belum selesai','progress'], !$selesai => ['Dibatalkan','neutral'], $p->status_hasil !== 'final' => ['Hasil sementara','progress'],
+                    $aktif => ['Belum selesai','progress'], !$selesai => ['Dibatalkan','neutral'], $p->status_hasil !== 'final' => ['Menunggu penilaian','progress'],
                     $p->hasilTopik->isEmpty() => ['Final','neutral'], $tuntas < $p->hasilTopik->count() => ['Belum semua topik memenuhi KKM','remedial'], default => ['Semua topik dinilai memenuhi KKM','success'],
                 };
             @endphp

@@ -5,8 +5,9 @@
     $roleLabel = $isAdmin ? 'Administrator' : 'Mahasiswa';
 @endphp
 <header class="topbar d-flex align-items-center justify-content-between gap-3 px-3 px-lg-4">
-    <button type="button" class="notification-trigger" disabled aria-label="Notifikasi belum tersedia" title="Notifikasi belum tersedia">
+    <button type="button" class="notification-trigger probisa-notification-trigger" data-bs-toggle="modal" data-bs-target="#modal-notifikasi" aria-label="Notifikasi">
         <i class="ti ti-bell" aria-hidden="true"></i>
+        <span id="badge-notifikasi" class="probisa-notification-badge d-none"></span>
     </button>
     <div class="dropdown account-dropdown">
         <button id="account-menu" type="button" class="account-trigger" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Menu akun {{ $namaUser }}">

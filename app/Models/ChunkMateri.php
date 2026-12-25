@@ -13,6 +13,8 @@ class ChunkMateri extends Model
     protected $primaryKey = 'id_chunk';
 
     protected $fillable = [
+        'ref_chunk_nlp',
+        'halaman_json',
         'id_topik',
         'nomor_chunk',
         'halaman_mulai',
@@ -27,6 +29,7 @@ class ChunkMateri extends Model
     protected function casts(): array
     {
         return [
+            'halaman_json' => 'array',
             'id_chunk' => 'integer',
             'id_topik' => 'integer',
             'nomor_chunk' => 'integer',
@@ -40,8 +43,4 @@ class ChunkMateri extends Model
         return $this->belongsTo(TopikMateri::class, 'id_topik', 'id_topik');
     }
 
-    public function visual(): HasMany
-    {
-        return $this->hasMany(VisualMateri::class, 'id_chunk', 'id_chunk');
-    }
 }

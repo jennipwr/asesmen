@@ -15,10 +15,8 @@ class OpsiSoal extends Model
         'id_soal',
         'label_opsi',
         'isi_opsi',
-        'path_gambar',
         'is_benar',
-        'tag_miskonsepsi',
-        'alasan_opsi',
+
     ];
 
     protected function casts(): array

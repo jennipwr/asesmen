@@ -42,11 +42,17 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->group(function () {
     Route::get('materi', [MateriController::class, 'index'])
         ->name('materi.index');
 
+    Route::patch('materi/akses-global', [PengaturanLatihanController::class, 'simpanAksesGlobal'])
+        ->name('materi.akses-global');
+
     Route::get('materi/tambah', [MateriController::class, 'create'])
         ->name('materi.create');
 
     Route::post('materi/demo/ekstraksi', [MateriDemoController::class, 'ekstraksi'])
         ->name('materi.demo.ekstraksi');
+
+    Route::post('materi/demo/blueprint', [MateriDemoController::class, 'blueprint'])->name('materi.demo.blueprint');
+    Route::post('materi/demo/pantau', [MateriDemoController::class, 'pantau'])->name('materi.demo.pantau');
 
     Route::post('materi/demo/buang', [MateriDemoController::class, 'buang'])
         ->name('materi.demo.buang');
@@ -59,6 +65,10 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->group(function () {
 
     Route::post('materi/{materi}/demo/ulang', [MateriDemoController::class, 'ulang'])
         ->name('materi.demo.ulang');
+
+    Route::post('materi/{materi}/bank-nlp', \App\Http\Controllers\BankNlpController::class)->name('materi.bank-nlp');
+
+    Route::post('materi/{materi}/rekomendasi-bloom', [PengaturanLatihanController::class, 'rekomendasi'])->name('materi.bloom.rekomendasi');
 
     Route::patch('materi/{materi}/pengaturan-latihan', PengaturanLatihanController::class)
         ->name('materi.pengaturan');
@@ -116,12 +126,20 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->group(function () {
 
     Route::get('riwayat-pengerjaan/{mahasiswa}/hasil/{percobaan}', [RiwayatPengerjaanController::class, 'hasil'])
         ->name('riwayat.hasil');
+    Route::post('riwayat-pengerjaan/{mahasiswa}/hasil/{percobaan}/ulang-uraian', [RiwayatPengerjaanController::class, 'ulangUraian'])
+        ->middleware('throttle:5,1')
+        ->name('riwayat.ulang-uraian');
 
     Route::get('laporan-soal', [LaporanSoalController::class, 'index'])
         ->name('laporan.index');
         
     Route::get('laporan-soal/{laporan}', [LaporanSoalController::class, 'show'])
         ->name('laporan.show');
+    Route::post('laporan-soal/{laporan}/keputusan', [LaporanSoalController::class, 'putuskan'])
+        ->name('laporan.putuskan');
+    Route::post('laporan-soal/{laporan}/ulang', [LaporanSoalController::class, 'ulang'])
+        ->middleware('throttle:5,1')
+        ->name('laporan.ulang');
 });
 
 Route::middleware(['auth', 'mahasiswa'])->prefix('mahasiswa')->group(function () {
@@ -165,3 +183,9 @@ Route::middleware(['auth', 'mahasiswa'])->prefix('mahasiswa')->group(function ()
         ->name('latihan.hasil');
 });
 require __DIR__.'/auth.php';
+
+Route::middleware('auth')->prefix('notifikasi')->group(function () {
+    Route::get('/', [\App\Http\Controllers\NotifikasiController::class, 'index'])->name('notifikasi.index');
+    Route::post('/baca-semua', [\App\Http\Controllers\NotifikasiController::class, 'bacaSemua'])->name('notifikasi.baca-semua');
+    Route::post('/{id}/baca', [\App\Http\Controllers\NotifikasiController::class, 'baca'])->whereNumber('id')->name('notifikasi.baca');
+});

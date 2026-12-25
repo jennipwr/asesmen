@@ -68,7 +68,7 @@
             </div>
 
             <div class="modal-body pt-0">
-                <p class="text-muted mb-3">Bantu perbaiki kualitas soal tanpa meninggalkan latihan.</p>
+                <p class="text-muted mb-3">Laporan membantu memperbaiki soal untuk latihan berikutnya. Nilai asesmen yang sudah final tidak berubah.</p>
                 <div class="rounded-2 border bg-light p-3 mb-3">
                     <p class="small text-uppercase fw-semibold text-muted mb-1" data-report-number></p>
                     <p class="prewrap mb-0" data-report-question></p>
@@ -82,6 +82,7 @@
                             'soal_ambigu' => 'Soal ambigu',
                             'opsi_bermasalah' => 'Pilihan jawaban bermasalah',
                             'tidak_sesuai_materi' => 'Tidak sesuai materi',
+                            'lainnya' => 'Lainnya',
                         ] as $kategori => $label)
                             <div class="col-12 col-sm-6">
                                 <input class="btn-check" type="radio" name="kategori"

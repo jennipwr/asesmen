@@ -1,0 +1,252 @@
+/* Lonceng dan badge pada top bar */
+.topbar .probisa-notification-trigger {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: #475569;
+    overflow: visible;
+    flex-shrink: 0;
+}
+
+.topbar .probisa-notification-trigger:hover {
+    background: transparent;
+    color: #3864d9;
+}
+
+.probisa-notification-trigger > i {
+    font-size: 24px;
+    line-height: 1;
+}
+
+.probisa-notification-badge {
+    position: absolute;
+    top: 3px;
+    left: 25px;
+    min-width: 19px;
+    height: 19px;
+    padding: 0 3px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid #fff;
+    border-radius: 999px;
+    background: #dc2626;
+    color: #fff;
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 1;
+    box-sizing: border-box;
+}
+
+/* Modal notifikasi */
+#modal-notifikasi .modal-dialog {
+    max-width: 560px;
+}
+
+#modal-notifikasi .modal-content {
+    border: 0;
+    border-radius: 18px;
+    overflow: hidden;
+    background: #fff;
+}
+
+#modal-notifikasi .modal-header {
+    gap: 12px;
+    padding: 22px 24px 14px;
+    border: 0;
+}
+
+.notif-header-icon,
+.notif-item-icon,
+.notif-empty-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    color: #3864d9;
+    background: #edf2ff;
+}
+
+.notif-header-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    font-size: 24px;
+}
+
+#judul-notifikasi {
+    font-size: 21px;
+    font-weight: 700;
+    color: #243044;
+}
+
+#jumlah-notifikasi {
+    color: #64748b;
+    font-size: 13px;
+}
+
+.notif-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 4px 24px 16px;
+    border-bottom: 1px solid #e8ecf2;
+    color: #475569;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+#baca-semua-notifikasi {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 11px;
+    border: 0;
+    border-radius: 8px;
+    background: #edf2ff;
+    color: #3864d9;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+#baca-semua-notifikasi:disabled {
+    background: #f5f6f8;
+    color: #8491a3;
+}
+
+#scroll-notifikasi {
+    padding: 10px 12px 16px;
+    max-height: min(52vh, 460px);
+    overflow-y: auto;
+}
+
+.notif-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    width: 100%;
+    padding: 14px 12px;
+    margin-bottom: 5px;
+    text-align: left;
+    border: 1px solid #edf0f5;
+    border-radius: 12px;
+    background: #fff;
+    color: #273444;
+}
+
+.notif-item.is-unread {
+    background: #f0f4ff;
+    border-color: #e7edfc;
+}
+
+.notif-item:hover {
+    border-color: #b9c9ef;
+}
+
+.notif-item-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    font-size: 21px;
+}
+
+.notif-item-icon.is-success {
+    background: #e0f6ee;
+    color: #059669;
+}
+
+.notif-item-icon.is-warning {
+    background: #fff3df;
+    color: #b86a09;
+}
+
+.notif-item-content {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.notif-item-title {
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 4px;
+}
+
+.notif-item-description {
+    display: block;
+    font-size: 13px;
+    color: #64748b;
+    line-height: 1.5;
+}
+
+.notif-item-time {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin-top: 7px;
+    color: #8491a3;
+    font-size: 11px;
+}
+
+.notif-unread-dot {
+    width: 8px;
+    height: 8px;
+    margin-top: 6px;
+    border-radius: 50%;
+    background: #3864d9;
+    flex-shrink: 0;
+}
+
+.notif-item:not(.is-unread) .notif-unread-dot {
+    visibility: hidden;
+}
+
+.notif-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 24px 16px;
+    gap: 10px;
+    color: #334155;
+}
+
+.notif-empty-icon {
+    width: 76px;
+    height: 76px;
+    border: 8px solid #f3f6ff;
+    border-radius: 50%;
+    font-size: 32px;
+}
+
+.notif-empty p {
+    max-width: 280px;
+    margin: 0;
+    color: #64748b;
+    font-size: 13px;
+}
+
+#status-notifikasi:not(:empty) {
+    padding: 12px;
+}
+
+@media (max-width: 575px) {
+    #modal-notifikasi .modal-dialog {
+        margin: 12px;
+    }
+
+    #modal-notifikasi .modal-header,
+    .notif-toolbar {
+        padding-left: 16px;
+        padding-right: 16px;
+    }
+}

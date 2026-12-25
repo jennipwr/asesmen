@@ -17,6 +17,11 @@ class JawabanMahasiswa extends Model
         'jawaban_dipilih_snapshot',
         'is_benar',
         'tingkat_keyakinan',
+        'jawaban_teks',
+        'skor_normalisasi',
+        'detail_rubrik_json',
+        'umpan_balik',
+        'status_penilaian',
     ];
 
     protected function casts(): array
@@ -27,6 +32,8 @@ class JawabanMahasiswa extends Model
             'id_opsi_dipilih' => 'integer',
             'is_benar' => 'boolean',
             'tingkat_keyakinan' => 'integer',
+            'skor_normalisasi' => 'float',
+            'detail_rubrik_json' => 'array',
         ];
     }
 

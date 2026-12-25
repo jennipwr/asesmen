@@ -1,0 +1,23 @@
+.laporan-detail .card { border: 1px solid #e6ebf3; border-radius: 12px; }
+.laporan-detail .laporan-info dt { font-size: .82rem; font-weight: 400; color: #66738a; }
+.laporan-detail .laporan-info dd { margin: .25rem 0 0; font-weight: 600; }
+.laporan-detail .laporan-soft { background: #f5f7fb; border-radius: 8px; padding: 1rem; }
+.laporan-detail .laporan-text { white-space: pre-wrap; overflow-wrap: anywhere; }
+.laporan-detail .laporan-option { display: flex; align-items: baseline; gap: .75rem; border: 1px solid #e6ebf3; border-radius: 8px; padding: .75rem; margin-bottom: .5rem; overflow-wrap: anywhere; }
+.laporan-detail .laporan-correct { background: #f0f9f4; border-color: #b8dfca; color: #246c4b; }
+.laporan-detail summary { cursor: pointer; color: #416be0; font-weight: 500; }
+.report-hero{background:linear-gradient(110deg,#eaf0fc,#f5f7fc);border:1px solid #c1cbe0;border-radius:16px;padding:24px 30px;color:#2a3547}
+.report-stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:white;border:1px solid #e6ebf3;border-radius:12px;padding:12px}
+.report-stat{padding:8px 14px;color:#2a3547;text-decoration:none;border-right:1px solid #e6ebf3;min-width:0}.report-stat:last-child{border:0}.report-stat:hover,.report-stat.selected{background:#edf2ff;border-radius:6px}.report-stat strong{display:block;font-size:1.6rem;line-height:1.3}.report-stat span,.report-state{display:flex;align-items:center;gap:7px;font-size:.85rem}.report-stat span{color:#66738a}.report-dot{width:8px;height:8px;border-radius:50%;background:var(--dot);flex:none}.report-filter{display:flex;gap:10px}.report-filter select{max-width:210px}.report-table td{padding:12px 10px}.report-table td:first-child{width:46%}.report-table th{white-space:nowrap;background:#f5f7fb}.report-state{white-space:normal}
+#report-dialog{border:0;border-radius:16px;padding:0;width:min(920px,94vw);max-height:90vh;color:#2a3547;box-shadow:0 18px 70px #26364b33}#report-dialog::backdrop{background:#23304766}.report-detail{display:flex;flex-direction:column;background:white;max-height:85vh;min-height:0;overflow:auto;font-size:.92rem}.report-modal-head{background:#eef2fc;padding:18px 24px;flex:none}.report-intro{padding:14px 24px;flex:none}.report-detail .laporan-soft{background:#f5f7fb;border-radius:8px;padding:10px 12px}.report-detail .laporan-text{white-space:pre-wrap;overflow-wrap:anywhere}.report-tabs{display:flex;gap:20px;padding:0 24px;border-bottom:1px solid #e6ebf3;flex:none}.report-tabs button{background:none;border:0;border-bottom:3px solid transparent;padding:10px 0;color:#66738a;font-weight:500}.report-tabs button[aria-selected=true]{color:#416be0;border-bottom-color:#416be0}.report-scroll{padding:18px 24px;overflow:auto;min-height:120px;flex:1 1 285px}.report-footer{padding:14px 24px;border-top:1px solid #e6ebf3;flex:none}.report-detail [hidden]{display:none!important}.report-detail .laporan-option{display:flex;gap:10px;padding:8px 12px;margin-bottom:6px;border:1px solid #e6ebf3;border-radius:7px}.report-detail .laporan-correct{background:#f0f9f4;border-color:#b8dfca;color:#246c4b}.report-detail summary{cursor:pointer;color:#416be0}.report-detail dd{margin-bottom:0}.report-detail dt{font-size:.8rem;color:#66738a;font-weight:400}.report-standalone{max-width:920px;margin:auto;border:1px solid #e6ebf3;border-radius:16px;overflow:hidden}.report-standalone .report-detail{max-height:none}.report-standalone .report-scroll{flex-basis:auto}
+@media(max-width:767px){.report-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.report-stat{border:0}.report-filter{flex-wrap:wrap}.report-filter select{max-width:none;flex:1}.report-hero{padding:18px}.report-tabs{gap:12px;padding:0 12px}.report-tabs button{font-size:.8rem}.report-modal-head,.report-intro,.report-scroll,.report-footer{padding:12px}.report-detail{max-height:90vh}.report-table{min-width:620px}}
+
+/* Satu area gulir; header dan aksi tidak terpotong oleh scrollbar bertingkat. */
+#report-dialog { overflow: hidden; max-height: 92dvh; }
+#report-dialog .report-detail { max-height: 88dvh; overflow-y: auto; display: block; }
+#report-dialog .report-scroll { overflow: visible; min-height: 0; }
+#report-dialog .report-modal-head { position: sticky; top: 0; z-index: 2; }
+#report-dialog .report-footer { background: white; }
+.report-detail .laporan-text { white-space: pre-line; overflow-wrap: anywhere; text-align: left; }
+.report-detail .report-footer textarea { resize: vertical; }
+.report-detail .report-footer .btn { white-space: normal; }

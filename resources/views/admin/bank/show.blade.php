@@ -34,6 +34,7 @@
 
         $status = match (true) {
             ! $soal->is_aktif => 'Nonaktif',
+            $soal->dikarantina => 'Karantina',
             $soal->status_validasi === 'valid' => 'Siap pakai',
             $soal->status_validasi === 'draft' => 'Draf',
             default => ucfirst(str_replace('_', ' ', $soal->status_validasi)),
@@ -42,7 +43,7 @@
         $informasi = [
             'Topik' => $topik->nama_topik,
             'Subtopik' => $soal->subtopik,
-            'Kesulitan' => ucfirst($soal->tingkat_kesulitan),
+            'Tipe soal' => ucfirst(str_replace('_', ' ', $soal->tipe_soal)),
             'Level kognitif' => $soal->level_kognitif,
             'Sumber' => match ($soal->sumber_soal) {
                 'nlp' => 'NLP',
@@ -92,11 +93,6 @@
                     <h2 id="judul-pertanyaan" class="h5 fw-bold mb-3">Pertanyaan</h2>
                     <p class="h5 fw-semibold prewrap mb-3">{{ $soal->pertanyaan }}</p>
 
-                    @if ($soal->path_gambar)
-                        <p class="small text-muted text-break mb-3">
-                            Referensi gambar: {{ $soal->path_gambar }}
-                        </p>
-                    @endif
 
                     <ul class="list-unstyled d-grid gap-2 mt-3 mb-4" aria-label="Pilihan jawaban">
                         @foreach ($soal->opsi as $o)
@@ -113,11 +109,8 @@
                                 </span>
 
                                 <div class="minw0 flex-grow-1 align-self-center">
-                                    <span class="prewrap">{{ $o->isi_opsi ?? '[Opsi gambar]' }}</span>
+                                    <span class="prewrap">{{ $o->isi_opsi ?? '—' }}</span>
 
-                                    @if ($o->path_gambar)
-                                        <span class="d-block small text-muted text-break">{{ $o->path_gambar }}</span>
-                                    @endif
                                 </div>
 
                                 @if ($o->is_benar)
@@ -164,7 +157,7 @@
                     <p class="small text-muted mb-0">{{ $soal->pemakaian_count }} kali dipakai</p>
 
                     <div class="d-grid gap-2 mt-auto pt-4">
-                        @if ($soal->status_validasi === 'valid')
+                        @if ($soal->status_validasi === 'valid' && ! $soal->dikarantina)
                             <form method="POST" action="{{ route('bank.status', $soal) }}">
                                 @csrf
                                 @method('PATCH')

@@ -14,6 +14,7 @@
     <link rel="stylesheet" href="{{ asset('assets/css/layouts/layout.css') }}">
 
     <link rel="stylesheet" href="{{ asset('assets/css/layouts/student-sidebar.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/css/layouts/notifikasi.css') }}">
     @yield('ExtraCSS')
     @stack('styles')
 </head>
@@ -124,7 +125,9 @@
         </div>
     </div>
 
+    @include('layouts.notifikasi')
     <script src="{{ asset('assets/libs/bootstrap/dist/js/bootstrap.bundle.min.js') }}"></script>
+    <script src="{{ asset('assets/js/notifikasi.js') }}" defer></script>
     <script src="{{ asset('assets/js/menu-search.js') }}"></script>
 
     @yield('ExtraJS')

@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\ChunkMateri;
+use App\Jobs\NilaiUraian;
 use App\Models\Mahasiswa;
 use App\Models\PercobaanAsesmen;
 use Illuminate\Support\Facades\DB;
@@ -32,12 +33,29 @@ class PenilaianLatihanService
             abort_unless($percobaanAktif->status_percobaan === 'dikerjakan', 409);
 
             $selesai = $data['aksi'] === 'selesai';
-            $hasil = $this->simpanJawaban($percobaanAktif, $data, $selesai);
+            $this->simpanJawaban($percobaanAktif, $data, $selesai);
 
             if (! $selesai) {
                 return;
             }
 
+            if ($percobaanAktif->soalPercobaan()->where('tipe_soal_snapshot', 'uraian')->exists()) {
+                $percobaanAktif->update([
+                    'waktu_selesai' => now(),
+                    'status_percobaan' => 'selesai',
+                    'status_hasil' => 'belum_dinilai',
+                ]);
+                DB::afterCommit(function () use ($percobaanAktif) {
+                    try {
+                        NilaiUraian::antrekan($percobaanAktif->getKey());
+                    } catch (\Throwable $e) {
+                        // Jawaban sudah tersimpan. Admin bisa mengantrekan ulang.
+                    }
+                });
+                return;
+            }
+
+            $hasil = $this->ringkasan($percobaanAktif);
             $tuntas = $this->simpanHasilTopik($percobaanAktif, $hasil);
             $this->simpanHasilAkhir($percobaanAktif, $hasil, $tuntas);
             $this->perbaruiProgres($mahasiswa, $percobaanAktif, $tuntas);
@@ -48,24 +66,41 @@ class PenilaianLatihanService
         PercobaanAsesmen $percobaanAktif,
         array $data,
         bool $selesai
-    ): array {
+    ): void {
         $daftarSoal = $percobaanAktif->soalPercobaan()
             ->with('jawaban')
             ->orderBy('nomor_urut')
             ->get();
 
-        $hasil = [];
-
-        // Simpan jawaban dan hitung jumlah benar, salah, serta soal batal.
+        // Simpan jawaban mahasiswa; ringkasan dihitung saat finalisasi.
         foreach ($daftarSoal as $soal) {
+            if ($soal->tipe_soal_snapshot === 'uraian') {
+                $teks = array_key_exists($soal->getKey(), $data['jawaban_teks'] ?? [])
+                    ? $data['jawaban_teks'][$soal->getKey()]
+                    : $soal->jawaban?->jawaban_teks;
+                if ($selesai && trim((string) $teks) === '') {
+                    throw ValidationException::withMessages([
+                        'jawaban_teks' => 'Lengkapi jawaban uraian nomor '.$soal->nomor_urut.'.',
+                    ]);
+                }
+                $soal->jawaban()->updateOrCreate([], [
+                    'jawaban_teks' => $teks,
+                    'id_opsi_dipilih' => null,
+                    'jawaban_dipilih_snapshot' => null,
+                    'tingkat_keyakinan' => null,
+                    'is_benar' => null,
+                    'skor_normalisasi' => null,
+                    'status_penilaian' => 'menunggu',
+                ]);
+                continue;
+            }
             $idSoal = $soal->getKey();
             $pilihan = $data['jawaban'][$idSoal]
                 ?? $soal->jawaban?->jawaban_dipilih_snapshot;
             $keyakinan = $data['keyakinan'][$idSoal]
                 ?? $soal->jawaban?->tingkat_keyakinan;
-            $batal = $soal->status_penilaian === 'dibatalkan';
 
-            if ($selesai && ! $batal && (! $pilihan || ! $keyakinan)) {
+            if ($selesai && (! $pilihan || ! $keyakinan)) {
                 throw ValidationException::withMessages([
                     'jawaban' => 'Lengkapi jawaban dan tingkat keyakinan soal nomor '
                         .$soal->nomor_urut.'.',
@@ -84,9 +119,8 @@ class PenilaianLatihanService
 
             $benar = null;
 
-            if ($selesai && ! $batal) {
-                $kunci = $soal->jawaban_benar_koreksi
-                    ?? $soal->jawaban_benar_snapshot;
+            if ($selesai) {
+                $kunci = $soal->jawaban_benar_snapshot;
                 $benar = $pilihan === $kunci;
             }
 
@@ -96,29 +130,49 @@ class PenilaianLatihanService
                     'jawaban_dipilih_snapshot' => $pilihan,
                     'tingkat_keyakinan' => $keyakinan,
                     'is_benar' => $benar,
+                    'skor_normalisasi' => $benar === null ? null : (int) $benar,
+                    'status_penilaian' => $selesai ? 'final' : 'menunggu',
                 ]);
             }
 
-            $hasilTopik = $hasil[$soal->id_topik] ?? [
-                'jumlah_soal' => 0,
-                'jumlah_benar' => 0,
-                'jumlah_salah' => 0,
-                'jumlah_soal_dibatalkan' => 0,
-            ];
-
-            $hasilTopik['jumlah_soal']++;
-
-            if ($batal) {
-                $hasilTopik['jumlah_soal_dibatalkan']++;
-            } elseif ($benar === true) {
-                $hasilTopik['jumlah_benar']++;
-            } elseif ($benar === false) {
-                $hasilTopik['jumlah_salah']++;
-            }
-
-            $hasil[$soal->id_topik] = $hasilTopik;
         }
+    }
 
+    public function finalisasi(int $id): void
+    {
+        DB::transaction(function () use ($id) {
+            $awal = PercobaanAsesmen::findOrFail($id);
+            $mahasiswa = Mahasiswa::whereKey($awal->nrp_mahasiswa)->lockForUpdate()->firstOrFail();
+            $percobaan = PercobaanAsesmen::whereKey($id)->lockForUpdate()->firstOrFail();
+            if ($percobaan->status_percobaan !== 'selesai' || $percobaan->status_hasil !== 'belum_dinilai') {
+                return;
+            }
+            $hasil = $this->ringkasan($percobaan);
+            if (!$hasil) {
+                return;
+            }
+            $tuntas = $this->simpanHasilTopik($percobaan, $hasil);
+            $this->simpanHasilAkhir($percobaan, $hasil, $tuntas);
+            $this->perbaruiProgres($mahasiswa, $percobaan, $tuntas);
+        }, 3);
+    }
+
+    private function ringkasan(PercobaanAsesmen $percobaan): array
+    {
+        $hasil = [];
+        foreach ($percobaan->soalPercobaan()->with('jawaban')->get() as $soal) {
+            $j = $soal->jawaban;
+            if (!$j || $j->status_penilaian !== 'final' || $j->skor_normalisasi === null) {
+                return [];
+            }
+            $id = $soal->id_topik;
+            $hasil[$id] ??= ['jumlah_soal' => 0, 'jumlah_benar' => 0, 'jumlah_salah' => 0, 'total_skor' => 0];
+            $hasil[$id]['jumlah_soal']++;
+            $hasil[$id]['total_skor'] += $j->skor_normalisasi;
+            if ($soal->tipe_soal_snapshot !== 'uraian') {
+                $hasil[$id][$j->is_benar ? 'jumlah_benar' : 'jumlah_salah']++;
+            }
+        }
         return $hasil;
     }
 
@@ -126,7 +180,7 @@ class PenilaianLatihanService
         PercobaanAsesmen $percobaanAktif,
         array $hasil
     ): bool {
-        // Hitung mastery setiap topik tanpa memasukkan soal yang dibatalkan.
+        // Hitung mastery setiap topik.
         $tuntas = $hasil !== [];
 
         // Ambil chunk awal setiap topik sekaligus, bukan query per topik.
@@ -137,11 +191,11 @@ class PenilaianLatihanService
             ->groupBy('id_topik');
 
         foreach ($hasil as $idTopik => $hasilTopik) {
-            $dinilai = $hasilTopik['jumlah_benar'] + $hasilTopik['jumlah_salah'];
+            $dinilai = $hasilTopik['jumlah_soal'];
             $nilai = null;
 
             if ($dinilai) {
-                $nilai = round(100 * $hasilTopik['jumlah_benar'] / $dinilai, 2);
+                $nilai = round(100 * $hasilTopik['total_skor'] / $dinilai, 2);
             }
 
             $lulus = $nilai !== null
@@ -156,6 +210,7 @@ class PenilaianLatihanService
                 $penjelasan = 'Topik perlu dipelajari kembali.';
             }
 
+            unset($hasilTopik['total_skor']);
             $percobaanAktif->hasilTopik()->create($hasilTopik + [
                 'id_topik' => $idTopik,
                 'persentase' => $nilai,
@@ -163,16 +218,35 @@ class PenilaianLatihanService
                 'penjelasan_hasil' => $penjelasan,
             ]);
 
-            if (! $lulus) {
-                $chunk = $chunkAwal->get($idTopik)?->first();
+        }
 
-                if ($chunk) {
-                    $percobaanAktif->rekomendasi()->create([
-                        'id_chunk' => $chunk->getKey(),
-                        'alasan_rekomendasi' => 'Pelajari bagian ini untuk '
-                            .'memperkuat topik yang belum tuntas.',
-                    ]);
-                }
+        // Rekomendasi berdasarkan sumber soal salah, ragu, atau uraian parsial.
+        $daftarSoal = $percobaanAktif->soalPercobaan()->with('jawaban')->get();
+
+        foreach ($daftarSoal as $soal) {
+            $jawaban = $soal->jawaban;
+            if (! $jawaban) {
+                continue;
+            }
+
+            $butuhPenguatan = $soal->tipe_soal_snapshot === 'uraian'
+                ? $jawaban->skor_normalisasi < 1
+                : (! $jawaban->is_benar || $jawaban->tingkat_keyakinan < 3);
+
+            if (! $butuhPenguatan) {
+                continue;
+            }
+
+            $chunks = $chunkAwal->get($soal->id_topik, collect());
+            $idChunk = $soal->metadata_soal_snapshot['id_chunk'] ?? null;
+            $chunk = $chunks->firstWhere('id_chunk', $idChunk) ?? $chunks->first();
+
+            if ($chunk) {
+                $percobaanAktif->rekomendasi()->firstOrCreate([
+                    'id_chunk' => $chunk->getKey(),
+                ], [
+                    'alasan_rekomendasi' => 'Pelajari bagian terkait jawaban salah, kurang yakin, atau uraian yang belum sempurna.',
+                ]);
             }
         }
 
@@ -187,21 +261,19 @@ class PenilaianLatihanService
         // Simpan hasil akhir percobaan.
         $jumlahBenar = array_sum(array_column($hasil, 'jumlah_benar'));
         $jumlahSalah = array_sum(array_column($hasil, 'jumlah_salah'));
-        $jumlahBatal = array_sum(array_column($hasil, 'jumlah_soal_dibatalkan'));
-        $jumlahDinilai = $jumlahBenar + $jumlahSalah;
+        $jumlahDinilai = array_sum(array_column($hasil, 'jumlah_soal'));
         $nilaiAkhir = null;
 
         if ($jumlahDinilai) {
-            $nilaiAkhir = round(100 * $jumlahBenar / $jumlahDinilai, 2);
+            $nilaiAkhir = round(100 * array_sum(array_column($hasil, 'total_skor')) / $jumlahDinilai, 2);
         }
 
         $percobaanAktif->update([
-            'waktu_selesai' => now(),
+            'waktu_selesai' => $percobaanAktif->waktu_selesai ?? now(),
             'status_percobaan' => 'selesai',
             'status_hasil' => 'final',
             'jumlah_benar' => $jumlahBenar,
             'jumlah_salah' => $jumlahSalah,
-            'jumlah_soal_dibatalkan' => $jumlahBatal,
             'nilai_akhir' => $nilaiAkhir,
             'ringkasan_hasil' => $tuntas
                 ? 'Seluruh topik tuntas.'
@@ -226,6 +298,11 @@ class PenilaianLatihanService
                 'status_penguasaan' => $tuntas ? 'tuntas' : 'belum_tuntas',
                 'perlu_remedial' => ! $tuntas,
             ])->save();
+        }
+
+        if ($progres->status_penguasaan === 'tuntas' && ! $tuntas) {
+            // Ketuntasan historis menjaga akses; rekomendasi mengikuti hasil terbaru.
+            $progres->update(['perlu_remedial' => true]);
         }
 
         if ($tuntas) {

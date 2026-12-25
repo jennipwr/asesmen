@@ -17,7 +17,6 @@ class Pertemuan extends Model
         'batas_penguasaan',
         'status_pertemuan',
         'jumlah_soal_awal',
-        'jumlah_soal_ulang',
         'kunci_pertemuan_berikutnya',
         'tampilkan_tinjauan_jawaban',
     ];
@@ -29,7 +28,6 @@ class Pertemuan extends Model
             'nomor_pertemuan' => 'integer',
             'batas_penguasaan' => 'float',
             'jumlah_soal_awal' => 'integer',
-            'jumlah_soal_ulang' => 'integer',
             'kunci_pertemuan_berikutnya' => 'boolean',
             'tampilkan_tinjauan_jawaban' => 'boolean',
         ];

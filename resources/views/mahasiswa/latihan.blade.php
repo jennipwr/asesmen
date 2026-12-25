@@ -45,7 +45,7 @@
                         'berjalan' => ['Belum selesai', 'purple', 'clock', 'Latihan terakhir belum diselesaikan.', 'Lanjutkan latihan'],
                         'tuntas' => ['Tuntas', 'green', 'circle-check', 'Ketuntasan pembelajaran telah tercapai.', 'Tinjau pertemuan'],
                         'remedial' => ['Perlu remedial', 'orange', 'refresh', 'Masih ada topik yang belum mencapai KKM.', 'Lihat detail'],
-                        'sementara' => ['Hasil sementara', 'yellow', 'clock', 'Hasil latihan belum final.', 'Lihat detail'],
+                        'sementara' => ['Menunggu penilaian', 'yellow', 'clock', 'Hasil latihan belum final.', 'Lihat detail'],
                         'selesai' => ['Selesai', 'green', 'check', 'Latihan telah diselesaikan.', 'Tinjau pertemuan'],
                         default => ['Belum dikerjakan', 'blue', 'book', 'Belum ada percobaan latihan.', 'Mulai belajar'],
                     };

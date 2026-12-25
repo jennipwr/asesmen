@@ -17,6 +17,7 @@
             'menunggu_validasi' => 'Menunggu validasi',
             'valid' => 'Siap pakai',
             'ditolak' => 'Ditolak',
+            'karantina' => 'Karantina',
             'nonaktif' => 'Nonaktif',
         ];
 
@@ -78,17 +79,6 @@
                         </div>
                     </div>
 
-                    <div>
-                        <label class="form-label" for="kesulitan">Kesulitan</label>
-                        <select class="form-select" name="kesulitan" id="kesulitan">
-                            <option value="">Semua tingkat</option>
-                            @foreach (['mudah', 'sedang', 'sulit'] as $tingkat)
-                                <option value="{{ $tingkat }}" @selected(($filter['kesulitan'] ?? '') === $tingkat)>
-                                    {{ ucfirst($tingkat) }}
-                                </option>
-                            @endforeach
-                        </select>
-                    </div>
 
                     <div>
                         <label class="form-label" for="status">Status</label>
@@ -106,7 +96,7 @@
                         <label class="form-label" for="level">Level Bloom</label>
                         <select class="form-select" name="level" id="level">
                             <option value="">Semua</option>
-                            @foreach (['C2', 'C3', 'C4'] as $level)
+                            @foreach (['C1', 'C2', 'C3', 'C4', 'C5', 'C6'] as $level)
                                 <option value="{{ $level }}" @selected(($filter['level'] ?? '') === $level)>
                                     {{ $level }}
                                 </option>
@@ -137,7 +127,7 @@
                             <th scope="col" class="text-center">No.</th>
                             <th scope="col">Pertanyaan</th>
                             <th scope="col">Bloom</th>
-                            <th scope="col">Kesulitan</th>
+                            <th scope="col">Tipe soal</th>
                             <th scope="col">Status</th>
                             <th scope="col" class="text-end">Aksi</th>
                         </tr>
@@ -145,19 +135,12 @@
                     <tbody>
                         @forelse ($daftar as $soal)
                             @php
-                                $status = $soal->is_aktif ? $soal->status_validasi : 'nonaktif';
+                                $status = $soal->dikarantina ? 'karantina' : ($soal->is_aktif ? $soal->status_validasi : 'nonaktif');
                                 $warnaStatus = match ($status) {
                                     'valid' => 'is-ready',
                                     'menunggu_validasi' => 'is-waiting',
                                     'ditolak' => 'is-rejected',
                                     default => 'is-muted',
-                                };
-                                $kesulitan = $soal->tingkat_kesulitan;
-                                $warnaKesulitan = match ($kesulitan) {
-                                    'mudah' => 'is-easy',
-                                    'sedang' => 'is-medium',
-                                    'sulit' => 'is-hard',
-                                    default => 'is-unknown',
                                 };
                             @endphp
                             <tr>
@@ -173,8 +156,8 @@
                                     <span class="bank-bloom">{{ $soal->level_kognitif ?? '—' }}</span>
                                 </td>
                                 <td>
-                                    <span class="bank-difficulty {{ $warnaKesulitan }}">
-                                        {{ $kesulitan ? ucfirst($kesulitan) : '—' }}
+                                    <span class="bank-bloom">
+                                        {{ ucfirst(str_replace('_', ' ', $soal->tipe_soal)) }}
                                     </span>
                                 </td>
                                 <td>

@@ -84,7 +84,7 @@ class LatihanController extends Controller
                 'judul' => $item['pertemuan']->judul_pertemuan,
                 'nilai' => $hasil?->nilai_akhir,
                 'kkm' => $hasil?->batas_penguasaan_snapshot ?? $item['pertemuan']->batas_penguasaan,
-                'jenis' => $hasil?->tipe_percobaan,
+                'jenis' => $hasil?->jenis_latihan ?? $hasil?->tipe_percobaan,
                 'percobaan' => $hasil?->percobaan_ke,
             ];
         })->values();
@@ -247,7 +247,9 @@ class LatihanController extends Controller
         $topik = $pertemuan->materi->flatMap(
             fn (Materi $materi) => $materi->topik
         );
-        $nilaiTopik = $hasil?->hasilTopik->keyBy('id_topik') ?? collect();
+        $nilaiTopik = $hasil?->status_hasil === 'final'
+            ? $hasil->hasilTopik->keyBy('id_topik')
+            : collect();
         $topikTuntas = $topik->filter(function (TopikMateri $item) use ($nilaiTopik, $hasil) {
             $nilai = $nilaiTopik->get($item->getKey())?->persentase;
 
@@ -365,7 +367,7 @@ class LatihanController extends Controller
 
         if ($data['aksi'] === 'selesai') {
             return redirect()->route('latihan.hasil', $percobaan)
-                ->with('success', 'Latihan selesai.');
+                ->with('success', 'Jawaban latihan telah dikirim.');
         }
 
         return back()->with('success', 'Jawaban sementara tersimpan.');
@@ -376,6 +378,10 @@ class LatihanController extends Controller
         $this->milik($request, $percobaan);
         abort_unless($percobaan->status_percobaan === 'selesai', 404);
 
+        if ($percobaan->status_hasil === 'belum_dinilai') {
+            return view('mahasiswa.hasil-menunggu', compact('percobaan'));
+        }
+
         $percobaan->load([
             'pertemuan',
             'hasilTopik.topik',
@@ -384,10 +390,21 @@ class LatihanController extends Controller
             'soalPercobaan.jawaban',
         ]);
 
-        $laporan = LaporanSoal::where('nrp_pelapor', $percobaan->nrp_mahasiswa)
-            ->whereIn('id_soal_percobaan', $percobaan->soalPercobaan->modelKeys())
+        // Cocokkan laporan berdasarkan soal dan versi, termasuk percobaan sebelumnya.
+        $laporanSebelumnya = LaporanSoal::where('nrp_pelapor', $percobaan->nrp_mahasiswa)
+            ->whereHas('soalPercobaan', function ($query) use ($percobaan) {
+                $query->whereIn('id_soal', $percobaan->soalPercobaan->pluck('id_soal'));
+            })
+            ->with('soalPercobaan')
+            ->orderByDesc('id_laporan')
             ->get()
-            ->keyBy('id_soal_percobaan');
+            ->groupBy(fn ($item) => $item->soalPercobaan->id_soal . ':' . $item->soalPercobaan->versi_soal_snapshot);
+
+        $laporan = $percobaan->soalPercobaan->mapWithKeys(function ($soal) use ($laporanSebelumnya) {
+            $key = $soal->id_soal . ':' . $soal->versi_soal_snapshot;
+
+            return [$soal->getKey() => $laporanSebelumnya->get($key)?->first()];
+        });
 
         $hasilTerbaru = $percobaan->mahasiswa->percobaan()
             ->where('id_pertemuan', $percobaan->id_pertemuan)
@@ -407,49 +424,67 @@ class LatihanController extends Controller
     public function lapor(LaporSoalRequest $request, SoalPercobaan $soalPercobaan)
     {
         $mahasiswa = $this->milik($request, $soalPercobaan->percobaan);
-
-        abort_unless(
-            $soalPercobaan->percobaan->status_percobaan === 'selesai',
-            409
-        );
-
         $data = $request->validated();
 
-        $laporan = LaporanSoal::firstOrCreate(
-            [
+        $laporan = \Illuminate\Support\Facades\DB::transaction(function () use ($mahasiswa, $soalPercobaan, $data) {
+            // Serialisasi laporan dari mahasiswa yang sama untuk mencegah duplikasi.
+            Mahasiswa::whereKey($mahasiswa->nrp)->lockForUpdate()->firstOrFail();
+
+            $percobaan = PercobaanAsesmen::whereKey($soalPercobaan->id_percobaan)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            abort_unless($percobaan->nrp_mahasiswa === $mahasiswa->nrp, 404);
+            abort_unless(
+                in_array($percobaan->status_percobaan, ['dikerjakan', 'selesai'], true),
+                409
+            );
+
+            // Kunci yang sama dengan pemilihan paket baru; snapshot lama tidak diubah.
+            \App\Models\Soal::whereKey($soalPercobaan->id_soal)->lockForUpdate()->firstOrFail();
+
+            $laporanLama = LaporanSoal::where('nrp_pelapor', $mahasiswa->nrp)
+                ->whereHas('soalPercobaan', function ($query) use ($soalPercobaan) {
+                    $query->where('id_soal', $soalPercobaan->id_soal)
+                        ->where('versi_soal_snapshot', $soalPercobaan->versi_soal_snapshot);
+                })
+                ->first();
+
+            if ($laporanLama) {
+                return $laporanLama;
+            }
+
+            return LaporanSoal::create($data + [
                 'id_soal_percobaan' => $soalPercobaan->getKey(),
                 'nrp_pelapor' => $mahasiswa->nrp,
-            ],
-            $data
-        );
-
-        // Hasil menjadi sementara selama laporan masih perlu ditinjau.
-        $statusBelumFinal = ['menunggu', 'diproses', 'menunggu_admin', 'gagal'];
-
-        if (in_array($laporan->status_laporan, $statusBelumFinal, true)) {
-            $soalPercobaan->percobaan->update([
-                'status_hasil' => 'sementara',
+                'status_laporan' => 'menunggu',
             ]);
-        }
+        });
 
-        if (
-            config('nlp.base_url')
-            && config('queue.default') !== 'sync'
-            && in_array(
-                $laporan->status_laporan ?? 'menunggu',
-                ['menunggu', 'gagal'],
-                true
-            )
-        ) {
-            PeriksaLaporanSoal::dispatch($laporan->getKey());
+        if ($laporan->wasRecentlyCreated) {
+            try {
+                PeriksaLaporanSoal::antrekan($laporan->getKey());
+            } catch (\Throwable $e) {
+                // Laporan tetap tersimpan, admin dapat mengirim ulang.
+                $laporan->refresh();
+            }
         }
 
         $pesan = $laporan->wasRecentlyCreated
-            ? 'Laporan soal tersimpan.'
-            : 'Soal ini sudah kamu laporkan.';
+            ? 'Laporan soal tersimpan. Hasil asesmen tidak berubah.'
+            : 'Soal dengan versi ini sudah kamu laporkan.';
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'message' => $pesan,
+                'id_laporan' => $laporan->getKey(),
+                'status_laporan' => $laporan->status_laporan,
+            ], $laporan->wasRecentlyCreated ? 201 : 200);
+        }
 
         return back()->with('success', $pesan);
     }
+
 
     private function mahasiswa(Request $request): Mahasiswa
     {

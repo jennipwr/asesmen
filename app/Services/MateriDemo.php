@@ -58,6 +58,39 @@ class MateriDemo
         }
 
         foreach ($topik as $i => $topikMateri) {
+            if ($topikMateri->blueprint_bloom_json !== null) {
+                $blueprint = $topikMateri->blueprint_bloom_json;
+                if (!(new DistribusiBloom())->validasi($blueprint, $perTopik) || $topikMateri->soal()->exists()) {
+                    throw new LogicException('Blueprint demo tidak valid atau topik sudah terisi.');
+                }
+                $daftarBloom = (new BankBloomDemo())->daftar($i);
+                $stok = array_count_values(array_column($daftarBloom, 'level'));
+                foreach ($blueprint as $level => $n) {
+                    if (($stok[$level] ?? 0) < $n) throw new LogicException("Stok demo {$level} kurang.");
+                }
+                foreach ($daftarBloom as $nomor => $item) {
+                    $uraian = !$item['opsi'];
+                    $soal = $topikMateri->soal()->create([
+                        'pertanyaan' => $item['stem'], 'sumber_soal' => 'manual',
+                        'penjelasan_jawaban' => $item['acuan'], 'status_validasi' => 'valid',
+                        'is_aktif' => true, 'versi' => 1, 'subtopik' => $item['sub'],
+                        'konsep_target' => $item['konsep'], 'level_kognitif' => $item['level'],
+                        'tipe_soal' => $uraian ? 'uraian' : 'pilihan_ganda',
+                        'rubrik_json' => $item['rubrik'] ?? null,
+                        'jawaban_acuan' => $uraian ? $item['acuan'] : null,
+                    ]);
+                    if (!$uraian) {
+                        $pilihan = $item['opsi'];
+                        $geser = ($nomor + $i) % count($pilihan);
+                        foreach ($pilihan as $label => $_) {
+                            $indeks = ($label - $geser + count($pilihan)) % count($pilihan);
+                            $soal->opsi()->create(['label_opsi' => chr(65 + $label), 'isi_opsi' => $pilihan[$indeks], 'is_benar' => $indeks === 0]);
+                        }
+                    }
+                }
+                $topikMateri->update(['kuota_soal_awal' => $perTopik]);
+                continue;
+            }
             $daftar = $bank[$i];
             if (count($daftar) < $perTopik || $topikMateri->soal()->exists()) {
                 throw new LogicException('Topik demo sudah terisi atau stok soal kurang.');
@@ -66,7 +99,6 @@ class MateriDemo
             foreach (array_slice($daftar, 0, $perTopik) as $nomor => [$subtopik, $pertanyaan, $pilihan, $pembahasan]) {
                 $soal = $topikMateri->soal()->create([
                     'pertanyaan' => $pertanyaan,
-                    'tingkat_kesulitan' => $nomor < 3 ? 'mudah' : 'sedang',
                     'sumber_soal' => 'manual',
                     'penjelasan_jawaban' => $pembahasan,
                     'status_validasi' => 'valid',
@@ -74,7 +106,6 @@ class MateriDemo
                     'versi' => 1,
                     'subtopik' => $subtopik,
                     'level_kognitif' => $nomor < 3 ? 'C2' : 'C3',
-                    'mode_generasi' => 'awal',
                 ]);
 
                 // Dataset menyimpan jawaban benar di posisi awal; rotasi meratakan label kunci.
@@ -96,7 +127,6 @@ class MateriDemo
         $materi->pertemuan()->update([
             'batas_penguasaan' => $proses->kkm,
             'jumlah_soal_awal' => $total,
-            'jumlah_soal_ulang' => $total,
             'status_pertemuan' => 'published',
         ]);
         $materi->update(['status_materi' => 'published']);

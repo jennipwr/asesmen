@@ -17,12 +17,9 @@ class HasilTopikPercobaan extends Model
         'jumlah_soal',
         'jumlah_benar',
         'jumlah_salah',
-        'jumlah_soal_dibatalkan',
         'persentase',
         'penjelasan_hasil',
         'skor_kelemahan',
-        'bobot_adaptif',
-        'jumlah_soal_disarankan',
         'alasan_rekomendasi',
     ];
 
@@ -35,11 +32,9 @@ class HasilTopikPercobaan extends Model
             'jumlah_soal' => 'integer',
             'jumlah_benar' => 'integer',
             'jumlah_salah' => 'integer',
-            'jumlah_soal_dibatalkan' => 'integer',
             'persentase' => 'float',
             'skor_kelemahan' => 'float',
-            'bobot_adaptif' => 'float',
-            'jumlah_soal_disarankan' => 'integer',
+
         ];
     }
 

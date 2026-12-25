@@ -96,6 +96,21 @@ class RiwayatPengerjaanController extends Controller
         return view('admin.riwayat.show', ['mahasiswa' => $mahasiswa] + $data);
     }
 
+    public function ulangUraian(Mahasiswa $mahasiswa, PercobaanAsesmen $percobaan)
+    {
+        abort_unless($percobaan->nrp_mahasiswa === $mahasiswa->nrp
+            && $percobaan->status_percobaan === 'selesai'
+            && $percobaan->status_hasil === 'belum_dinilai', 404);
+
+        try {
+            \App\Jobs\NilaiUraian::antrekan($percobaan->getKey());
+        } catch (\Throwable $e) {
+            return back()->withErrors(['uraian' => \App\Services\NlpClient::pesan($e)]);
+        }
+
+        return back()->with('success', 'Permintaan penilaian ulang dikirim. Nilai yang sudah final tidak diubah.');
+    }
+
     public function hasil(Mahasiswa $mahasiswa, PercobaanAsesmen $percobaan)
     {
         // Admin hanya melihat hasil yang sudah selesai dan milik mahasiswa pada URL.

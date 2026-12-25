@@ -101,7 +101,6 @@ class BankSoalController extends Controller
                 // Hapus hanya data milik pertemuan ini. FK tetap menjaga referensi dari luar.
                 $opsi->delete();
                 $soal->delete();
-                DB::table('visual_materi')->whereIn('id_materi', $materiIds)->delete();
                 $chunk->delete();
                 $topik->delete();
                 $generasi->delete();
@@ -136,9 +135,8 @@ class BankSoalController extends Controller
 
         $filter = $request->validate([
             'q' => ['nullable', 'string', 'max:200'],
-            'status' => ['nullable', Rule::in(['draft', 'menunggu_validasi', 'valid', 'ditolak', 'nonaktif'])],
-            'kesulitan' => ['nullable', Rule::in(['mudah', 'sedang', 'sulit'])],
-            'level' => ['nullable', Rule::in(['C2', 'C3', 'C4'])],
+            'status' => ['nullable', Rule::in(['draft', 'menunggu_validasi', 'valid', 'ditolak', 'nonaktif', 'karantina'])],
+            'level' => ['nullable', Rule::in(['C1', 'C2', 'C3', 'C4', 'C5', 'C6'])],
         ]);
 
         $daftar = $topik->soal()
@@ -148,10 +146,10 @@ class BankSoalController extends Controller
             })
             ->when($filter['status'] ?? null, fn ($q, $status) => match ($status) {
                 'nonaktif' => $q->where('is_aktif', false),
+                'karantina' => $q->karantina(),
                 'valid' => $q->tersedia(),
                 default => $q->where('status_validasi', $status),
             })
-            ->when($filter['kesulitan'] ?? null, fn ($q, $d) => $q->where('tingkat_kesulitan', $d))
             ->when($filter['level'] ?? null, fn ($q, $level) => $q->where('level_kognitif', $level))
             ->withCount('pemakaian')
             ->latest()
@@ -184,11 +182,11 @@ class BankSoalController extends Controller
 
     public function update(Request $request, Soal $soal)
     {
+        abort_unless($soal->tipe_soal === 'pilihan_ganda', 409, 'Editor uraian belum tersedia.');
         $data = $request->validate([
             'pertanyaan' => ['required', 'string', 'max:10000'],
             'penjelasan_jawaban' => ['nullable', 'string', 'max:10000'],
-            'tingkat_kesulitan' => ['required', Rule::in(['mudah', 'sedang', 'sulit'])],
-            'level_kognitif' => ['nullable', Rule::in(['C2', 'C3', 'C4'])],
+            'level_kognitif' => ['nullable', Rule::in(['C1', 'C2', 'C3', 'C4'])],
             'opsi' => ['required', 'array', 'min:2', 'max:5'],
             'opsi.*' => ['nullable', 'string', 'max:10000'],
             'kunci' => ['required', 'integer'],
@@ -199,6 +197,13 @@ class BankSoalController extends Controller
                 ->lockForUpdate()
                 ->firstOrFail();
 
+            $laporanAktif = $soal->laporanAktif()->with(['pemeriksaan' => fn ($query) => $query->orderByDesc('pemeriksaan_ke')])->get();
+            $revisi = $laporanAktif->filter(fn ($laporan) => $laporan->pemeriksaan->first()?->keputusan_akhir === 'revise');
+            abort_if($laporanAktif->isNotEmpty() && $revisi->isEmpty(), 409,
+                'Selesaikan keputusan laporan sebelum mengedit soal yang dikarantina.');
+            abort_if($laporanAktif->count() !== $revisi->count(), 409,
+                'Masih ada laporan lain yang belum disetujui untuk revisi.');
+            $sebelum = $soal->load('opsi')->toArray();
             $opsi = $soal->opsi()->get()->keyBy('id_opsi');
 
             $opsiValid = $opsi->has($data['kunci'])
@@ -212,9 +217,9 @@ class BankSoalController extends Controller
             }
 
             foreach ($opsi as $id => $item) {
-                if (! filled($data['opsi'][$id]) && ! filled($item->path_gambar)) {
+                if (! filled($data['opsi'][$id])) {
                     throw ValidationException::withMessages([
-                        'opsi' => 'Setiap opsi perlu teks atau gambar.',
+                        'opsi' => 'Setiap opsi perlu teks.',
                     ]);
                 }
             }
@@ -230,6 +235,27 @@ class BankSoalController extends Controller
                 'versi' => $soal->versi + 1,
                 'fingerprint_soal' => $fingerprint,
             ];
+            $metadata = $soal->metadata_nlp_json;
+
+            if (is_array($metadata) && isset($metadata['question'])) {
+                $metadata['question']['stem'] = $data['pertanyaan'];
+                $metadata['question']['explanation'] = $data['penjelasan_jawaban'] ?? '';
+                $metadata['question']['options'] = $opsi->sortBy('label_opsi')
+                    ->map(fn ($item) => $data['opsi'][$item->getKey()])->values()->all();
+                $metadata['question']['key'] = $opsi->get($data['kunci'])->label_opsi;
+                $metadata['bloom'] = $data['level_kognitif'] ?? $soal->level_kognitif;
+                unset($metadata['review']); // Perubahan ini berasal dari admin, bukan review NLP.
+                $payload['metadata_nlp_json'] = $metadata;
+            }
+
+            if ($revisi->isNotEmpty()) {
+                $berubah = $soal->pertanyaan !== $data['pertanyaan']
+                    || (string) $soal->penjelasan_jawaban !== (string) ($data['penjelasan_jawaban'] ?? '')
+                    || $opsi->contains(fn ($item) => $item->isi_opsi !== $data['opsi'][$item->getKey()]
+                        || (bool) $item->is_benar !== ((int) $item->getKey() === (int) $data['kunci']));
+                abort_unless($berubah, 422, 'Ubah isi atau kunci soal sebelum menyelesaikan revisi.');
+            }
+
             $soal->update($payload);
 
             foreach ($opsi as $id => $item) {
@@ -238,7 +264,25 @@ class BankSoalController extends Controller
                     'is_benar' => (int) $id === (int) $data['kunci'],
                 ]);
             }
-        });
+
+            foreach ($revisi as $laporan) {
+                $pemeriksaan = $laporan->pemeriksaan->first();
+                $soal->riwayatPerubahan()->create([
+                    'id_pemeriksaan' => $pemeriksaan->getKey(),
+                    'versi_sebelum' => $sebelum['versi'],
+                    'versi_sesudah' => $soal->versi,
+                    'data_sebelum' => $sebelum,
+                    'data_sesudah' => $soal->fresh('opsi')->toArray(),
+                    'alasan' => $pemeriksaan->alasan_keputusan,
+                ]);
+                $pemeriksaan->update(['diterapkan_pada' => now()]);
+                $laporan->update(['status_laporan' => 'selesai', 'waktu_selesai' => now()]);
+                $laporan->pelapor->user->notifikasi()->create([
+                    'id_laporan' => $laporan->getKey(),
+                    'pesan' => 'Perbaikan soal untuk laporan #' . $laporan->getKey() . ' telah selesai.',
+                ]);
+            }
+        }, 3);
 
         return redirect()
             ->route('bank.show', $soal)
@@ -249,7 +293,16 @@ class BankSoalController extends Controller
     {
         abort_unless($soal->status_validasi === 'valid', 404);
 
-        $soal->update(['is_aktif' => ! $soal->is_aktif]);
+        DB::transaction(function () use ($soal) {
+            $terkunci = Soal::whereKey($soal->getKey())->lockForUpdate()->firstOrFail();
+
+            abort_if($terkunci->laporanAktif()->exists(), 409, 'Selesaikan laporan sebelum mengubah status soal.');
+
+            $terkunci->update([
+                'is_aktif' => ! $terkunci->is_aktif,
+                'versi' => $terkunci->versi + 1,
+            ]);
+        });
 
         return back()->with('success', 'Status soal diperbarui.');
     }
