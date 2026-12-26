@@ -79,3 +79,340 @@
 .ar-cbm-score small { font-weight:400; }
 .ar-profile-list { border-top:1px solid #dce2eb; padding:16px 20px; }
 @media(max-width:767px) { .ar-topic-body { padding:14px; } .ar-topic-score strong { font-size:1.45rem; } .ar-topic-details summary { padding:12px 14px; flex-wrap:wrap; } .ar-mastery-caption { font-size:.72rem; } }
+
+/* Layout hasil mahasiswa: konsisten dengan detail riwayat. */
+.main-area:has(> .assessment-result) {
+    max-width: 1440px;
+    margin-inline: auto;
+}
+.ar-titlebar {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    margin-bottom: 22px;
+}
+.ar-titlebar .ar-back {
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    flex-shrink: 0;
+    margin: 8px 0 0;
+    border: 1px solid #d1dbe9;
+    border-radius: 8px;
+    background: white;
+    font-size: 20px;
+}
+.ar-title-copy {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    flex: 1;
+    min-width: 0;
+}
+.ar-title-copy h1 {
+    font-size: clamp(1.65rem, 3vw, 2.2rem);
+    font-weight: 700;
+    letter-spacing: -.035em;
+    margin: 0 0 6px;
+}
+.ar-title-copy p { color: var(--ar-muted); margin: 0; }
+.ar-title-copy .ar-eyebrow { margin-bottom: 8px; }
+.ar-final { font-size: .875rem; font-weight: 500; margin-top: 8px; border: 1px solid currentColor; }
+.ar-hero-metrics {
+    grid-template-columns: 1.15fr 1.1fr 1.1fr minmax(90px, 155px);
+    align-items: center;
+    gap: 20px;
+    padding: 24px 34px;
+    background: linear-gradient(110deg, #eaf0fc, #f8faff);
+    border: 1px solid #aebee7;
+    border-radius: 16px;
+}
+.ar-hero-metrics .ar-metric { padding: 0; align-items: center; min-width: 0; flex-direction: row; }
+.ar-hero-metrics .ar-metric:first-child { border-right: 1px solid #c8d5eb; padding-right: 18px; }
+.ar-hero-metrics .ar-metric small:first-child { font-size: .92rem; font-weight: 600; color: var(--ar-text); }
+.ar-hero-metrics .ar-metric:first-child strong { font-size: clamp(2rem, 3.5vw, 3rem); }
+.ar-art { width: 100%; max-width: 155px; justify-self: end; }
+.ar-overview-grid { display: grid; grid-template-columns: minmax(0, 1.58fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+.ar-overview-grid > div { min-width: 0; }
+.ar-overview-grid .ar-section { padding: 22px; }
+.ar-overview-summary .ar-topic-totals { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.ar-overview-summary .ar-action .btn { width: 100%; }
+.ar-overview-summary .ar-recommend { background: #f7f9fc; overflow-wrap: anywhere; }
+.ar-overview-summary .ar-recommend > .border { background: white; }
+.ar-overview-summary .ar-recommend .ar-between { align-items: flex-start; }
+.ar-overview-summary .ar-recommend .ar-between > strong:last-child { flex-shrink: 0; }
+.ar-overview-grid .ar-topic-body { padding: 16px; }
+.ar-overview-grid .ar-topic-score strong { font-size: 1.55rem; }
+.ar-overview-grid .ar-mastery { margin: 12px 0 0; }
+.ar-overview-grid .ar-mastery-scale .ar-progress { height: 10px; }
+.ar-overview-grid .ar-mastery-caption { margin-top: 8px; }
+.ar-overview-grid .ar-topic-details summary { padding: 11px 16px; }
+.ar-overview-grid .ar-profile-divider { display: none; }
+.ar-overview-grid .ar-profile-list { padding: 16px; }
+.ar-fill-reinforce { background: #3866ce; }
+.ar-review-grid { grid-template-columns: minmax(210px, 1fr) minmax(0, 2.8fr); }
+.ar-navigation .form-select { min-height: 38px; background-color: white; border: 1px solid #d6deea; }
+.ar-number-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); max-height: 340px; }
+.ar-nav-essay { background: #eaf0fc; color: #416be0; }
+.ar-number-grid button.active { background: #416be0; }
+.ar-question { padding: 24px; }
+.ar-question > div:first-child { padding-bottom: 16px; border-bottom: 1px solid #e1e6ee; }
+.ar-question-text { font-weight: 400; line-height: 1.8; }
+.ar-question .report-button { color: #c65050; background: #fcebec; border-color: #f1d0d0 !important; }
+.ar-question .report-button:disabled { opacity: .5; }
+.ar-essay-answer { padding: 18px; background: #f6f8fc; border: 1px solid #e1e6ee; border-radius: 10px; margin: 20px 0; line-height: 1.75; }
+.ar-essay-answer > div > strong:last-child { color: #087b64; }
+.ar-answer-expand summary { cursor: pointer; color: #416be0; font-size: .85rem; margin-bottom: 8px; }
+.ar-essay-evaluation { border-top: 1px solid #dce3ed; padding-top: 20px; margin-top: 20px; }
+.ar-essay-evaluation h3 { font-size: 1.15rem; font-weight: 700; margin-bottom: 16px; }
+.ar-essay-tabs { display: flex; padding: 5px; gap: 5px; background: #f1f4f9; border-radius: 8px; margin-bottom: 20px; }
+.ar-essay-tabs button { flex: 1; padding: 10px; border: 0; background: transparent; color: var(--ar-muted); border-radius: 6px; font-weight: 600; }
+.ar-essay-tabs button[aria-pressed="true"] { background: white; color: #416be0; box-shadow: 0 1px 3px #dce3ed; }
+.ar-essay-score { line-height: 1.7; }
+.ar-essay-score h4 { margin-bottom: 12px; }
+.ar-essay-score .progress { height: 8px; background: #e5eaf2; }
+.ar-essay-score .progress-bar { background: #416be0; }
+.ar-essay-score > .border-top { padding-block: 14px !important; }
+.ar-essay-details { border: 1px solid #d6deea; border-radius: 8px; padding: 14px; margin-top: 16px; }
+.ar-essay-details summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; cursor: pointer; font-weight: 600; color: #416be0; list-style: none; }
+.ar-essay-details summary::-webkit-details-marker { display: none; }
+.ar-essay-details[open] summary { margin-bottom: 14px; }
+.ar-essay-details[open] summary i { transform: rotate(180deg); }
+#ar-cbm-modal .modal-header { gap: 12px; }
+#ar-cbm-modal .modal-content { border-radius: 14px; }
+#ar-cbm-modal .text-success { color: #087b64 !important; }
+#ar-cbm-modal .text-danger { color: #c65050 !important; }
+@media (max-width: 1150px) {
+    .ar-hero-metrics { grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 22px; }
+    .ar-art { display: none; }
+    .ar-overview-grid { grid-template-columns: 1fr; }
+    .ar-overview-summary { grid-row: 1; }
+}
+@media (max-width: 767px) {
+    .ar-title-copy { flex-wrap: wrap; gap: 4px; }
+    .ar-hero-metrics { grid-template-columns: 1fr; gap: 16px; }
+    .ar-hero-metrics .ar-metric:first-child { border-right: 0; border-bottom: 1px solid #c8d5eb; padding-bottom: 16px; }
+    .ar-review-grid { grid-template-columns: 1fr; }
+    .ar-number-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); max-height: 180px; }
+    .ar-question, .ar-overview-grid .ar-section { padding: 16px; }
+}
+.ar-summary-heading { margin-bottom: 16px !important; }
+.ar-overview-summary .ar-heading h2 { font-size: 1rem; }
+.ar-overview-summary .ar-heading p { font-size: .875rem; }
+.ar-profile-list .ar-between > strong { flex-shrink: 0; }
+
+.ar-next-action { display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:18px; }
+.ar-next-action .ar-action { flex-shrink:0; }
+.ar-overview-summary .ar-topic-totals { grid-template-columns:repeat(3,minmax(0,1fr)); }
+.ar-nav-correct { background:#e1f2eb; color:#087d66; }
+.ar-nav-wrong { background:#fbe5e4; color:#ba4545; }
+.ar-nav-partial { background:#fff0d8; color:#a66b19; }
+.ar-question .report-button { color:#b93636; background:white; border-color:#c64d4d !important; }
+.ar-question .report-button:disabled { opacity:1; color:#95601b; background:#fff0dc; border-color:#c99b59 !important; }
+.ar-report-status { padding:12px 14px; background:#fff8ec; color:#95601b; border:1px solid #ead5b1; border-radius:7px; margin-bottom:16px; }
+.ar-topic-name { min-width:0; }
+.ar-essay-answer p { line-height:1.65; }
+@media(max-width:767px) { .ar-next-action { flex-wrap:wrap; } .ar-overview-summary .ar-topic-totals { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+
+
+/* Tinjauan jawaban: hierarki teks, sumber, dan penanda laporan. */
+.ar-question .ar-question-text { font-size: .925rem; line-height: 1.7; font-weight: 400; }
+.ar-source-heading { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 8px; }
+.ar-source-heading .ar-link { font-size: .8rem; font-weight: 600; }
+.ar-essay-details > summary, details.ar-explanation > summary { display: flex; justify-content: space-between; align-items: center; gap: 12px; list-style: none; cursor: pointer; }
+.ar-essay-details > summary::after, details.ar-explanation > summary::after { content: ''; width: 8px; height: 8px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg); flex-shrink: 0; margin-right: 4px; }
+.ar-essay-details[open] > summary::after, details.ar-explanation[open] > summary::after { transform: rotate(225deg); }
+details.ar-explanation > summary::-webkit-details-marker { display: none; }
+details.ar-explanation[open] > summary { margin-bottom: 12px; }
+.ar-number-grid button { position: relative; }
+.ar-number-grid button.ar-reported::after { content: ''; position: absolute; top: 5px; right: 5px; width: 9px; height: 9px; background: #d97706; border: 1px solid white; border-radius: 50%; }
+.ar-report-legend { color: #b45309; }
+.ar-report-status:not([hidden]) { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.ar-report-detail { color: #80520d; border: 1px solid #c99b55; background: white; }
+
+
+/* Detail laporan soal — desain modal A. */
+.ar-report-modal .modal-dialog {
+    max-width: 560px;
+}
+
+.ar-report-modal .modal-content {
+    border: 1px solid #d8dfe8;
+    border-radius: 16px;
+    overflow: hidden;
+    color: #253448;
+}
+
+.ar-report-modal .modal-header {
+    padding: 24px;
+    align-items: flex-start;
+    gap: 16px;
+    border-bottom: 1px solid #e2e6ed;
+}
+
+.ar-report-modal-heading {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-width: 0;
+}
+
+.ar-report-modal-icon {
+    display: grid;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    flex-shrink: 0;
+    border-radius: 10px;
+    color: #4167d6;
+    background: #eaf0fc;
+}
+
+.ar-report-modal .modal-title {
+    font-size: 1.2rem;
+    font-weight: 650;
+    line-height: 1.35;
+}
+
+.ar-report-modal-meta {
+    margin: 4px 0 0;
+    color: #758195;
+    font-size: .85rem;
+}
+
+.ar-report-modal .modal-body {
+    padding: 20px 24px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    overflow-wrap: anywhere;
+    font-size: .875rem;
+    line-height: 1.65;
+}
+
+.ar-report-modal-status {
+    padding: 14px 16px;
+    border: 1px solid #dce2e9;
+    border-radius: 9px;
+    background: #f5f7fa;
+    color: #475569;
+}
+
+.ar-report-tone-success {
+    background: #eaf6f1;
+    border-color: #c9e5d9;
+    color: #087d66;
+}
+
+.ar-report-tone-processing {
+    background: #edf2fc;
+    border-color: #d1def5;
+    color: #365dbd;
+}
+
+.ar-report-tone-waiting {
+    background: #fff8ec;
+    border-color: #ead5b1;
+    color: #95601b;
+}
+
+.ar-report-tone-error {
+    background: #fcebec;
+    border-color: #f1d0d0;
+    color: #b93636;
+}
+
+.ar-report-modal-status-title {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-size: .95rem;
+}
+
+.ar-report-modal-status-title svg,
+.ar-report-modal-info svg {
+    flex-shrink: 0;
+}
+
+.ar-report-modal-status p {
+    margin: 7px 0 0;
+    font-size: .85rem;
+}
+
+.ar-report-modal-date {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.ar-report-modal-date span {
+    font-size: .8rem;
+    color: #758195;
+}
+
+.ar-report-modal-date strong {
+    font-weight: 500;
+}
+
+.ar-report-modal-section h6 {
+    margin: 0 0 8px;
+    font-size: .95rem;
+    font-weight: 600;
+    color: #253448;
+}
+
+.ar-report-modal-section p {
+    margin: 0;
+    color: #475569;
+}
+
+.ar-report-modal-reason {
+    padding: 14px;
+    background: #f5f7fa;
+    border: 1px solid #e5e9ef;
+    border-radius: 8px;
+    white-space: pre-wrap;
+}
+
+.ar-report-modal-info {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    padding: 12px 14px;
+    border-radius: 7px;
+    background: #edf2fc;
+    color: #49618b;
+    font-size: .8rem;
+}
+
+.ar-report-modal-info svg {
+    margin-top: 2px;
+    color: #4167d6;
+}
+
+.ar-report-modal .modal-footer {
+    padding: 16px 24px 20px;
+    border-top: 0;
+}
+
+.ar-report-modal .modal-footer .btn {
+    min-width: 94px;
+    margin: 0;
+}
+
+@media (max-width: 575px) {
+    .ar-report-modal .modal-dialog {
+        margin: 12px;
+    }
+
+    .ar-report-modal .modal-header,
+    .ar-report-modal .modal-footer {
+        padding: 16px;
+    }
+
+    .ar-report-modal .modal-body {
+        padding: 16px 16px 0;
+        gap: 16px;
+    }
+}

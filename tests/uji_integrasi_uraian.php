@@ -58,7 +58,7 @@ $tables = [
     'pertemuan' => 'id_pertemuan INTEGER PRIMARY KEY, nomor_pertemuan INTEGER, status_pertemuan TEXT',
     'percobaan_asesmen' => 'id_percobaan INTEGER PRIMARY KEY, nrp_mahasiswa TEXT, id_pertemuan INTEGER, status_percobaan TEXT, status_hasil TEXT, batas_penguasaan_snapshot REAL, waktu_selesai TEXT, jumlah_benar INTEGER, jumlah_salah INTEGER, nilai_akhir REAL, ringkasan_hasil TEXT',
     'laporan_soal' => 'id_laporan INTEGER PRIMARY KEY, id_soal_percobaan INTEGER, status_laporan TEXT',
-    'soal_percobaan' => 'id_soal_percobaan INTEGER PRIMARY KEY, id_percobaan INTEGER, id_topik INTEGER, nomor_urut INTEGER, tipe_soal_snapshot TEXT, pertanyaan_snapshot TEXT, opsi_snapshot TEXT, jawaban_benar_snapshot TEXT, rubrik_snapshot TEXT, metadata_soal_snapshot TEXT',
+    'soal_percobaan' => 'id_soal_percobaan INTEGER PRIMARY KEY, id_percobaan INTEGER, id_topik INTEGER, nomor_urut INTEGER, tipe_soal_snapshot TEXT, pertanyaan_snapshot TEXT, opsi_snapshot TEXT, jawaban_benar_snapshot TEXT, rubrik_snapshot TEXT, jawaban_acuan_snapshot TEXT, alternatif_jawaban_snapshot TEXT, metadata_soal_snapshot TEXT',
     'jawaban_mahasiswa' => 'id_jawaban INTEGER PRIMARY KEY, id_soal_percobaan INTEGER UNIQUE, id_opsi_dipilih INTEGER, jawaban_dipilih_snapshot TEXT, tingkat_keyakinan INTEGER, is_benar INTEGER, jawaban_teks TEXT, skor_normalisasi REAL, status_penilaian TEXT, detail_rubrik_json TEXT, umpan_balik TEXT',
     'rekomendasi_belajar' => 'id_rekomendasi_belajar INTEGER PRIMARY KEY, id_percobaan INTEGER, id_chunk INTEGER, alasan_rekomendasi TEXT',
     'chunk_materi' => 'id_chunk INTEGER PRIMARY KEY, id_topik INTEGER, status_chunk TEXT, nomor_chunk INTEGER',
@@ -96,7 +96,7 @@ DB::table('percobaan_asesmen')->insert([
     'batas_penguasaan_snapshot' => 70,
 ]);
 
-$rubrik = [['weight' => 100]];
+$rubrik = [['criterion' => 'Konsep', 'weight' => 100, 'full' => 'Tepat', 'partial' => 'Sebagian', 'zero' => 'Salah']];
 
 for ($i = 1; $i <= 6; $i++) {
     $essay = $i > 4;
@@ -115,9 +115,15 @@ for ($i = 1; $i <= 6; $i++) {
         ]),
         'jawaban_benar_snapshot' => 'A',
         'rubrik_snapshot' => json_encode($rubrik),
+        'jawaban_acuan_snapshot' => 'Acuan',
+        'alternatif_jawaban_snapshot' => 'Alternatif',
         'metadata_soal_snapshot' => json_encode([
             'private_item' => [
+                'assessed_target_ids' => ['t1'],
+                'evidence' => ['t1' => [['chunk_id' => 'p1', 'quote' => 'Bukti']]],
                 'question' => [
+                    'expected_answer' => 'Acuan',
+                    'alternative_answers' => 'Alternatif',
                     'stem' => $stem,
                     'rubric' => $rubrik,
                 ],
@@ -230,5 +236,36 @@ cek($progresTuntas && $aksesPertemuan2, 'Akses lanjutan melewati nomor pertemuan
 // Uji idempotensi finalisasi
 $service->finalisasi(1);
 cek($p->hasilTopik()->count() === 1, 'Finalisasi idempoten');
+
+// Percobaan baru dengan jawaban PG final yang belum konsisten.
+DB::table('percobaan_asesmen')->insert([
+    'id_percobaan' => 2,
+    'nrp_mahasiswa' => 'TEST',
+    'id_pertemuan' => 1,
+    'status_percobaan' => 'selesai',
+    'status_hasil' => 'belum_dinilai',
+    'batas_penguasaan_snapshot' => 70,
+]);
+$soalBaru = (array) DB::table('soal_percobaan')->where('id_soal_percobaan', 1)->first();
+$soalBaru['id_soal_percobaan'] = 7;
+$soalBaru['id_percobaan'] = 2;
+DB::table('soal_percobaan')->insert($soalBaru);
+$jawabanBaru = (array) DB::table('jawaban_mahasiswa')->where('id_soal_percobaan', 1)->first();
+unset($jawabanBaru['id_jawaban']);
+$jawabanBaru['id_soal_percobaan'] = 7;
+$jawabanBaru['skor_normalisasi'] = 1.2;
+DB::table('jawaban_mahasiswa')->insert($jawabanBaru);
+$service->finalisasi(2);
+$p2 = PercobaanAsesmen::findOrFail(2);
+cek($p2->status_hasil === 'belum_dinilai' && $p2->hasilTopik()->count() === 0, 'Skor di luar rentang tidak difinalisasi');
+
+DB::table('jawaban_mahasiswa')->where('id_soal_percobaan', 7)->update(['skor_normalisasi' => 0]);
+$service->finalisasi(2);
+cek($p2->fresh()->status_hasil === 'belum_dinilai', 'Skor PG tidak konsisten ditolak');
+
+DB::table('jawaban_mahasiswa')->where('id_soal_percobaan', 7)->update(['skor_normalisasi' => 1]);
+$service->finalisasi(2);
+cek($p2->fresh()->status_hasil === 'final', 'Data valid dapat difinalisasi');
+cek(abs($p->fresh()->nilai_akhir - 73.33) < 1e-6, 'Nilai historis tetap');
 
 echo "SELESAI: SQLite in-memory, tanpa API asli.\n";

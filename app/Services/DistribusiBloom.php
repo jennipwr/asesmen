@@ -249,6 +249,31 @@ class DistribusiBloom
         }
     }
 
+    // Batas rencana NLP berasal dari jumlah kandidat yang dilaporkan saat ekstraksi.
+    // Bukan jumlah soal fisik di bank; kapasitas bukan jaminan soal pasti lolos NLP.
+    public function batasRencana(array $awal, ?array $kapasitas, int $targetMaksimum): array
+    {
+        $batas = [];
+
+        foreach (self::LEVEL as $level) {
+            if ($kapasitas === null) {
+                // Materi lama yang tidak menyimpan kapasitas tetap kompatibel.
+                $batas[$level] = $awal[$level] > 0 ? $targetMaksimum : 0;
+                continue;
+            }
+
+            $nilai = $kapasitas[$level] ?? null;
+
+            if (! is_int($nilai) || $nilai < $awal[$level]) {
+                throw new InvalidArgumentException('Kapasitas Bloom tidak sesuai blueprint: ' . $level);
+            }
+
+            $batas[$level] = $awal[$level] > 0 ? min($nilai, $targetMaksimum) : 0;
+        }
+
+        return $batas;
+    }
+
     // Hitung pilihan kuota yang layak SEBELUM membagi kuota antartopik.
     // Dengan demikian, kuota yang tak dapat diterima tidak pernah keluar dari donor.
     public function pilihanKuota(

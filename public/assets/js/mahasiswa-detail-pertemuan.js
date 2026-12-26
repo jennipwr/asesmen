@@ -7,7 +7,9 @@
         button.setAttribute('aria-pressed', String(open));
         button.setAttribute('aria-label', open ? 'Keluar dari mode fokus' : 'Perbesar tampilan');
         button.title = button.getAttribute('aria-label');
-        button.querySelector('i').className = open ? 'ti ti-minimize' : 'ti ti-maximize';
+        button.innerHTML = open
+            ? '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>'
+            : '<i class="ti ti-maximize" aria-hidden="true"></i>';
         active = open ? { reader, button } : null;
         button.focus();
     }

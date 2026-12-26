@@ -6,7 +6,8 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\LaporanSoalController;
 use App\Http\Controllers\LatihanController;
 use App\Http\Controllers\MateriController;
-use App\Http\Controllers\MateriDemoController;
+use App\Http\Controllers\MateriNlpController;
+use App\Http\Controllers\StatusBankLamaController;
 use App\Http\Controllers\PengaturanLatihanController;
 use App\Http\Controllers\RiwayatPengerjaanController;
 use Illuminate\Support\Facades\Route;
@@ -48,23 +49,20 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->group(function () {
     Route::get('materi/tambah', [MateriController::class, 'create'])
         ->name('materi.create');
 
-    Route::post('materi/demo/ekstraksi', [MateriDemoController::class, 'ekstraksi'])
-        ->name('materi.demo.ekstraksi');
+    Route::post('materi/nlp/ekstraksi', [MateriNlpController::class, 'ekstraksi'])
+        ->name('materi.nlp.ekstraksi');
 
-    Route::post('materi/demo/blueprint', [MateriDemoController::class, 'blueprint'])->name('materi.demo.blueprint');
-    Route::post('materi/demo/pantau', [MateriDemoController::class, 'pantau'])->name('materi.demo.pantau');
+    Route::post('materi/nlp/blueprint', [MateriNlpController::class, 'blueprint'])->name('materi.nlp.blueprint');
+    Route::post('materi/nlp/pantau', [MateriNlpController::class, 'pantau'])->name('materi.nlp.pantau');
 
-    Route::post('materi/demo/buang', [MateriDemoController::class, 'buang'])
-        ->name('materi.demo.buang');
+    Route::post('materi/nlp/buang', [MateriNlpController::class, 'buang'])
+        ->name('materi.nlp.buang');
 
-    Route::post('materi/demo/bank', [MateriDemoController::class, 'mulai'])
-        ->name('materi.demo.mulai');
+    Route::post('materi/nlp/bank', [MateriNlpController::class, 'mulai'])
+        ->name('materi.nlp.mulai');
 
-    Route::get('materi/{materi}/demo/status', [MateriDemoController::class, 'status'])
-        ->name('materi.demo.status');
-
-    Route::post('materi/{materi}/demo/ulang', [MateriDemoController::class, 'ulang'])
-        ->name('materi.demo.ulang');
+    Route::get('materi/{materi}/bank-lama/status', [StatusBankLamaController::class, 'status'])
+        ->name('materi.bank-lama.status');
 
     Route::post('materi/{materi}/bank-nlp', \App\Http\Controllers\BankNlpController::class)->name('materi.bank-nlp');
 
@@ -169,6 +167,10 @@ Route::middleware(['auth', 'mahasiswa'])->prefix('mahasiswa')->group(function ()
 
     Route::post('percobaan/{percobaan}', [LatihanController::class, 'simpan'])
         ->name('latihan.simpan');
+
+    Route::post('percobaan/{percobaan}/durasi', [LatihanController::class, 'durasi'])
+        ->middleware('throttle:60,1')
+        ->name('latihan.durasi');
 
     Route::get('materi/{materi}/unduh', [LatihanController::class, 'unduh'])
         ->name('latihan.unduh');

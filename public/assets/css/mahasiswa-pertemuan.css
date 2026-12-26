@@ -1,17 +1,12 @@
 .meeting-page { color: var(--app-text); container-type: inline-size; }
-.meeting-hero { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 28px 32px; border: 1px solid #dce4f1; border-radius: 16px; background: linear-gradient(110deg, #ecf2ff, #f8faff); }
-.meeting-hero-main { display: flex; align-items: center; gap: 20px; min-width: 0; }
-.meeting-hero-icon { display: grid; place-items: center; flex: 0 0 72px; height: 72px; border: 1px solid #dce4f1; border-radius: 18px; background: #fff; color: var(--app-primary-strong); font-size: 2rem; }
 .meeting-eyebrow { color: var(--app-primary-strong); font-size: .82rem; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; margin-bottom: 6px; }
-.meeting-hero h1 { font-size: clamp(1.5rem, 2.5vw, 1.9rem); font-weight: 600; margin: 0 0 6px; }
-.meeting-hero p { color: var(--app-muted); margin: 0; font-size: .95rem; }
 .meeting-progress { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
 .meeting-progress > div:last-child { display: grid; gap: 3px; }
 .meeting-progress span { color: var(--app-muted); font-size: .8rem; }
 .meeting-ring { position: relative; width: 56px; height: 56px; display: grid; place-items: center; }
 .meeting-ring svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke-width: 4; }
 .meeting-ring-track { stroke: #d8e2f3; }
-.meeting-ring-fill { stroke: var(--app-primary); }
+.meeting-ring-fill { stroke: var(--app-primary-strong); stroke-linecap: round; }
 .meeting-ring strong { font-size: .75rem; color: var(--app-primary-strong); }
 .meeting-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .meeting-heading h2 { font-size: 1.1rem; margin: 0; }
@@ -46,5 +41,32 @@
 .meeting-empty h2 { font-size: 1.1rem; }
 .meeting-empty p { margin: 0; }
 @container (max-width: 950px) { .meeting-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@container (max-width: 650px) { .meeting-hero { flex-wrap: wrap; padding: 20px; gap: 16px; } .meeting-hero-main { gap: 12px; } .meeting-hero-icon { flex-basis: 52px; height: 52px; font-size: 1.5rem; border-radius: 12px; } .meeting-progress { width: 100%; border-top: 1px solid #dce4f1; padding-top: 12px; } }
 @container (max-width: 540px) { .meeting-grid { grid-template-columns: 1fr; gap: 14px; } .meeting-body { padding: 16px; } }
+
+/* Header mengikuti komponen hero Latihan Aktif. */
+.meeting-hero .meeting-eyebrow {
+    font-size: .82rem;
+    font-weight: 600;
+    letter-spacing: .07em;
+    margin-bottom: 8px;
+}
+
+.meeting-hero .meeting-progress {
+    margin-top: 0;
+}
+
+.meeting-hero-art svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+@container (max-width: 650px) {
+    .meeting-hero {
+        padding: 22px;
+    }
+
+    .meeting-hero-art {
+        display: none;
+    }
+}

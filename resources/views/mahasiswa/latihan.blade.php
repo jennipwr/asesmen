@@ -1,6 +1,7 @@
 @extends('layouts.index')
 @section('title', 'Daftar Pertemuan')
 @section('ExtraCSS')
+    <link rel="stylesheet" href="{{ asset('assets/css/dashboard-admin.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/css/mahasiswa-pertemuan.css') }}">
 @endsection
 @section('content')
@@ -10,24 +11,54 @@
     $persen = $total ? (int) round($tuntas / $total * 100) : 0;
 @endphp
 <div class="meeting-page">
-    <header class="meeting-hero mb-4">
-        <div class="meeting-hero-main">
-            <span class="meeting-hero-icon"><i class="ti ti-books" aria-hidden="true"></i></span>
-            <div>
-                <div class="meeting-eyebrow">Pembelajaran</div>
-                <h1>Daftar Pertemuan</h1>
-                <p>Akses materi dan latihan mata kuliah Proses Bisnis.</p>
+    <header class="dash-hero meeting-hero mb-4">
+        <div class="dash-hero-copy">
+            <div class="meeting-eyebrow">Pembelajaran</div>
+            <h1>Daftar Pertemuan</h1>
+            <p>Akses materi dan latihan mata kuliah Proses Bisnis.</p>
+
+            <div class="meeting-progress" aria-label="{{ $tuntas }} dari {{ $total }} pertemuan tuntas">
+                <div class="meeting-ring" aria-hidden="true">
+                    <svg viewBox="0 0 56 56">
+                        <circle class="meeting-ring-track" cx="28" cy="28" r="24"/>
+                        <circle
+                            class="meeting-ring-fill"
+                            cx="28" cy="28" r="24"
+                            pathLength="100"
+                            stroke-dasharray="{{ $persen }} 100"
+                            opacity="{{ $persen > 0 ? 1 : 0 }}"
+                            transform="rotate(-90 28 28)"
+                        />
+                    </svg>
+                    <strong>{{ $persen }}%</strong>
+                </div>
+                <div>
+                    <strong>{{ $tuntas }} dari {{ $total }}</strong>
+                    <span>Pertemuan tuntas</span>
+                </div>
             </div>
         </div>
-        <div class="meeting-progress" aria-label="{{ $tuntas }} dari {{ $total }} pertemuan tuntas">
-            <div class="meeting-ring" aria-hidden="true">
-                <svg viewBox="0 0 56 56">
-                    <circle class="meeting-ring-track" cx="28" cy="28" r="24"/>
-                    <circle class="meeting-ring-fill" cx="28" cy="28" r="24" pathLength="100" stroke-dasharray="{{ $persen }} 100" transform="rotate(-90 28 28)"/>
-                </svg>
-                <strong>{{ $persen }}%</strong>
-            </div>
-            <div><strong>{{ $tuntas }} dari {{ $total }}</strong><span>Pertemuan tuntas</span></div>
+
+        <div class="dash-hero-art meeting-hero-art" aria-hidden="true">
+            <svg viewBox="0 0 235 160" xmlns="http://www.w3.org/2000/svg">
+                <g transform="translate(26 3)">
+                    <g transform="rotate(-9 65 70)">
+                        <rect x="19" y="16" width="91" height="120" rx="10" fill="#dce5f5" opacity=".5"/>
+                        <rect x="15" y="11" width="91" height="120" rx="10" fill="#fff" stroke="#d7e1f0"/>
+                        <path d="M25 15 V127" stroke="#91adeb" stroke-width="6" stroke-linecap="round"/>
+                        <rect x="38" y="29" width="53" height="30" rx="5" fill="#e5edfc"/>
+                        <path d="M48 40 H80 M48 48 H72" stroke="#6386e6" stroke-width="3" stroke-linecap="round"/>
+                        <path d="M39 78 H87 M39 90 H77 M39 102 H83" stroke="#d7e1f4" stroke-width="4" stroke-linecap="round"/>
+                    </g>
+                    <g transform="rotate(10 119 81)">
+                        <rect x="88" y="32" width="67" height="100" rx="8" fill="#fff" stroke="#d7e1f0"/>
+                        <path d="M135 32 V54 L143 49 L150 54 V32" fill="#6386e6"/>
+                        <path d="M100 63 H142 M100 76 H142 M100 89 H132 M100 102 H138" stroke="#d7e1f4" stroke-width="4" stroke-linecap="round"/>
+                    </g>
+                    <circle cx="151" cy="115" r="24" fill="#ddfaf4" stroke="#fff" stroke-width="3"/>
+                    <path d="M140 115 L148 122 L162 107" stroke="#08705d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+                </g>
+            </svg>
         </div>
     </header>
     @if ($total)

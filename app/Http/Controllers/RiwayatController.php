@@ -47,7 +47,38 @@ class RiwayatController extends Controller
         $riwayat = $groups->filter(fn ($items, $id) => (empty($filter['pertemuan']) || $id == $filter['pertemuan']) && $items->contains($cocok))
             ->map(fn ($items) => ['pertemuan' => $items->first()->pertemuan, 'jumlah' => $items->count(), 'terakhir' => $items->map(fn ($p) => $p->waktu_selesai ?? $p->waktu_mulai)->max(), 'hasil' => $items->filter($final)->last(), 'status' => $status($items)]);
         $riwayat = ($filter['urut'] ?? '') === 'nomor' ? $riwayat->sortBy('pertemuan.nomor_pertemuan') : $riwayat->sortByDesc('terakhir');
-        return view('mahasiswa.riwayat', compact('riwayat', 'daftarPertemuan', 'filter', 'tanggal'));
+        $mahasiswa = $request->user()->mahasiswa()->firstOrFail();
+        $kartu = app(\App\Services\AksesPertemuanService::class)->kartuPertemuan($mahasiswa);
+        $hasilFinal = $mahasiswa->percobaan()
+            ->where('status_percobaan', 'selesai')
+            ->where('status_hasil', 'final')
+            ->whereNotNull('nilai_akhir')
+            ->whereNotNull('batas_penguasaan_snapshot')
+            ->whereIn('id_pertemuan', $kartu->pluck('pertemuan.id_pertemuan'))
+            ->orderByDesc('percobaan_ke')
+            ->orderByDesc('id_percobaan')
+            ->get()
+            ->unique('id_pertemuan')
+            ->keyBy('id_pertemuan');
+
+        $grafik = $kartu->map(function ($item) use ($hasilFinal) {
+            $hasil = $hasilFinal->get($item['pertemuan']->getKey());
+
+            return [
+                'nomor' => $item['nomor'],
+                'judul' => $item['pertemuan']->judul_pertemuan,
+                'nilai' => $hasil?->nilai_akhir,
+                'kkm' => $hasil?->batas_penguasaan_snapshot ?? $item['pertemuan']->batas_penguasaan,
+                'jenis' => $hasil?->jenis_latihan ?? $hasil?->tipe_percobaan,
+                'percobaan' => $hasil?->percobaan_ke,
+            ];
+        })->values();
+        $adaHasilFinal = $grafik->contains(fn ($p) => $p['nilai'] !== null);
+        $terbaru = $semua->sortByDesc(fn ($p) => $p->updated_at ?? $p->waktu_mulai)->first();
+
+        return view('mahasiswa.riwayat', compact(
+            'riwayat', 'daftarPertemuan', 'filter', 'tanggal', 'grafik', 'adaHasilFinal', 'terbaru'
+        ));
     }
 
     public function show(Request $request, Pertemuan $pertemuan)

@@ -82,7 +82,7 @@ class AdminV2Test extends TestCase
         $this->get(route('laporan.index'))->assertForbidden();
     }
 
-    public function test_unprocessed_and_failed_material_do_not_expose_bank_settings(): void
+    public function test_legacy_nlp_routes_are_disabled(): void
     {
         $pertemuan = Pertemuan::create(['nomor_pertemuan' => 2, 'judul_pertemuan' => 'Pemodelan Proses']);
         $materi = $pertemuan->materi()->create(['judul_materi' => 'Pengantar BPMN', 'nama_file_asli' => 'bpmn.pdf',
@@ -91,12 +91,11 @@ class AdminV2Test extends TestCase
         Http::fake(['http://flask.test/extract' => Http::response(['status' => 'gagal'], 422)]);
         config(['nlp.base_url' => 'http://flask.test']);
 
-        $this->actingAs(User::factory()->admin()->create())->get(route('materi.show', $materi))
-            ->assertOk()->assertSee('Proses materi')->assertDontSee('Simpan Bank Soal')->assertDontSee('Hasil pemrosesan materi');
+        $this->actingAs(User::factory()->admin()->create());
         $this->put(route('materi.bank', $materi), [])->assertStatus(409);
-        $this->post(route('materi.proses', $materi))->assertSessionHasErrors('file');
-        $this->assertSame('gagal', $materi->fresh()->status_pemrosesan);
-        $this->assertDatabaseHas('log_nlp', ['referensi_id' => $materi->getKey(), 'status_request' => 'gagal']);
-        $this->get(route('materi.show', $materi))->assertOk()->assertDontSee('Simpan Bank Soal');
+        $this->post(route('materi.proses', $materi))->assertStatus(409);
+        $this->post(route('materi.generasi', $materi))->assertStatus(409);
+        $this->assertSame('belum_diproses', $materi->fresh()->status_pemrosesan);
+        Http::assertNothingSent();
     }
 }

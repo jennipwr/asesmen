@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 use App\Models\Materi;
 use App\Models\Pertemuan;
 use App\Services\GenerasiStokNlp;
+use App\Services\NlpClient;
 use App\Services\StokBankNlp;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -34,9 +35,11 @@ class BankNlpController extends Controller
             if ($data['aksi'] === 'lanjut' && $job) $gen->lanjut($id, $job->id);
             $hasil = $job ? $gen->sinkron($id, $job->id) : ['status' => 'idle'];
             return response()->json($hasil + ['kurang' => array_sum(array_column($stok->materi($materi->fresh(), 1), 'kurang')), 'cadangan' => array_sum(array_column($stok->materi($materi->fresh(), 2), 'kurang'))]);
-        } catch (\RuntimeException $e) {
+        } catch (\Symfony\Component\HttpKernel\Exception\HttpExceptionInterface $e) {
+            throw $e;
+        } catch (\Throwable $e) {
             report($e);
-            return response()->json(['message' => 'Operasi bank belum berhasil. Periksa log Laravel dan koneksi NLP, lalu coba lagi.'], 422);
+            return response()->json(['message' => NlpClient::pesan($e)], 422);
         }
     }
 }

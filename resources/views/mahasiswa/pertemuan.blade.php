@@ -18,18 +18,31 @@
         'selesai' => ['Selesai', 'green', 'circle-check', 'Buka hasil asesmen untuk meninjau jawaban dan penguasaan topik.'],
         default => ['Belum dikerjakan', 'blue', 'book', 'Pelajari materi terlebih dahulu, lalu mulai latihan.'],
     };
+    $rekomendasi = $hasil?->status_hasil === 'final'
+        ? app(\App\Services\RekomendasiMateriEvidence::class)->susun($hasil, true)
+        : [];
+    $bagianRekomendasi = collect($rekomendasi)->flatMap(function ($grup) use ($berkasTersedia) {
+        $materi = $grup['materi'];
+
+        if (! $materi || ! in_array($materi->getKey(), $berkasTersedia, true)) {
+            return [];
+        }
+
+        return collect($grup['bagian'])->map(fn ($bagian) => array_merge($bagian, ['materi' => $materi]));
+    })->unique(fn ($bagian) => $bagian['materi']->getKey() . ':' . $bagian['judul'] . ':' . implode(',', $bagian['halaman']))->values();
     $kkm = $hasil?->batas_penguasaan_snapshot ?? $pertemuan->batas_penguasaan;
 @endphp
 <div class="meeting-page detail-meeting">
-    <a class="detail-back" href="{{ route('latihan.index') }}"><i class="ti ti-arrow-left" aria-hidden="true"></i> Kembali ke daftar pertemuan</a>
-    <header class="meeting-hero mb-4">
-        <div class="meeting-hero-main">
-            <span class="meeting-hero-icon"><i class="ti ti-book" aria-hidden="true"></i></span>
-            <div>
-                <div class="meeting-eyebrow">Pembelajaran / Pertemuan {{ $nomor }}</div>
-                <h1>{{ $pertemuan->judul_pertemuan }}</h1>
-                <p>Pelajari materi dan tingkatkan penguasaanmu melalui latihan.</p>
-            </div>
+    <header class="detail-page-heading">
+        <a class="detail-back" href="{{ route('latihan.index') }}" title="Kembali ke daftar pertemuan" aria-label="Kembali ke daftar pertemuan">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m15 6-6 6 6 6" />
+            </svg>
+        </a>
+        <div class="detail-heading-copy">
+            <div class="meeting-eyebrow">Pembelajaran / Pertemuan {{ $nomor }}</div>
+            <h1>{{ $pertemuan->judul_pertemuan }}</h1>
+            <p>Pelajari materi dan tingkatkan penguasaanmu.</p>
         </div>
     </header>
     <div class="detail-meeting-grid">
@@ -42,8 +55,13 @@
                 <section class="detail-reader" aria-label="{{ $m->judul_materi }}">
                     <div class="detail-reader-head">
                         <div class="detail-reader-title">
-                            <h2>{{ $pertemuan->materi->count() > 1 ? $m->judul_materi : 'Materi pembelajaran' }}</h2>
-                            <span>{{ $pdf ? 'Dokumen PDF' : ($m->nama_file_asli ?? 'Materi pembelajaran') }}</span>
+                            @if ($pdf)
+                                <svg class="detail-file-icon" width="22" height="26" viewBox="0 0 22 26" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                                    <path d="M3 1h10l6 6v18H3z M13 1v6h6" stroke-linejoin="round" />
+                                    <text x="11" y="18" text-anchor="middle" fill="currentColor" stroke="none" font-size="7" font-weight="700">PDF</text>
+                                </svg>
+                            @endif
+                            <h2>{{ $pdf ? $m->judul_materi . '.pdf' : $m->judul_materi }}</h2>
                         </div>
                         @if ($punyaFile)
                             <a class="detail-tool" href="{{ route('latihan.unduh', $m) }}" title="Unduh materi" aria-label="Unduh materi"><i class="ti ti-download" aria-hidden="true"></i></a>
@@ -53,8 +71,7 @@
                         @endif
                     </div>
                     @if ($pdf)
-                        <iframe class="detail-pdf" src="{{ route('latihan.pratinjau', $m) }}#view=FitH" title="Pratinjau PDF {{ $m->judul_materi }}" loading="lazy"></iframe>
-                        <div class="detail-reader-footer"><span>Dokumen asli</span><a href="{{ route('latihan.pratinjau', $m) }}" target="_blank" rel="noopener">Buka di tab baru <i class="ti ti-external-link" aria-hidden="true"></i></a></div>
+                        <iframe class="detail-pdf" src="{{ route('latihan.pratinjau', ['materi' => $m, 'highlight' => 1]) }}#view=FitH" title="Pratinjau PDF {{ $m->judul_materi }}" loading="lazy"></iframe>
                     @else
                         <div class="detail-material-note">
                             <h3>{{ $m->judul_materi }}</h3>
@@ -102,12 +119,80 @@
                         <a class="detail-result" href="{{ route('latihan.hasil', $hasil) }}">Lihat hasil asesmen <i class="ti ti-arrow-up-right" aria-hidden="true"></i></a>
                     @endif
                 </div>
-                <div class="detail-status-section">
-                    <h3>Tindak lanjut</h3><p>{{ $tindakLanjut }}</p>
+                <div class="detail-status-section detail-follow-up">
+                    <h3>Tindak lanjut</h3>
+
+                    @if ($rekomendasi)
+                        @php
+                            $perluRemedial = $topikTuntas < $topik->count();
+                        @endphp
+
+                        <div class="detail-recommend-kind {{ $perluRemedial ? 'is-remedial' : 'is-reinforcement' }}">
+                            <div class="detail-recommend-kind-icon">
+                                <i class="ti ti-refresh" aria-hidden="true"></i>
+                            </div>
+
+                            <div class="detail-recommend-kind-copy">
+                                <span>Latihan yang disarankan</span>
+
+                                <strong>
+                                    {{ $perluRemedial ? 'Latihan remedial' : 'Latihan penguatan' }}
+                                </strong>
+                            </div>
+                        </div>
+
+                        @if ($bagianRekomendasi->isNotEmpty())
+                            <div class="detail-recommend-material">
+                                <h4>Rekomendasi materi</h4>
+
+                                <div class="detail-recommend-list">
+                                    @foreach ($bagianRekomendasi->take(1) as $bagian)
+                                        @include('mahasiswa.partials.detail-rekomendasi', [
+                                            'bagian' => $bagian,
+                                        ])
+                                    @endforeach
+
+                                    @if ($bagianRekomendasi->count() > 1)
+                                        <details class="detail-recommend-more">
+                                            <summary>
+                                                <span class="detail-recommend-show">
+                                                    Lihat {{ $bagianRekomendasi->count() - 1 }} materi lainnya
+                                                </span>
+
+                                                <span class="detail-recommend-hide">
+                                                    Tampilkan lebih sedikit
+                                                </span>
+
+                                                <i class="ti ti-chevron-down" aria-hidden="true"></i>
+                                            </summary>
+
+                                            <div class="detail-recommend-extra">
+                                                @foreach ($bagianRekomendasi->skip(1) as $bagian)
+                                                    @include('mahasiswa.partials.detail-rekomendasi', [
+                                                        'bagian' => $bagian,
+                                                    ])
+                                                @endforeach
+                                            </div>
+                                        </details>
+                                    @endif
+                                </div>
+                            </div>
+                        @else
+                            <p>Pelajari kembali topik pada hasil asesmen.</p>
+                        @endif
+                    @else
+                        <p>{{ $tindakLanjut }}</p>
+                    @endif
                 </div>
                 <div class="detail-actions">
                     @if ($aktif)
-                        <a class="btn btn-primary w-100" href="{{ route('latihan.kerjakan', $aktif) }}">Lanjutkan latihan</a>
+                        <a
+                            class="btn btn-primary w-100 detail-continue-button"
+                            href="{{ route('latihan.kerjakan', $aktif) }}"
+                        >
+                            <span>Lanjutkan latihan</span>
+                            <i class="ti ti-arrow-right" aria-hidden="true"></i>
+                        </a>
                     @elseif (in_array($status, ['belum_mulai', 'remedial', 'tuntas', 'selesai'], true))
                         <form method="POST" action="{{ route('latihan.mulai', $pertemuan) }}">
                             @csrf

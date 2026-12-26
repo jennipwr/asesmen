@@ -37,6 +37,15 @@ class JawabanMahasiswa extends Model
         ];
     }
 
+    public function skorFinalValid(): bool
+    {
+        return $this->status_penilaian === 'final'
+            && $this->skor_normalisasi !== null
+            && is_finite($this->skor_normalisasi)
+            && $this->skor_normalisasi >= 0
+            && $this->skor_normalisasi <= 1;
+    }
+
     public function soalPercobaan(): BelongsTo
     {
         return $this->belongsTo(SoalPercobaan::class, 'id_soal_percobaan', 'id_soal_percobaan');

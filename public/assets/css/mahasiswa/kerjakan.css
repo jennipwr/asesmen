@@ -1,5 +1,23 @@
+
+/* ==================================================
+   Layout halaman pengerjaan
+   ================================================== */
+
 .main-area:has(> .quiz-page) {
     max-width: none;
+}
+
+.quiz-workspace {
+    --bs-primary: var(--app-primary-strong);
+    --bs-primary-rgb: 65, 107, 224;
+
+    background: #f4f6fa;
+}
+
+.quiz-main {
+    max-width: 1440px;
+    margin: auto;
+    padding: 24px;
 }
 
 .quiz-page,
@@ -12,29 +30,180 @@
     font-family: inherit;
 }
 
+.quiz-page [hidden] {
+    display: none !important;
+}
+
+
+/* ==================================================
+   Navbar
+   ================================================== */
+
+.quiz-navbar {
+    position: sticky;
+    top: 0;
+    z-index: 1020;
+
+    background: #fff;
+    border-bottom: 1px solid #dce2eb;
+}
+
+.quiz-navbar-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+
+    max-width: 1440px;
+    margin: auto;
+    padding: 14px 24px;
+}
+
+.quiz-brand {
+    width: 145px;
+    max-width: 40%;
+    height: auto;
+}
+
+.quiz-navbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+}
+
+
+/* ==================================================
+   Timer
+   ================================================== */
+
+.quiz-clock {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+
+    padding: 0;
+
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+
+    color: var(--app-primary-strong);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    line-height: 1;
+}
+
+.quiz-clock > svg {
+    width: 27px;
+    height: 27px;
+    flex-shrink: 0;
+
+    color: inherit;
+}
+
+.quiz-clock [data-timer] {
+    color: inherit;
+    font-size: 25px;
+    font-weight: 600;
+    line-height: 1;
+}
+
+.quiz-exit {
+    min-height: 44px;
+    padding: 10px 18px;
+}
+
+
+/* ==================================================
+   Header latihan
+   ================================================== */
+
+.quiz-hero .dash-hero-copy p {
+    margin-bottom: 0;
+}
+
+.quiz-hero-meta {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+
+    margin-top: 16px;
+    padding: 9px 14px;
+
+    border-radius: 8px;
+    background: #dfe8fa;
+    color: var(--app-primary-strong);
+
+    font-size: .9rem;
+    font-weight: 600;
+}
+
+.quiz-hero .dash-hero-art {
+    transform: scale(1.08);
+    transform-origin: right center;
+}
+
+.quiz-hero .active-art-clip {
+    background: var(--app-primary-strong);
+}
+
+.quiz-art-pencil {
+    position: absolute;
+    right: 12px;
+    bottom: 0;
+
+    width: 34px;
+    height: 100px;
+
+    transform: rotate(32deg);
+}
+
+
+/* ==================================================
+   Pertanyaan dan pilihan jawaban
+   ================================================== */
+
+.quiz-page .quiz-question-text {
+    color: var(--app-text);
+    font-size: 1.08rem;
+    font-weight: 400;
+    line-height: 1.65;
+}
+
 .quiz-page .quiz-choice {
+    --bs-btn-font-weight: 400;
+
     min-height: 3rem;
+
     background: var(--bs-light, #f6f9fc);
     border: 1px solid var(--bs-border-color, #dce4ef);
     color: inherit;
+
     font-family: inherit;
     font-size: 1rem;
+    font-weight: 400;
+    line-height: 1.55;
     white-space: normal;
 }
 
 .quiz-page .quiz-choice:hover {
-    border-color: var(--bs-primary);
+    border-color: var(--app-primary-strong);
 }
 
 .quiz-page .btn-check:checked + .quiz-choice {
+    --bs-btn-font-weight: 400;
+
     background: var(--bs-primary-bg-subtle, #dfe7ff);
-    border-color: var(--bs-primary);
+    border-color: var(--app-primary-strong);
     color: var(--bs-primary-text-emphasis, #253666);
-    font-weight: 600;
+
+    font-weight: 400;
+    line-height: 1.55;
 }
 
 .quiz-page .btn-check:focus-visible + .quiz-choice {
-    outline: 2px solid var(--bs-primary);
+    outline: 2px solid var(--app-primary-strong);
     outline-offset: 2px;
 }
 
@@ -43,41 +212,149 @@
     height: 1.9rem;
 }
 
+
+/* ==================================================
+   Progress bar
+   ================================================== */
+
 .quiz-page progress {
+    appearance: none;
+
     height: .65rem;
-    accent-color: var(--bs-primary);
+
+    border: 0;
+    border-radius: 8px;
+    overflow: hidden;
+
+    background: #e7ecf5;
+    accent-color: var(--app-primary-strong);
 }
 
+.quiz-page progress::-webkit-progress-bar {
+    background: #e7ecf5;
+}
+
+.quiz-page progress::-webkit-progress-value {
+    background: var(--app-primary-strong);
+    border-radius: 8px;
+}
+
+.quiz-page progress::-moz-progress-bar {
+    background: var(--app-primary-strong);
+    border-radius: 8px;
+}
+
+
+/* ==================================================
+   Navigasi soal
+   ================================================== */
+
 .quiz-page .quiz-nav {
-    grid-template-columns: repeat(5, minmax(0, 2.65rem));
+    grid-template-columns: repeat(5, minmax(0, 1fr));
 }
 
 .quiz-page .quiz-number {
-    min-height: 2.65rem;
+    display: grid;
+    place-items: center;
+
+    width: 100%;
+    min-height: 0;
+    aspect-ratio: 1 / 1;
+
+    border-radius: 8px;
+
     font-size: .95rem;
+    font-weight: 600;
 }
 
-.quiz-page .quiz-number.is-answered {
-    background: var(--bs-primary-bg-subtle, #dfe7ff);
-    border-color: rgba(var(--bs-primary-rgb), .4);
-    color: var(--bs-primary-text-emphasis, #253666);
+.quiz-page .quiz-number:not(.is-current):not(.is-answered) {
+    background: #fff;
+    border-color: #dce2eb;
+    color: var(--app-muted);
 }
+
+.quiz-page .quiz-number:not(.is-current):not(.is-answered):hover {
+    background: var(--app-primary-soft);
+    border-color: var(--app-primary-strong);
+    color: var(--app-primary-strong);
+}
+
+.quiz-page .quiz-number.is-answered:not(.is-current) {
+    background: #e1f2e9;
+    border-color: #a7d3b9;
+    color: #39805b;
+}
+
+
+/* Keterangan status jawaban */
+
+.quiz-legend {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+
+    margin-top: 20px;
+    padding-top: 16px;
+
+    border-top: 1px solid #e5e9ef;
+
+    color: var(--app-muted);
+    font-size: .85rem;
+    font-weight: 400;
+}
+
+.quiz-legend span {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+}
+
+.quiz-legend i {
+    display: inline-block;
+    flex-shrink: 0;
+
+    width: 13px;
+    height: 13px;
+
+    background: #fff;
+    border: 1px solid #dce2eb;
+    border-radius: 3px;
+}
+
+.quiz-legend i.answered {
+    background: #e1f2e9;
+    border-color: #a7d3b9;
+}
+
+.quiz-legend i.unanswered {
+    background: #fff;
+    border-color: #dce2eb;
+}
+
+
+/* ==================================================
+   Tombol pengerjaan
+   ================================================== */
 
 .quiz-page .quiz-number.is-current,
 .quiz-page .quiz-primary {
     --bs-btn-color: #fff;
-    --bs-btn-bg: var(--bs-primary);
-    --bs-btn-border-color: var(--bs-primary);
+    --bs-btn-bg: var(--app-primary-strong);
+    --bs-btn-border-color: var(--app-primary-strong);
+
     --bs-btn-hover-color: #fff;
-    --bs-btn-hover-bg: #4e73dd;
-    --bs-btn-hover-border-color: #4e73dd;
+    --bs-btn-hover-bg: #3259c4;
+    --bs-btn-hover-border-color: #3259c4;
+
     --bs-btn-active-color: #fff;
-    --bs-btn-active-bg: #4264cc;
-    --bs-btn-active-border-color: #4264cc;
+    --bs-btn-active-bg: #3259c4;
+    --bs-btn-active-border-color: #3259c4;
+
     --bs-btn-disabled-color: #fff;
-    --bs-btn-disabled-bg: var(--bs-primary);
-    --bs-btn-disabled-border-color: var(--bs-primary);
-    --bs-btn-focus-shadow-rgb: var(--bs-primary-rgb);
+    --bs-btn-disabled-bg: var(--app-primary-strong);
+    --bs-btn-disabled-border-color: var(--app-primary-strong);
+
+    --bs-btn-focus-shadow-rgb: 65, 107, 224;
 
     background: var(--bs-btn-bg);
     border-color: var(--bs-btn-border-color);
@@ -91,11 +368,145 @@
     color: var(--bs-btn-hover-color);
 }
 
-.quiz-page [hidden] {
-    display: none !important;
+.quiz-page .quiz-primary:disabled {
+    background: #e2e6ed;
+    border-color: #e2e6ed;
+    color: #758195;
+    opacity: 1;
 }
 
+.quiz-page .quiz-step {
+    min-height: 44px;
+    padding: 10px 18px;
+}
+
+
+/* ==================================================
+   Tombol pelaporan soal
+   ================================================== */
+
+.quiz-page .quiz-report {
+    display: grid;
+    place-items: center;
+
+    width: 40px;
+    height: 40px;
+    padding: 0;
+
+    background: #fff0ef;
+    border: 1px solid #f3cfcb;
+    color: #c24141;
+
+    font-size: 1.2rem;
+}
+
+.quiz-page .quiz-report:hover {
+    background: #ffe1df;
+    color: #a82e2e;
+}
+
+
+/* ==================================================
+   Modal keluar dan submit
+   ================================================== */
+
+#quiz-exit-modal .modal-header,
+#quiz-submit-modal .modal-header {
+    gap: 12px;
+    padding: 20px 24px 12px;
+
+    border-bottom: 0;
+}
+
+#quiz-exit-modal .modal-body,
+#quiz-submit-modal .modal-body {
+    padding: 12px 24px 24px;
+    line-height: 1.6;
+}
+
+#quiz-submit-modal .modal-footer {
+    padding: 12px 24px 20px;
+}
+
+.quiz-modal-icon {
+    display: grid;
+    place-items: center;
+    flex: 0 0 44px;
+
+    height: 44px;
+
+    border-radius: 10px;
+    font-size: 1.6rem;
+}
+
+.quiz-modal-icon-exit {
+    background: #fff3d9;
+    color: #a66a13;
+}
+
+.quiz-modal-icon-submit {
+    background: var(--app-primary-soft);
+    color: var(--app-primary-strong);
+}
+
+#quiz-exit-modal .btn,
+#quiz-submit-modal .btn {
+    min-height: 42px;
+}
+
+
+/* ==================================================
+   Responsive layout
+   ================================================== */
+
 @media (min-width: 1200px) {
-    .quiz-page #quiz-aktif > .row > :first-child { width: 72%; }
-    .quiz-page #quiz-aktif > .row > :last-child { width: 28%; }
+    .quiz-page #quiz-aktif > .row > :first-child {
+        width: 72%;
+    }
+
+    .quiz-page #quiz-aktif > .row > :last-child {
+        width: 28%;
+    }
+}
+
+@media (min-width: 992px) {
+    .quiz-page #quiz-aktif > .row > :last-child {
+        position: sticky;
+        top: 105px;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .quiz-main {
+        padding: 12px;
+    }
+
+    .quiz-navbar-inner {
+        padding: 12px;
+    }
+
+    .quiz-navbar-actions {
+        gap: 12px;
+    }
+
+    .quiz-clock {
+        gap: 6px;
+    }
+
+    .quiz-clock > svg {
+        width: 23px;
+        height: 23px;
+    }
+
+    .quiz-clock [data-timer] {
+        font-size: 21px;
+    }
+
+    .quiz-exit {
+        padding: 8px 10px;
+    }
+
+    .quiz-page .quiz-step {
+        padding: 8px 10px;
+    }
 }

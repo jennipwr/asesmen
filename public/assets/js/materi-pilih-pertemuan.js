@@ -80,7 +80,7 @@
     }
   });
 
-  // Ikuti penguncian select asli oleh materi-demo.js setelah ekstraksi.
+  // Ikuti penguncian select asli oleh materi-nlp.js setelah ekstraksi.
   new MutationObserver(sinkronkan).observe(select, { attributes: true, attributeFilter: ['disabled'] });
   select.classList.add('visually-hidden');
   select.tabIndex = -1;

@@ -46,6 +46,11 @@
     $sudahNonaktif = $soal && ! $soal->is_aktif;
     $bolehDisable = $versiSama || $sudahNonaktif;
     $isPreview = $preview ?? false;
+    $pratinjauRevisi = $pratinjauRevisi ?? null;
+    $errorRevisi = $errorRevisi ?? null;
+    $revisiTerstruktur = $p?->rekomendasi_ai === 'revise'
+        && ($p->usulan_revisi['versi_skema'] ?? null) === 1;
+    $bolehTerapkan = ! $isPreview && $bisaPutus && $pratinjauRevisi !== null;
     $tipeSoalLabel = $snapshot->tipe_soal_snapshot === 'uraian' ? 'Uraian' : 'Pilihan ganda';
     $statusLabel = $status[$laporan->status_laporan] ?? ucfirst(str_replace('_', ' ', $laporan->status_laporan));
     $kategoriLabel = ucfirst(str_replace('_', ' ', $laporan->kategori));
@@ -151,10 +156,23 @@
             @endif
 
             @if ($bisaPutus)
-                @if ($p?->rekomendasi_ai === 'revise')
+                @if ($revisiTerstruktur && $pratinjauRevisi)
+                    @include('admin.laporan._pratinjau-revisi', ['beda' => $pratinjauRevisi['beda']])
+                @elseif ($revisiTerstruktur && $errorRevisi)
+                    <div class="alert alert-warning">
+                        {{ $errorRevisi }}
+                        @if ($snapshot->tipe_soal_snapshot === 'pilihan_ganda' && $versiSama && $soal->is_aktif)
+                            Admin masih dapat memilih perbaikan manual jika diperlukan.
+                        @endif
+                    </div>
+                @elseif ($p?->rekomendasi_ai === 'revise')
                     <p class="small text-muted">
-                        Usulan NLP berupa catatan. Revisi mempertahankan soal lama dalam karantina sampai admin menyimpan perbaikan.
+                        Usulan lama hanya berupa catatan. Perbaikan manual tetap tersedia untuk pilihan ganda.
                     </p>
+                @elseif ($p?->rekomendasi_ai === 'needs_review')
+                    <div class="alert alert-warning">
+                        NLP memerlukan pemeriksaan lanjut. Tidak ada perubahan yang diterapkan otomatis.
+                    </div>
                 @endif
                 @if ($sudahNonaktif)
                     <p class="text-muted small">
@@ -193,7 +211,11 @@
             @endif
 
             @if ($p?->keputusan_akhir)
-                <p class="fw-semibold mb-1">{{ $rekomendasi[$p->keputusan_akhir] ?? $p->keputusan_akhir }}</p>
+                <p class="fw-semibold mb-1">
+                    {{ $p->keputusan_akhir === 'revise' && $laporan->status_laporan === 'selesai'
+                        ? 'Perbaikan telah diterapkan'
+                        : ($rekomendasi[$p->keputusan_akhir] ?? $p->keputusan_akhir) }}
+                </p>
                 <p class="text-muted small">Sumber keputusan: {{ $p->sumber_keputusan ?? '—' }}</p>
                 <p class="laporan-text mb-0">{{ $p->alasan_keputusan }}</p>
             @else
@@ -284,7 +306,7 @@
                         <strong>{{ $label }}.</strong>
                         <span>{{ $isiOpsi }}</span>
                         @if ($isKunci)
-                            <small class="ms-auto">Kunci</small>
+                            <small class="ms-auto">Kunci saat latihan</small>
                         @endif
                     </div>
                 @endforeach
@@ -331,13 +353,22 @@
             <p class="small text-muted mb-2">Hasil asesmen sebelumnya tidak akan berubah.</p>
 
             <div class="d-flex flex-wrap justify-content-end gap-2" data-report-actions>
+                @if ($bolehTerapkan)
+                    <form method="POST" action="{{ route('laporan.terapkan-revisi', $laporan) }}">
+                        @csrf
+                        <input type="hidden" name="id_pemeriksaan" value="{{ $p->getKey() }}">
+                        <button type="submit" class="btn btn-primary">
+                            Setujui dan terapkan revisi
+                        </button>
+                    </form>
+                @endif
                 <button type="button" class="btn btn-outline-primary" data-report-action="keep">
                     Pertahankan
                 </button>
-                @if ($bisaPutus && ! $menungguRevisi && $versiSama && $soal->is_aktif && $snapshot->tipe_soal_snapshot === 'pilihan_ganda')
+                @if ($bisaPutus && ! $menungguRevisi && (! $revisiTerstruktur || $errorRevisi) && $versiSama && $soal->is_aktif && $snapshot->tipe_soal_snapshot === 'pilihan_ganda')
                     <button type="button" class="btn btn-warning" data-report-action="revise"
                         data-report-label="Alasan perbaikan soal">
-                        Setujui perbaikan
+                        Perbaiki manual
                     </button>
                 @endif
                 <button type="button" class="btn btn-danger" data-report-action="disable"

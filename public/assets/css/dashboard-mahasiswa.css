@@ -272,3 +272,104 @@
         font-size: .8rem;
     }
 }
+
+/* Dashboard mahasiswa: hierarki dan susunan panel */
+.dash-student .student-bottom {
+    align-items: stretch;
+}
+
+.dash-student .student-overview-panel {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.dash-student .student-overview-panel > .dash-heading {
+    align-items: center;
+    min-height: 44px;
+    margin-bottom: 16px;
+}
+
+.dash-student .dash-heading h2 {
+    font-size: 1.15rem;
+    font-weight: 700;
+    margin: 0;
+}
+
+.student-focus-title {
+    font-size: 1.2rem;
+    font-weight: 700;
+    line-height: 1.35;
+    margin: 0 0 5px;
+}
+
+.student-focus-meta {
+    color: var(--app-muted);
+    font-size: .85rem;
+    font-weight: 500;
+}
+
+.student-focus .btn {
+    padding: 8px 14px;
+}
+
+.student-list-heading {
+    font-weight: 600;
+    margin-bottom: 6px;
+}
+
+.student-meeting-copy > strong {
+    font-size: .98rem;
+    line-height: 1.4;
+}
+
+.student-more {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: auto;
+    padding: 14px 0 0;
+    border-top: 1px solid var(--app-line);
+    color: var(--app-primary-strong);
+    font-weight: 600;
+    font-size: .9rem;
+}
+
+.student-meeting + .student-more {
+    margin-top: auto;
+}
+
+.student-activity h3 {
+    font-size: 1.1rem;
+    font-weight: 700;
+}
+
+.student-activity-top {
+    align-items: center;
+}
+
+.student-result strong {
+    font-size: 2rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.student-chart-panel {
+    width: 100%;
+    min-width: 0;
+}
+
+.student-chart-scroll {
+    width: 100%;
+    min-width: 0;
+}
+
+@media (max-width: 575px) {
+    .student-focus-title {
+        font-size: 1.05rem;
+    }
+
+    .student-more {
+        margin-top: 12px;
+    }
+}

@@ -1,0 +1,97 @@
+.probisa-alert {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 16px;
+    margin-bottom: 16px;
+    border: 1px solid var(--flash-border);
+    border-radius: 10px;
+    background: var(--flash-bg);
+    color: var(--flash-text);
+    font-size: 0.875rem;
+    line-height: 1.55;
+}
+
+.probisa-alert--success {
+    --flash-bg: #edf9f3;
+    --flash-border: #b8e4cd;
+    --flash-icon-bg: #d5f1e2;
+    --flash-text: #39765a;
+    --flash-title: #17613f;
+}
+
+.probisa-alert--error {
+    --flash-bg: #fff1f2;
+    --flash-border: #f1c4c8;
+    --flash-icon-bg: #fbe0e3;
+    --flash-text: #a5545b;
+    --flash-title: #a32d38;
+}
+
+.probisa-alert--warning {
+    --flash-bg: #fffaeb;
+    --flash-border: #eddbac;
+    --flash-icon-bg: #faedc8;
+    --flash-text: #806022;
+    --flash-title: #795719;
+}
+
+.probisa-alert--info {
+    --flash-bg: #eef4ff;
+    --flash-border: #c5d6f4;
+    --flash-icon-bg: #dce8fc;
+    --flash-text: #48679f;
+    --flash-title: #34579b;
+}
+
+.probisa-alert-icon {
+    display: grid;
+    place-items: center;
+    flex: 0 0 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: var(--flash-icon-bg);
+    color: var(--flash-title);
+    font-size: 22px;
+}
+
+.probisa-alert-content {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.probisa-alert-title {
+    margin-bottom: 2px;
+    color: var(--flash-title);
+    font-weight: 600;
+    font-size: 0.95rem;
+}
+
+.probisa-alert-content ul {
+    margin: 0;
+    padding-left: 18px;
+}
+
+.probisa-alert-close {
+    display: grid;
+    place-items: center;
+    flex: 0 0 30px;
+    height: 30px;
+    padding: 0;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--flash-title);
+    cursor: pointer;
+}
+
+.probisa-alert-close:hover,
+.probisa-alert-close:focus-visible {
+    background: var(--flash-icon-bg);
+}
+
+.probisa-alert-close:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+}

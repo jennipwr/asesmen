@@ -192,9 +192,23 @@
                 .querySelector('[data-review-report-status]');
 
             status.textContent = result.message;
+            const question = trigger.closest('[data-review-question]');
+            const nav = Array.from(document.querySelectorAll('[data-ar-question]'))
+                .find((button) => button.dataset.arQuestion === question.dataset.id);
+            if (nav) {
+                nav.classList.add('ar-reported');
+                nav.setAttribute('aria-label', `${nav.getAttribute('aria-label')} — sudah dilaporkan`);
+            }
+            const refresh = document.createElement('button');
+            refresh.type = 'button';
+            refresh.className = 'btn btn-sm ar-report-detail';
+            refresh.textContent = 'Muat ulang untuk lihat laporan';
+            refresh.addEventListener('click', () => window.location.reload());
+            status.append(refresh);
             status.hidden = false;
             trigger.disabled = true;
             trigger.title = 'Soal sudah dilaporkan';
+            trigger.querySelector('span').textContent = 'Sudah dilaporkan';
         } catch (failure) {
             error.textContent = failure.message || 'Laporan belum terkirim. Coba lagi.';
             error.hidden = false;
@@ -216,3 +230,21 @@
         }
     });
 })();
+
+// Tabs evaluasi hanya memengaruhi soal uraian yang sedang dibuka.
+document.querySelectorAll('.ar-essay-evaluation').forEach((evaluation) => {
+    const tabs = evaluation.querySelectorAll('[data-essay-tab]');
+    const panels = evaluation.querySelectorAll('[data-essay-panel]');
+
+    tabs.forEach((tab) => {
+        tab.addEventListener('click', () => {
+            tabs.forEach((item) => {
+                item.setAttribute('aria-pressed', String(item === tab));
+            });
+
+            panels.forEach((panel) => {
+                panel.hidden = panel.dataset.essayPanel !== tab.dataset.essayTab;
+            });
+        });
+    });
+});

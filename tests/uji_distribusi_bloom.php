@@ -226,4 +226,16 @@ cek('Rencana tidak dipengaruhi stok fisik', $b->adaptif(
     $awal, 6, $profilSeri, $kapasitasRencana, 'remedial'
 ), $harapan);
 
+// Kapasitas materi membatasi kuota walaupun bank dapat memiliki soal tambahan.
+$batas = $b->batasRencana($awal, $awal, 9);
+cek('Tidak ada tambahan jika semua kandidat penuh', max(array_keys(
+    $b->pilihanKuota($awal, $profilSeri, $batas, 'remedial', 3)
+)), 6);
+
+$kapasitasRencana['C3'] = 1;
+$batas = $b->batasRencana($awal, $kapasitasRencana, 9);
+cek('Bloom prioritas sudah mencapai kapasitas', $b->adaptif(
+    $awal, 6, $profilSeri, $batas, 'remedial'
+), $awal);
+
 echo "Semua uji distribusi Bloom berhasil.\n";

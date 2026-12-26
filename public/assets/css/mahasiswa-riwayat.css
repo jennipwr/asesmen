@@ -407,3 +407,258 @@
     left: 14px;
   }
 }
+
+/* Halaman daftar riwayat: tidak memengaruhi detail percobaan. */
+.rh-index .rh-index-hero {
+    min-height: 156px;
+    padding: 24px 34px;
+}
+
+.rh-index-hero small {
+    color: var(--rh-blue);
+    font-weight: 600;
+    letter-spacing: .6px;
+}
+
+.rh-index-hero p {
+    margin-bottom: 0;
+}
+
+.rh-hero-art {
+    width: 200px;
+    height: 140px;
+    flex: 0 0 200px;
+}
+
+.rh-index .rh-number {
+    width: 100px;
+    height: 92px;
+}
+
+.rh-index .rh-number small {
+    font-size: 11px;
+    letter-spacing: .3px;
+}
+
+.rh-index .rh-number strong {
+    font-size: 42px;
+    font-weight: 700;
+}
+
+.rh-index .rh-status {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 9px;
+    border-radius: 5px;
+    background: var(--tone-bg);
+    font-size: 12px;
+}
+
+.rh-index .rh-info h3 {
+    overflow-wrap: anywhere;
+}
+
+.rh-filter-control {
+    position: relative;
+    flex: 1 1 auto;
+}
+
+.rh-filter-control > i {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #64748b;
+    font-size: 17px;
+    pointer-events: none;
+}
+
+.rh-index .rh-filters .form-select {
+    width: 100%;
+    min-width: 160px;
+    min-height: 42px;
+    padding-left: 36px;
+    background-color: #fff;
+    border: 1px solid #b9c6d8;
+    color: #344154;
+    border-radius: 7px;
+}
+
+.rh-index .rh-filters .form-select:focus {
+    border-color: var(--rh-blue);
+    box-shadow: 0 0 0 3px #416be01a;
+}
+
+@media (max-width: 575px) {
+    .rh-index .rh-index-hero {
+        min-height: 0;
+        padding: 22px;
+    }
+
+    .rh-hero-art {
+        display: none;
+    }
+
+    .rh-index .rh-number {
+        width: 82px;
+        height: 82px;
+    }
+
+    .rh-index .rh-number strong {
+        font-size: 36px;
+    }
+
+    .rh-index .rh-info {
+        flex-basis: calc(100% - 96px);
+    }
+
+    .rh-index .rh-filters {
+        width: 100%;
+    }
+}
+
+
+/* Finishing halaman Riwayat Hasil */
+.rh-index {
+    gap: 24px;
+}
+
+.rh-index .rh-index-hero {
+    min-height: 0;
+    padding: 24px 34px;
+}
+
+.rh-index .rh-index-eyebrow {
+    color: var(--app-primary-strong);
+    font-size: .82rem;
+    font-weight: 600;
+    letter-spacing: .07em;
+    line-height: 1.5;
+    margin-bottom: 8px;
+}
+
+.rh-index .rh-index-hero h1 {
+    margin: 0 0 8px;
+    font-size: clamp(1.65rem, 3vw, 2.2rem);
+    line-height: 1.2;
+    letter-spacing: -.035em;
+}
+
+.rh-index .rh-index-hero p {
+    margin: 0;
+    font-size: .95rem;
+    line-height: 1.5;
+}
+
+.rh-index .rh-hero-art {
+    width: 235px;
+    height: 160px;
+    flex: 0 0 235px;
+}
+
+/* Judul, filter, dan daftar berada dalam satu panel. */
+.rh-history-panel {
+    min-width: 0;
+    padding: 24px;
+}
+
+.rh-history-panel .rh-toolbar {
+    padding-bottom: 20px;
+    margin-bottom: 18px;
+    border-bottom: 1px solid #e3e8ef;
+}
+
+.rh-history-list {
+    display: grid;
+    gap: 14px;
+    min-width: 0;
+}
+
+.rh-history-list .rh-meeting {
+    background: #f9fafc;
+    border-color: #e1e6ee;
+    border-radius: 10px;
+    padding: 16px;
+    gap: 18px;
+    min-width: 0;
+}
+
+.rh-history-list .rh-empty {
+    border: 0;
+}
+
+@media (max-width: 850px) {
+    .rh-history-panel .rh-filters {
+        width: 100%;
+    }
+}
+
+@media (max-width: 575px) {
+    .rh-index .rh-index-hero {
+        padding: 22px;
+    }
+
+    .rh-history-panel {
+        padding: 16px;
+    }
+
+    .rh-history-list .rh-meeting {
+        gap: 12px;
+        padding: 14px;
+    }
+
+    .rh-history-list .rh-score {
+        min-width: 0;
+    }
+}
+
+
+/* Ringkasan evaluasi pada header */
+.rh-index .rh-hero-summary {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px 20px;
+    margin-top: 20px;
+}
+
+.rh-index .rh-hero-stat {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--rh-text);
+    font-size: .875rem;
+    line-height: 1.5;
+}
+
+.rh-index .rh-hero-stat + .rh-hero-stat {
+    border-left: 1px solid #c4d0e5;
+    padding-left: 20px;
+}
+
+.rh-index .rh-hero-stat strong {
+    font-weight: 700;
+}
+
+.rh-index .rh-hero-stat-icon {
+    display: grid;
+    place-items: center;
+    flex: 0 0 36px;
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    background: #dce6fa;
+    color: var(--rh-blue);
+}
+
+.rh-index .rh-hero-stat-icon svg {
+    width: 21px;
+    height: 21px;
+}
+
+@media (max-width: 850px) {
+    .rh-index .rh-hero-stat + .rh-hero-stat {
+        border-left: 0;
+        padding-left: 0;
+    }
+}

@@ -76,7 +76,7 @@ class NilaiUraian implements ShouldQueue, ShouldBeUnique
             }
 
             // Jawaban yang sudah final tidak dikirim ulang ke NLP.
-            if ($jawaban->status_penilaian === 'final' && $jawaban->skor_normalisasi !== null) {
+            if ($jawaban->skorFinalValid()) {
                 continue;
             }
 
@@ -124,7 +124,7 @@ class NilaiUraian implements ShouldQueue, ShouldBeUnique
 
         foreach ($percobaan->soalPercobaan()->where('tipe_soal_snapshot', 'uraian')->with('jawaban')->get() as $soal) {
             $jawaban = $soal->jawaban;
-            if ($jawaban && ($jawaban->status_penilaian !== 'final' || $jawaban->skor_normalisasi === null)) {
+            if ($jawaban && ! $jawaban->skorFinalValid()) {
                 $jawaban->update(['status_penilaian' => 'gagal']);
             }
         }

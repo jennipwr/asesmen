@@ -40,6 +40,11 @@ class GenerasiStokNlp
                 ->first();
 
             if ($aktif) {
+                if ($aktif->status === 'baru' && $materi->status_materi === 'published'
+                    && array_sum(array_column($this->stok->materi($materi, $faktor, true), 'kurang')) === 0) {
+                    return null;
+                }
+
                 return $aktif;
             }
 
@@ -80,6 +85,12 @@ class GenerasiStokNlp
         }
 
         if ($job->status === 'baru') {
+            $materi = Materi::findOrFail($id);
+            if ($materi->status_materi === 'published'
+                && array_sum(array_column($this->stok->materi($materi, $faktor, true), 'kurang')) === 0) {
+                return null;
+            }
+
             try {
                 $respons = $this->http()->post(
                     config('nlp.generate_path', '/generate'),
@@ -96,6 +107,7 @@ class GenerasiStokNlp
                     DB::table('job_bank_nlp')->where('id', $job->id)
                         ->where('status', 'baru')
                         ->update(['status' => 'failed', 'updated_at' => now()]);
+                    app(PeristiwaNotifikasi::class)->bank($id, $job->id, 'failed');
                 }
 
                 throw $e;
@@ -153,6 +165,8 @@ class GenerasiStokNlp
                     'status' => $respons['status'],
                     'updated_at' => now(),
                 ]);
+
+                app(PeristiwaNotifikasi::class)->bank($id, $uuid, $respons['status']);
             }
 
             return $hasil;
@@ -161,15 +175,24 @@ class GenerasiStokNlp
 
     public function lanjut(int $id, string $uuid): void
     {
-        $ada = DB::table('job_bank_nlp')->where('id_materi', $id)->where('id', $uuid)->exists();
+        $job = DB::table('job_bank_nlp')->where('id_materi', $id)->where('id', $uuid)->first();
+        $materi = Materi::findOrFail($id);
+        $this->stok->pastikanSiap($materi);
 
-        if (! $ada || $this->api->ambil($uuid)['status'] !== 'paused') {
+        if ($materi->status_materi === 'published'
+            && array_sum(array_column($this->stok->materi(
+                $materi, (int) config('nlp.auto_stock_factor', 2), true
+            ), 'kurang')) === 0) {
+            throw new RuntimeException('Stok sudah terpenuhi. Job tidak perlu dilanjutkan.');
+        }
+
+        if (! $job || ! in_array($job->status, ['queued', 'processing', 'paused'], true) || $this->api->ambil($uuid)['status'] !== 'paused') {
             throw new RuntimeException('Job tidak sedang dijeda.');
         }
 
         $this->http()->post('/jobs/' . $uuid . '/resume')->throw();
 
-        DB::table('job_bank_nlp')->where('id', $uuid)->where('status', 'paused')->update([
+        DB::table('job_bank_nlp')->where('id', $uuid)->whereIn('status', ['queued', 'processing', 'paused'])->update([
             'status' => 'queued',
             'updated_at' => now(),
         ]);

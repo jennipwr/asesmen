@@ -141,7 +141,7 @@
                                         default => 'pill-muted',
                                     };
                                 @endphp
-                                <tr @if ($persen !== null) data-bank-progress="{{ route('materi.demo.status', $m) }}" @endif>
+                                <tr @if ($persen !== null) data-bank-progress="{{ route('materi.bank-lama.status', $m) }}" @endif>
                                     <td data-label="Pertemuan">
                                         <div class="materi-cell">
                                             <div class="materi-meeting-label mb-1">PERTEMUAN {{ $nomor }}</div>

@@ -5,6 +5,7 @@ namespace App\Console\Commands;
 use App\Models\Materi;
 use App\Services\GenerasiStokNlp;
 use App\Services\NlpClient;
+use App\Services\PeristiwaNotifikasi;
 use App\Services\StokBankNlp;
 use Illuminate\Console\Command;
 use Illuminate\Http\Client\RequestException;
@@ -99,6 +100,7 @@ class IsiStokOtomatis extends Command
     private function proses(Materi $materi, GenerasiStokNlp $generasi, StokBankNlp $stok): void
     {
         $id = $materi->getKey();
+        $stok->selesaikanKebutuhan($materi, $stok->materi($materi, $this->faktor(), true));
         $jobs = DB::table('job_bank_nlp')->where('id_materi', $id);
         $aktif = (clone $jobs)->whereIn('status', ['baru', 'queued', 'processing', 'paused'])
             ->oldest('created_at')->first();
@@ -107,10 +109,13 @@ class IsiStokOtomatis extends Command
         if ($aktif) {
             $this->catat($materi, 'queued', 'Job stok sedang berjalan.', $aktif->id);
 
-            if ($aktif->status === 'baru') {
+            if ($aktif->status === 'baru' && $this->jumlahKurang($stok, $materi->fresh()) > 0) {
                 $generasi->ajukan($id, $this->faktor());
                 return;
             }
+
+            // Status baru dapat berarti POST sebelumnya berhasil tetapi respons hilang.
+            // Saat stok cukup, hanya polling; jangan kirim ulang permintaan generasi.
 
             try {
                 $hasil = $generasi->sinkron($id, $aktif->id);
@@ -119,24 +124,27 @@ class IsiStokOtomatis extends Command
                     throw $e;
                 }
 
+                if ($aktif->status === 'baru' && $this->jumlahKurang($stok, $materi->fresh()) === 0) {
+                    $this->catat($materi, 'done', 'Stok terpenuhi; pengajuan job ditahan.', $aktif->id);
+                    return;
+                }
+
                 // Job lokal menunjuk ke job Flask yang sudah tidak ada.
                 (clone $jobs)->where('id', $aktif->id)->update(['status' => 'failed', 'updated_at' => now()]);
                 $this->catat($materi, 'needs_attention', 'Job Flask tidak ditemukan.', $aktif->id);
                 return;
-            } catch (\RuntimeException $e) {
-                if (get_class($e) !== \RuntimeException::class) {
-                    throw $e;
-                }
-
-                (clone $jobs)->where('id', $aktif->id)
-                    ->whereIn('status', ['queued', 'processing', 'paused'])
-                    ->update(['status' => 'failed', 'updated_at' => now()]);
-                $this->catat($materi, 'needs_attention', NlpClient::pesan($e), $aktif->id);
-                report($e);
-                return;
             }
+            // Error selain 404 diteruskan ke penanganan needs_attention.
+            // Jangan menandai job yang mungkin masih hidup di Flask sebagai gagal.
 
             if ($hasil['status'] === 'paused') {
+                // Sinkronisasi tidak menjalankan generasi. Periksa stok sebelum resume,
+                // termasuk ketika operator menggunakan --ulangi.
+                if ($this->jumlahKurang($stok, $materi->fresh()) === 0) {
+                    $this->catat($materi, 'done', 'Stok terpenuhi; job tetap dijeda.', $aktif->id);
+                    return;
+                }
+
                 $kode = $hasil['error']['code'] ?? null;
                 $jedaCukup = \Illuminate\Support\Carbon::parse($aktif->updated_at)->lte(now()->subMinutes(5));
                 $ulang = $this->option('ulangi')
@@ -157,7 +165,10 @@ class IsiStokOtomatis extends Command
             }
         }
 
-        $kurang = $this->jumlahKurang($stok, $materi->fresh());
+        $materi = $materi->fresh();
+        $hasilStok = $stok->materi($materi, $this->faktor(), true);
+        $stok->selesaikanKebutuhan($materi, $hasilStok);
+        $kurang = array_sum(array_column($hasilStok, 'kurang'));
 
         if ($kurang === 0) {
             $this->catat($materi, 'done', 'Target stok telah terpenuhi.', $aktif?->id);
@@ -201,5 +212,9 @@ class IsiStokOtomatis extends Command
             ->where('id_materi', $materi->getKey())
             ->whereIn('status', ['pending', 'queued', 'needs_attention'])
             ->update($data);
+
+        if ($status === 'needs_attention') {
+            app(PeristiwaNotifikasi::class)->stokPerluPerhatian($materi->getKey(), $job);
+        }
     }
 }

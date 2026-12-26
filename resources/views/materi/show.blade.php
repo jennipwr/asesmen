@@ -138,7 +138,7 @@
   @if ($dalamProses)
     <section
       class="card detail-status mb-4"
-      data-bank-progress="{{ route('materi.demo.status', $materi) }}"
+      data-bank-progress="{{ route('materi.bank-lama.status', $materi) }}"
       data-bank-detail
     >
       <div class="card-body p-3 p-lg-4">
@@ -174,14 +174,9 @@
       </div>
       <div class="flex-grow-1">
         <h2 class="h6 mb-1">Pembentukan bank soal gagal</h2>
-        <p class="small text-muted mb-0">Materi tetap tersimpan. Coba jalankan kembali pembentukan soal.</p>
+        <p class="small text-muted mb-0">Materi lama tetap tersimpan. Generasi dummy tidak dapat diulang.</p>
       </div>
-      <form action="{{ route('materi.demo.ulang', $materi) }}" method="POST">
-        @csrf
-        <button type="submit" class="btn btn-outline-danger">
-          <i class="ti ti-refresh me-1"></i> Coba lagi
-        </button>
-      </form>
+      <span class="small text-muted">Generasi lama dinonaktifkan.</span>
     </div>
   @elseif ($bankSiap)
     <div class="detail-status is-ready mb-4 d-flex flex-wrap align-items-center gap-3">
@@ -253,7 +248,7 @@
             @if ($berhasil)
               <span class="pill pill-success">
                 <i class="ti ti-check me-1"></i>
-                {{ $proses ? 'Ekstraksi demo selesai' : 'Materi berhasil diproses' }}
+                {{ $proses ? 'Ekstraksi materi lama selesai' : 'Materi berhasil diproses' }}
               </span>
             @else
               <span class="pill pill-muted">

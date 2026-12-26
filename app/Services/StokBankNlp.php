@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Materi;
+use Illuminate\Support\Facades\DB;
 use RuntimeException;
 
 class StokBankNlp
@@ -102,7 +103,7 @@ class StokBankNlp
         }
 
         // Kebutuhan paket aktual dapat melebihi target cadangan 2x.
-        $permintaan = \Illuminate\Support\Facades\DB::table('kebutuhan_stok_latihan')
+        $permintaan = DB::table('kebutuhan_stok_latihan')
             ->whereIn('id_topik', $topik->modelKeys())->get();
 
         foreach ($permintaan as $item) {
@@ -113,10 +114,42 @@ class StokBankNlp
                 continue;
             }
 
-            $hasil[$cell]['target'] = max($hasil[$cell]['target'], (int) $item->target);
-            $hasil[$cell]['kurang'] = max($hasil[$cell]['kurang'], (int) $item->target - $hasil[$cell]['tersedia']);
+            // Permintaan lama mungkin melebihi kapasitas sebelum batas rencana diperbaiki.
+            $target = min((int) $item->target, $kapasitas[$cell]);
+            $hasil[$cell]['target'] = max($hasil[$cell]['target'], $target);
+            $hasil[$cell]['kurang'] = max($hasil[$cell]['kurang'], $target - $hasil[$cell]['tersedia']);
         }
 
         return $hasil;
+    }
+
+    public function selesaikanKebutuhan(Materi $materi, array $hasil): void
+    {
+        $topik = $materi->topik()->get()->keyBy('id_topik');
+        $permintaan = DB::table('kebutuhan_stok_latihan')
+            ->whereIn('id_topik', $topik->keys())->get();
+
+        foreach ($permintaan as $item) {
+            $dataTopik = $topik->get($item->id_topik);
+            $cell = $dataTopik->ref_topik_nlp . '|' . $item->level;
+            $kapasitas = $dataTopik->kelayakan_bloom_json[$item->level] ?? 0;
+
+            if (! isset($hasil[$cell]) || $kapasitas <= 0) {
+                continue;
+            }
+
+            $target = min((int) $item->target, $kapasitas);
+            $query = DB::table('kebutuhan_stok_latihan')
+                ->where('id_topik', $item->id_topik)
+                ->where('level', $item->level)
+                ->where('target', $item->target);
+
+            // Cocokkan target lama agar permintaan baru tidak tertimpa.
+            if ($hasil[$cell]['tersedia'] >= $target) {
+                $query->delete();
+            } elseif ($target < (int) $item->target) {
+                $query->update(['target' => $target, 'updated_at' => now()]);
+            }
+        }
     }
 }

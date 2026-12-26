@@ -1,5 +1,5 @@
 (() => {
-  const root = document.querySelector('#materi-demo');
+  const root = document.querySelector('#materi-nlp');
   if (!root) return;
 
   const find = (selector) => root.querySelector(selector);
@@ -36,18 +36,18 @@
   let tahapAktif = 1;
   let previewUrl;
   let ubahMateri = false;
-  const bloomModal = find('#demo-bloom-modal');
-  const bloomOpen = find('[data-demo-bloom-open]');
-  const bloomApply = find('[data-demo-bloom-apply]');
+  const bloomModal = find('#nlp-bloom-modal');
+  const bloomOpen = find('[data-nlp-bloom-open]');
+  const bloomApply = find('[data-nlp-bloom-apply]');
   const levels = ['C1', 'C2', 'C3', 'C4', 'C5', 'C6'];
   let bloom = [];
   let simpanBloom = false;
   let khusus = false;
-  const resetBloom = find('[data-demo-bloom-reset]');
+  const resetBloom = find('[data-nlp-bloom-reset]');
   function statusBloom() {
     tombolBank.disabled = !draft || !kuotaDisetujui || !!kuotaUsulan || kirimBank || simpanBloom;
     bloomOpen.disabled = !draft || !kuotaDisetujui || !!kuotaUsulan || kirimBank || simpanBloom;
-    find('[data-demo-bloom-status]').textContent = !kuotaDisetujui ? 'Pilih minimum soal terlebih dahulu.' : khusus ? 'Distribusi khusus tersimpan.' : 'Distribusi Bloom tersimpan.';
+    find('[data-nlp-bloom-status]').textContent = !kuotaDisetujui ? 'Pilih minimum soal terlebih dahulu.' : khusus ? 'Distribusi khusus tersimpan.' : 'Distribusi Bloom tersimpan.';
   }
   async function mintaBlueprint(n, rows = null, reset = false) {
     const data = new FormData();
@@ -70,7 +70,7 @@
     finally { simpanBloom = false; minimum.disabled = false; statusBloom(); }
   }
   function bacaBloom() {
-    return Array.from(find('[data-demo-bloom-rows]').rows, row => Object.fromEntries(levels.map((level, j) => [level, Number(row.querySelectorAll('input')[j].value)])));
+    return Array.from(find('[data-nlp-bloom-rows]').rows, row => Object.fromEntries(levels.map((level, j) => [level, Number(row.querySelectorAll('input')[j].value)])));
   }
   function validasiBloom() {
     const rows = bacaBloom();
@@ -80,18 +80,18 @@
       const n = Object.values(row).reduce((a,b) => a+b, 0);
       const ok = n === kuotaDisetujui && row.C5 + row.C6 === 2 && levels.every(c => Number.isInteger(row[c]) && row[c] >= Math.min(1, draft.topik[i].kapasitas[c]) && row[c] <= draft.topik[i].kapasitas[c]);
       valid = valid && ok;
-      const total = find('[data-demo-bloom-rows]').rows[i].lastElementChild;
+      const total = find('[data-nlp-bloom-rows]').rows[i].lastElementChild;
       total.textContent = n + '/' + kuotaDisetujui;
       total.className = ok ? 'text-success text-nowrap' : 'text-danger text-nowrap';
       pg += row.C1 + row.C2 + row.C3 + row.C4;
       uraian += row.C5 + row.C6;
     });
     bloomApply.disabled = !valid || simpanBloom;
-    find('[data-demo-bloom-count]').textContent = pg + ' pilihan ganda · ' + uraian + ' uraian' + (valid ? '' : ' — Periksa kuota setiap topik.');
+    find('[data-nlp-bloom-count]').textContent = pg + ' pilihan ganda · ' + uraian + ' uraian' + (valid ? '' : ' — Periksa kuota setiap topik.');
     return valid;
   }
   function renderBloom(rows) {
-    const body = find('[data-demo-bloom-rows]');
+    const body = find('[data-nlp-bloom-rows]');
     body.replaceChildren();
     rows.forEach((row, i) => {
       const tr = body.insertRow();
@@ -203,7 +203,7 @@
   function tandaiDraf() {
     kotor = true;
     if (!guard) {
-      history.pushState({ materiDemo: true }, '', location.href);
+      history.pushState({ materiNlp: true }, '', location.href);
       guard = true;
     }
   }
@@ -614,9 +614,9 @@
   });
 
   window.addEventListener('popstate', () => {
-    if (!kotor || !guard || history.state?.materiDemo) return;
+    if (!kotor || !guard || history.state?.materiNlp) return;
 
-    history.pushState({ materiDemo: true }, '', location.href);
+    history.pushState({ materiNlp: true }, '', location.href);
     if (!kirimBank) {
       konfirmasi(() => {
         if (riwayatAwal > 1) history.go(-2);

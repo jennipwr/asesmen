@@ -237,14 +237,44 @@ class BankSoalController extends Controller
             ];
             $metadata = $soal->metadata_nlp_json;
 
-            if (is_array($metadata) && isset($metadata['question'])) {
-                $metadata['question']['stem'] = $data['pertanyaan'];
-                $metadata['question']['explanation'] = $data['penjelasan_jawaban'] ?? '';
-                $metadata['question']['options'] = $opsi->sortBy('label_opsi')
-                    ->map(fn ($item) => $data['opsi'][$item->getKey()])->values()->all();
-                $metadata['question']['key'] = $opsi->get($data['kunci'])->label_opsi;
-                $metadata['bloom'] = $data['level_kognitif'] ?? $soal->level_kognitif;
-                unset($metadata['review']); // Perubahan ini berasal dari admin, bukan review NLP.
+            $itemNlp = $metadata['private_item'] ?? $metadata;
+
+            if (is_array($itemNlp) && isset($itemNlp['question'])) {
+                $itemNlp['question']['stem'] = $data['pertanyaan'];
+                $itemNlp['question']['explanation'] = $data['penjelasan_jawaban'] ?? '';
+                $itemNlp['question']['options'] = $opsi->sortBy('label_opsi')
+                    ->map(fn ($item) => $data['opsi'][$item->getKey()])
+                    ->values()->all();
+                $itemNlp['question']['key'] = $opsi->get($data['kunci'])->label_opsi;
+                $itemNlp['bloom'] = $data['level_kognitif'] ?? $soal->level_kognitif;
+
+                $tampilan = [
+                    'display_options' => $itemNlp['question']['options'],
+                    'display_key' => $itemNlp['question']['key'],
+                ];
+
+                foreach ($tampilan as $field => $nilai) {
+                    if (array_key_exists($field, $itemNlp)) {
+                        $itemNlp[$field] = $nilai;
+                    }
+                    if (array_key_exists($field, $itemNlp['question'])) {
+                        $itemNlp['question'][$field] = $nilai;
+                    }
+                    if (isset($metadata['private_item']) && array_key_exists($field, $metadata)) {
+                        $metadata[$field] = $nilai;
+                    }
+                }
+
+                // Hasil review versi sebelumnya tidak berlaku untuk edit manual.
+                unset($itemNlp['review'], $itemNlp['review_revisi']);
+
+                if (isset($metadata['private_item'])) {
+                    unset($metadata['review']);
+                    $metadata['private_item'] = $itemNlp;
+                } else {
+                    $metadata = $itemNlp;
+                }
+
                 $payload['metadata_nlp_json'] = $metadata;
             }
 

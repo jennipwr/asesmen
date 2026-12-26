@@ -19,6 +19,9 @@ $app->make(Kernel::class)->bootstrap();
 // Jangan menguji menggunakan database proyek yang sebenarnya.
 config([
     'database.default' => 'uji_adaptif',
+    'cache.default' => 'array',
+    'nlp.base_url' => 'http://mock.invalid',
+    'nlp.auto_stock_factor' => 2,
     'database.connections.uji_adaptif' => [
         'driver' => 'sqlite',
         'database' => ':memory:',
@@ -46,9 +49,9 @@ function cek($label, $aktual, $harapan): void
 // Skema minimum untuk menguji service secara nyata tanpa MySQL dan NLP.
 $tabel = [
     'mahasiswa' => 'nrp TEXT PRIMARY KEY',
-    'pertemuan' => 'id_pertemuan INTEGER PRIMARY KEY, batas_penguasaan REAL, status_pertemuan TEXT',
-    'materi' => 'id_materi INTEGER PRIMARY KEY, id_pertemuan INTEGER, status_materi TEXT',
-    'topik_materi' => 'id_topik INTEGER PRIMARY KEY, id_materi INTEGER, nama_topik TEXT, urutan_topik INTEGER, kuota_soal_awal INTEGER, blueprint_bloom_json TEXT, ref_topik_nlp TEXT',
+    'pertemuan' => 'id_pertemuan INTEGER PRIMARY KEY, batas_penguasaan REAL, status_pertemuan TEXT, jumlah_soal_awal INTEGER',
+    'materi' => 'id_materi INTEGER PRIMARY KEY, id_pertemuan INTEGER, status_materi TEXT, nlp_job_id TEXT, nlp_registry_version TEXT, status_pemrosesan TEXT',
+    'topik_materi' => 'id_topik INTEGER PRIMARY KEY, id_materi INTEGER, nama_topik TEXT, urutan_topik INTEGER, kuota_soal_awal INTEGER, blueprint_bloom_json TEXT, kelayakan_bloom_json TEXT, ref_topik_nlp TEXT',
     'soal' => 'id_soal INTEGER PRIMARY KEY, id_topik INTEGER, id_chunk INTEGER, pertanyaan TEXT, tipe_soal TEXT, versi INTEGER, status_validasi TEXT, is_aktif INTEGER, level_kognitif TEXT, konsep_target TEXT, rubrik_json TEXT, jawaban_acuan TEXT, alternatif_jawaban TEXT, penjelasan_jawaban TEXT, metadata_nlp_json TEXT, subtopik TEXT, kutipan_sumber TEXT',
     'opsi_soal' => 'id_opsi INTEGER PRIMARY KEY, id_soal INTEGER, label_opsi TEXT, isi_opsi TEXT, is_benar INTEGER',
     'percobaan_asesmen' => "id_percobaan INTEGER PRIMARY KEY, id_pertemuan INTEGER, nrp_mahasiswa TEXT, id_percobaan_sumber INTEGER, percobaan_ke INTEGER, tipe_percobaan TEXT, jenis_latihan TEXT, baseline_baru INTEGER DEFAULT 0, waktu_mulai TEXT, batas_penguasaan_snapshot REAL, status_percobaan TEXT DEFAULT 'dikerjakan', status_hasil TEXT DEFAULT 'belum_dinilai', nilai_akhir REAL",
@@ -68,11 +71,15 @@ DB::table('pertemuan')->insert([
     'id_pertemuan' => 1,
     'batas_penguasaan' => 70,
     'status_pertemuan' => 'published',
+    'jumlah_soal_awal' => 24,
 ]);
 DB::table('materi')->insert([
     'id_materi' => 1,
     'id_pertemuan' => 1,
     'status_materi' => 'published',
+    'nlp_job_id' => '11111111-1111-4111-8111-111111111111',
+    'nlp_registry_version' => str_repeat('a', 64),
+    'status_pemrosesan' => 'berhasil',
 ]);
 
 $distribusi = new DistribusiSoal();
@@ -88,6 +95,7 @@ foreach (range(1, 4) as $idTopik) {
         'urutan_topik' => $idTopik,
         'kuota_soal_awal' => 6,
         'blueprint_bloom_json' => json_encode($blueprint),
+        'kelayakan_bloom_json' => json_encode(array_fill_keys(array_keys($blueprint), 3)),
     ]);
 
     foreach (array_keys($blueprint) as $level) {
@@ -103,12 +111,17 @@ foreach (range(1, 4) as $idTopik) {
                 'is_aktif' => true,
                 'level_kognitif' => $level,
                 'konsep_target' => "{$idTopik}-{$level}",
-                'rubrik_json' => $uraian ? json_encode([['weight' => 100]]) : null,
+                'rubrik_json' => $uraian ? json_encode([['criterion' => 'Konsep', 'weight' => 100, 'full' => 'Tepat', 'partial' => 'Sebagian', 'zero' => 'Salah']]) : null,
                 'jawaban_acuan' => $uraian ? 'Acuan' : null,
+                'alternatif_jawaban' => $uraian ? 'Alternatif' : null,
                 'metadata_nlp_json' => $uraian ? json_encode([
+                    'assessed_target_ids' => ['t1'],
+                    'evidence' => ['t1' => [['chunk_id' => 'p1', 'quote' => 'Bukti']]],
                     'question' => [
+                        'expected_answer' => 'Acuan',
+                        'alternative_answers' => 'Alternatif',
                         'stem' => "Topik {$idTopik}, {$level}, varian {$varian}",
-                        'rubric' => [['weight' => 100]],
+                        'rubric' => [['criterion' => 'Konsep', 'weight' => 100, 'full' => 'Tepat', 'partial' => 'Sebagian', 'zero' => 'Salah']],
                     ],
                 ]) : null,
                 'penjelasan_jawaban' => 'Pembahasan',
@@ -264,6 +277,7 @@ cek('Permintaan stok persisten dan tidak ganda', DB::table('kebutuhan_stok_latih
 cek('Target C4 sesuai rencana', (int) DB::table('kebutuhan_stok_latihan')->value('target'), 2);
 (clone $bankC4)->update(['is_aktif' => true]);
 $remedial = $service->buatAtauLanjutkan($mahasiswa, $pertemuan);
+cek('Kebutuhan stok selesai dihapus', DB::table('kebutuhan_stok_latihan')->count(), 0);
 $harapan = array_fill_keys(range(1, 4), $blueprint);
 $harapan[1]['C1'] = 0;
 $harapan[2]['C1'] = 2;
@@ -303,5 +317,26 @@ $mandiri = $service->buatAtauLanjutkan($mahasiswa, $pertemuan);
 cek('Jenis mandiri tersimpan', $mandiri->jenis_latihan, 'mandiri');
 cek('Mandiri kembali ke blueprint awal', komposisi($mandiri), array_fill_keys(range(1, 4), $blueprint));
 cek('Tipe DB tetap adaptif (kompatibilitas)', $mandiri->tipe_percobaan, 'adaptif');
+
+// Scheduler: target aktual yang telah terpenuhi tidak menjadi permintaan permanen.
+DB::statement('CREATE TABLE job_bank_nlp (id TEXT PRIMARY KEY, id_materi INTEGER, payload TEXT, status TEXT, created_at TEXT, updated_at TEXT)');
+DB::statement('CREATE TABLE permintaan_stok_nlp (id_laporan INTEGER PRIMARY KEY, id_materi INTEGER, status TEXT, job_id TEXT, catatan TEXT, created_at TEXT, updated_at TEXT)');
+DB::table('permintaan_stok_nlp')->insert(['id_laporan' => 8, 'id_materi' => 1, 'status' => 'pending']);
+DB::table('kebutuhan_stok_latihan')->insert(['id_topik' => 4, 'level' => 'C4', 'target' => 3]);
+Http::fake([
+    'http://mock.invalid/*' => function ($request) {
+        throw new RuntimeException('Tidak boleh ada HTTP ketika stok cukup dan tidak ada job aktif.');
+    },
+]);
+
+$artisan = $app->make(Kernel::class);
+cek('Cek stok berhasil', $artisan->call('nlp:isi-stok-otomatis', ['--cek' => true]), 0);
+cek('Cek stok tidak mengubah kebutuhan', DB::table('kebutuhan_stok_latihan')->count(), 1);
+cek('Cek stok tidak mengubah laporan', DB::table('permintaan_stok_nlp')->value('status'), 'pending');
+cek('Scheduler stok berhasil', $artisan->call('nlp:isi-stok-otomatis'), 0);
+cek('Scheduler menghapus kebutuhan terpenuhi', DB::table('kebutuhan_stok_latihan')->count(), 0);
+cek('Scheduler menutup laporan tanpa generasi', DB::table('permintaan_stok_nlp')->value('status'), 'done');
+cek('Tidak ada job baru saat stok cukup', DB::table('job_bank_nlp')->count(), 0);
+Http::assertNothingSent();
 
 echo "Integrasi distribusi adaptif selesai.\n";

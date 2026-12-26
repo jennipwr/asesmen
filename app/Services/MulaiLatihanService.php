@@ -306,10 +306,13 @@ class MulaiLatihanService
                 continue;
             }
 
-            // Rencanakan berdasarkan dukungan Bloom, bukan stok fisik saat ini.
-            $stokBloom = array_fill_keys(array_keys($blueprintBloom[$idTopik]), $jumlah + $batasTambahan);
-
+            // Rencana dibatasi kapasitas kandidat NLP, bukan stok fisik saat ini.
             try {
+                $stokBloom = $this->bloom->batasRencana(
+                    $blueprintBloom[$idTopik],
+                    $item->kelayakan_bloom_json,
+                    $jumlah + $batasTambahan
+                );
                 $pilihan = $this->bloom->pilihanKuota(
                     $blueprintBloom[$idTopik],
                     $riwayatBloom['profil'][$idTopik] ?? [],
@@ -486,6 +489,14 @@ class MulaiLatihanService
             $id = $item->getKey();
             $tersedia = $stok[$id]->countBy('level_kognitif');
 
+            foreach ($tersedia as $level => $jumlahTersedia) {
+                DB::table('kebutuhan_stok_latihan')
+                    ->where('id_topik', $id)
+                    ->where('level', $level)
+                    ->where('target', '<=', $jumlahTersedia)
+                    ->delete();
+            }
+
             foreach ($alokasi[$id] ?? [] as $level => $jumlah) {
                 if ($jumlah <= $tersedia->get($level, 0)) {
                     continue;
@@ -633,6 +644,9 @@ class MulaiLatihanService
                 ];
             }
 
+            $metadata = $soal->metadata_nlp_json;
+            $itemNlp = $metadata['private_item'] ?? $metadata;
+
             $percobaan->soalPercobaan()->create([
                 'id_soal' => $soal->getKey(),
                 'id_topik' => $soal->id_topik,
@@ -652,7 +666,7 @@ class MulaiLatihanService
                     'konsep_target',
                     'subtopik',
                     'kutipan_sumber',
-                ]) + ['private_item' => $soal->metadata_nlp_json],
+                ]) + ['private_item' => $itemNlp],
             ]);
         }
     }

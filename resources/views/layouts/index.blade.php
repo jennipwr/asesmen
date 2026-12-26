@@ -95,6 +95,7 @@
                     'group' => 'Evaluasi',
                     'active' => [
                         'latihan.riwayat',
+                        'latihan.riwayat.detail',
                         'latihan.hasil',
                     ],
                     'name' => 'Riwayat Hasil',

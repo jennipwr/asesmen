@@ -108,4 +108,35 @@ foreach (['rubrik', 'review', 'evidence'] as $case) {
     cek($rejected);
 }
 
-echo "5 uji pemetaan bank NLP berhasil.\n";
+foreach (['id_duplikat', 'rubrik_bukan_array', 'id_rubrik_salah', 'evidence_bukan_array'] as $kasus) {
+    $buruk = $item;
+
+    if ($kasus === 'id_duplikat') {
+        $buruk['target_ids'][] = 't1';
+    } elseif ($kasus === 'rubrik_bukan_array') {
+        $buruk['question']['rubric'][0] = 'tidak valid';
+    } elseif ($kasus === 'id_rubrik_salah') {
+        $buruk['question']['rubric'][0]['criterion_id'] = 'R02';
+    } else {
+        $buruk['evidence']['t1'][0] = 'tidak valid';
+    }
+
+    $ditolak = false;
+    try {
+        $s->petakan($buruk);
+    } catch (RuntimeException $e) {
+        $ditolak = true;
+    }
+    cek($ditolak);
+    echo "OK: {$kasus} ditolak\n";
+}
+
+$bukti = ['quote' => 'Bukti', 'pages' => [14], 'start' => 0, 'end' => 5];
+cek($s->buktiSesuai($bukti, 'Bukti sumber.', 14, 15));
+cek(! $s->buktiSesuai($bukti, 'Sumber berbeda.', 14, 15));
+cek(! $s->buktiSesuai($bukti, 'Bukti sumber.', 15, 16));
+$bukti['start'] = 1;
+cek(! $s->buktiSesuai($bukti, 'Bukti sumber.', 14, 15));
+echo "OK: validasi kutipan, halaman dan offset\n";
+
+echo "Semua uji pemetaan bank NLP berhasil.\n";

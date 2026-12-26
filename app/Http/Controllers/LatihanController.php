@@ -103,16 +103,34 @@ class LatihanController extends Controller
     {
         $mahasiswa = $this->mahasiswa($request);
 
-        $percobaan = $mahasiswa->percobaan()
+        $latihanAktif = $mahasiswa->percobaan()
             ->where('status_percobaan', 'dikerjakan')
+            ->with('pertemuan')
+            ->withCount('soalPercobaan')
+            ->withCount([
+                'soalPercobaan as terjawab_count' => function ($query) {
+                    $query->where(function ($soal) {
+                        $soal->where(function ($uraian) {
+                            $uraian->where('tipe_soal_snapshot', 'uraian')
+                                ->whereHas('jawaban', function ($jawaban) {
+                                    $jawaban->whereRaw("TRIM(COALESCE(jawaban_teks, '')) <> ''");
+                                });
+                        })->orWhere(function ($pg) {
+                            $pg->where('tipe_soal_snapshot', 'pilihan_ganda')
+                                ->whereHas('jawaban', function ($jawaban) {
+                                    $jawaban->whereNotNull('jawaban_dipilih_snapshot')
+                                        ->where('jawaban_dipilih_snapshot', '<>', '')
+                                        ->whereIn('tingkat_keyakinan', [1, 2, 3]);
+                                });
+                        });
+                    });
+                },
+            ])
             ->latest('waktu_mulai')
-            ->first();
+            ->orderByDesc('id_percobaan')
+            ->get();
 
-        if ($percobaan) {
-            return redirect()->route('latihan.kerjakan', $percobaan);
-        }
-
-        return redirect()->route('latihan.index');
+        return view('mahasiswa.aktif', compact('latihanAktif'));
     }
 
     public function index(Request $request)
@@ -294,7 +312,20 @@ class LatihanController extends Controller
             404
         );
 
-        return response()->file($disk->path($materi->path_file), [
+        $path = $disk->path($materi->path_file);
+        if ($request->boolean('highlight')) {
+            $query = $mahasiswa->percobaan()
+                ->where('id_pertemuan', $materi->id_pertemuan)
+                ->where('status_percobaan', 'selesai')
+                ->where('status_hasil', 'final');
+            if ($request->filled('percobaan')) {
+                $query->whereKey($request->query('percobaan'));
+            }
+            $final = $query->latest('percobaan_ke')->first();
+            $path = app(\App\Services\HighlightMateriService::class)->buat($materi, $final, $request->query('soal')) ?? $path;
+        }
+
+        return response()->file($path, [
             'Content-Type' => 'application/pdf',
             'Content-Disposition' => 'inline',
             'Cache-Control' => 'private, no-store',
@@ -355,6 +386,35 @@ class LatihanController extends Controller
         return view('mahasiswa.kerjakan', compact('percobaan'));
     }
 
+    public function durasi(Request $request, PercobaanAsesmen $percobaan)
+    {
+        $this->milik($request, $percobaan);
+        $data = $request->validate([
+            'durasi_aktif_detik' => ['required', 'integer', 'min:0', 'max:2147483647'],
+        ]);
+
+        $this->simpanDurasiAktif($percobaan, (int) $data['durasi_aktif_detik'], true);
+
+        return response()->json(['ok' => true]);
+    }
+
+    private function simpanDurasiAktif(PercobaanAsesmen $percobaan, int $detik, bool $aktifSaja): void
+    {
+        // Durasi bersifat informatif, bukan dasar penilaian.
+        $query = \Illuminate\Support\Facades\DB::table('percobaan_asesmen')
+            ->where('id_percobaan', $percobaan->getKey())
+            ->where(function ($query) use ($detik) {
+                $query->whereNull('durasi_aktif_detik')
+                    ->orWhere('durasi_aktif_detik', '<', $detik);
+            });
+
+        if ($aktifSaja) {
+            $query->where('status_percobaan', 'dikerjakan');
+        }
+
+        $query->update(['durasi_aktif_detik' => $detik]);
+    }
+
     public function simpan(
         SimpanLatihanRequest $request,
         PercobaanAsesmen $percobaan,
@@ -363,14 +423,22 @@ class LatihanController extends Controller
         $mahasiswa = $this->milik($request, $percobaan);
         $data = $request->validated();
 
+        $durasi = $request->validate([
+            'durasi_aktif_detik' => ['nullable', 'integer', 'min:0', 'max:2147483647'],
+        ]);
+
         $service->prosesJawaban($mahasiswa, $percobaan, $data);
+
+        if (isset($durasi['durasi_aktif_detik'])) {
+            $this->simpanDurasiAktif($percobaan, (int) $durasi['durasi_aktif_detik'], false);
+        }
 
         if ($data['aksi'] === 'selesai') {
             return redirect()->route('latihan.hasil', $percobaan)
                 ->with('success', 'Jawaban latihan telah dikirim.');
         }
 
-        return back()->with('success', 'Jawaban sementara tersimpan.');
+        return redirect()->route('latihan.aktif')->with('success', 'Jawaban sementara tersimpan.');
     }
 
     public function hasil(Request $request, PercobaanAsesmen $percobaan)
@@ -378,7 +446,7 @@ class LatihanController extends Controller
         $this->milik($request, $percobaan);
         abort_unless($percobaan->status_percobaan === 'selesai', 404);
 
-        if ($percobaan->status_hasil === 'belum_dinilai') {
+        if ($percobaan->status_hasil !== 'final') {
             return view('mahasiswa.hasil-menunggu', compact('percobaan'));
         }
 
@@ -395,7 +463,7 @@ class LatihanController extends Controller
             ->whereHas('soalPercobaan', function ($query) use ($percobaan) {
                 $query->whereIn('id_soal', $percobaan->soalPercobaan->pluck('id_soal'));
             })
-            ->with('soalPercobaan')
+            ->with(['soalPercobaan', 'pemeriksaan' => fn ($query) => $query->whereNotNull('keputusan_akhir')->orderByDesc('pemeriksaan_ke')])
             ->orderByDesc('id_laporan')
             ->get()
             ->groupBy(fn ($item) => $item->soalPercobaan->id_soal . ':' . $item->soalPercobaan->versi_soal_snapshot);

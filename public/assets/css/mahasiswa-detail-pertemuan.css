@@ -56,3 +56,271 @@ body.detail-reader-open { overflow: hidden; }
 
 @container (max-width: 850px) { .detail-meeting-grid { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 575px) { .detail-meeting { --reader-height: max(440px, 70vh); } .detail-reader-head, .detail-reader-footer { padding: 12px; } .detail-reader.is-focused { inset: 0; border-radius: 0; } }
+
+/* Detail halaman pertemuan */
+.detail-page-heading {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 24px;
+}
+.detail-page-heading .detail-back {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    margin: 0;
+    border: 1px solid var(--app-line);
+    border-radius: 8px;
+    background: #fff;
+}
+.detail-heading-copy { min-width: 0; }
+.detail-heading-copy h1 {
+    font-size: clamp(1.5rem, 2.5vw, 2rem);
+    font-weight: 700;
+    letter-spacing: -.025em;
+    margin: 5px 0;
+    overflow-wrap: anywhere;
+}
+.detail-heading-copy p { margin: 0; color: var(--app-muted); font-size: .9rem; }
+.detail-meeting-grid { align-items: start; }
+.detail-reader { padding: 12px; }
+.detail-reader-head { padding: 2px 2px 12px; }
+.detail-reader-title { display: flex; align-items: center; gap: 10px; }
+.detail-reader-title h2 { margin: 0; font-size: .95rem; overflow-wrap: anywhere; }
+.detail-file-icon { color: #c64e4e; flex-shrink: 0; }
+.detail-pdf { border-radius: 6px; }
+.detail-actions { margin-top: 0; padding-top: 6px; }
+.detail-recommend-kind { display: block; color: var(--app-primary-strong); font-size: .9rem; margin-bottom: 8px; }
+.detail-recommend-label { font-size: .8rem !important; }
+.detail-recommend-link { display: block; padding: 10px 0; overflow-wrap: anywhere; }
+.detail-recommend-link strong { display: block; color: var(--app-text); font-size: .88rem; font-weight: 600; }
+.detail-recommend-link span { color: var(--app-primary-strong); font-size: .8rem; }
+.detail-recommend-more { border-top: 1px solid var(--app-line); padding-top: 8px; }
+.detail-recommend-more summary { cursor: pointer; color: var(--app-muted); font-size: .8rem; }
+.detail-reader.is-focused { padding: 12px; }
+.detail-reader.is-focused [data-reader-focus] { color: #b54747; }
+@media (max-width: 767px) {
+    .detail-meeting-grid { grid-template-columns: minmax(0, 1fr); }
+    .detail-page-heading { gap: 12px; }
+}
+
+/* ========================================
+   Tindak Lanjut dan Rekomendasi Materi
+======================================== */
+
+.detail-follow-up {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.detail-follow-up h3 {
+    margin: 0;
+    color: var(--app-text);
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+
+/* Jenis latihan yang disarankan */
+
+.detail-recommend-kind {
+    --recommend-accent: var(--app-primary-strong);
+    --recommend-background: #edf2fc;
+
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px;
+    margin: 0;
+    border-radius: 8px;
+    background: var(--recommend-background);
+    color: var(--recommend-accent);
+}
+
+.detail-recommend-kind.is-remedial {
+    --recommend-accent: #b76a21;
+    --recommend-background: #fff3e5;
+}
+
+.detail-recommend-kind-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-size: 25px;
+    line-height: 1;
+}
+
+.detail-recommend-kind-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+}
+
+.detail-recommend-kind-copy span {
+    font-size: .75rem;
+    font-weight: 500;
+    line-height: 1.4;
+}
+
+.detail-recommend-kind-copy strong {
+    font-size: .95rem;
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+
+/* Daftar rekomendasi materi */
+
+.detail-recommend-material {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.detail-recommend-material h4 {
+    margin: 0;
+    color: var(--app-text);
+    font-size: .875rem;
+    font-weight: 600;
+}
+
+.detail-recommend-list {
+    overflow: hidden;
+    border: 1px solid var(--app-line);
+    border-radius: 8px;
+    background: #fff;
+}
+
+
+/* Item rekomendasi materi */
+
+.detail-recommend-link {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 13px 12px;
+    color: var(--app-text);
+    text-decoration: none;
+    transition: background-color .2s ease;
+}
+
+.detail-recommend-link:hover {
+    background: #f5f8ff;
+    color: var(--app-primary-strong);
+}
+
+.detail-recommend-link-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    color: var(--app-primary-strong);
+    font-size: 20px;
+    line-height: 1;
+}
+
+.detail-recommend-link-copy {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+}
+
+.detail-recommend-link-copy strong {
+    color: var(--app-text);
+    font-size: .85rem;
+    font-weight: 500;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.detail-recommend-link-copy span {
+    color: var(--app-muted);
+    font-size: .75rem;
+    line-height: 1.4;
+}
+
+.detail-recommend-external {
+    flex-shrink: 0;
+    color: var(--app-primary-strong);
+    font-size: 15px;
+}
+
+
+/* Expand rekomendasi lainnya */
+
+.detail-recommend-more {
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+    border-top: 1px solid var(--app-line);
+}
+
+.detail-recommend-more summary {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 11px 10px;
+    list-style: none;
+    color: var(--app-primary-strong);
+    font-size: .75rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color .2s ease;
+}
+
+.detail-recommend-more summary::-webkit-details-marker {
+    display: none;
+}
+
+.detail-recommend-more summary:hover {
+    background: #f5f8ff;
+}
+
+.detail-recommend-more summary i {
+    font-size: 14px;
+    transition: transform .2s ease;
+}
+
+.detail-recommend-hide {
+    display: none;
+}
+
+.detail-recommend-more[open] .detail-recommend-show {
+    display: none;
+}
+
+.detail-recommend-more[open] .detail-recommend-hide {
+    display: inline;
+}
+
+.detail-recommend-more[open] summary i {
+    transform: rotate(180deg);
+}
+
+.detail-recommend-extra .detail-recommend-link {
+    border-top: 1px solid var(--app-line);
+}
+
+
+/* Tombol lanjutkan latihan */
+
+.detail-continue-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 42px;
+    font-weight: 600;
+}
+
+.detail-continue-button i {
+    font-size: 17px;
+}

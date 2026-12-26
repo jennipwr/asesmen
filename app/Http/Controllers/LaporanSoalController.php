@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\LaporanSoal;
 use App\Services\PutuskanLaporanSoal;
+use App\Services\RevisiSoalNlp;
+use Illuminate\Validation\ValidationException;
 use Illuminate\Http\Request;
 
 class LaporanSoalController extends Controller
@@ -79,7 +81,7 @@ class LaporanSoalController extends Controller
 
     public function show(LaporanSoal $laporan)
     {
-        $laporan->load(['pelapor.user', 'soalPercobaan.topik.materi', 'soalPercobaan.soal', 'soalPercobaan.percobaan.pertemuan',
+        $laporan->load(['pelapor.user', 'soalPercobaan.topik.materi', 'soalPercobaan.soal.opsi', 'soalPercobaan.percobaan.pertemuan',
             'pemeriksaan' => fn ($q) => $q->orderByDesc('pemeriksaan_ke'), 'pemeriksaan.perubahan']);
 
         $snapshot = $laporan->soalPercobaan;
@@ -95,7 +97,26 @@ class LaporanSoalController extends Controller
             }
         }
         $permintaan = \Illuminate\Support\Facades\DB::table('permintaan_stok_nlp')->where('id_laporan', $laporan->getKey())->first();
-        return view(request()->boolean('modal') ? 'admin.laporan._detail' : 'admin.laporan.show', compact('laporan', 'stok', 'permintaan'));
+        $pratinjauRevisi = null;
+        $errorRevisi = null;
+        $pemeriksaan = $laporan->pemeriksaan->first();
+
+        if ($soal && $pemeriksaan?->rekomendasi_ai === 'revise'
+            && ($pemeriksaan->usulan_revisi['versi_skema'] ?? null) === 1
+            && $laporan->status_laporan === 'menunggu_admin'
+            && $pemeriksaan->keputusan_akhir === null) {
+            try {
+                $pratinjauRevisi = app(RevisiSoalNlp::class)
+                    ->pratinjau($laporan, $pemeriksaan, $soal);
+            } catch (ValidationException $e) {
+                $errorRevisi = $e->errors()['revisi'][0];
+            }
+        }
+
+        return view(
+            request()->boolean('modal') ? 'admin.laporan._detail' : 'admin.laporan.show',
+            compact('laporan', 'stok', 'permintaan', 'pratinjauRevisi', 'errorRevisi')
+        );
     }
     public function ulang(LaporanSoal $laporan)
     {
@@ -127,5 +148,31 @@ class LaporanSoalController extends Controller
         $data = $request->validate(['keputusan' => 'required|in:keep,disable,revise', 'alasan' => 'required|string|max:2000']);
         $service->putuskan($laporan->getKey(), $data['keputusan'], $data['alasan']);
         return redirect()->route('laporan.show', ['laporan' => $laporan, 'modal' => request()->boolean('modal') ? 1 : null])->with('success', 'Keputusan laporan tersimpan.');
+    }
+
+    public function terapkanRevisi(Request $request, LaporanSoal $laporan, RevisiSoalNlp $service)
+    {
+        $tujuan = redirect()->route('laporan.show', [
+            'laporan' => $laporan,
+            'modal' => $request->boolean('modal') ? 1 : null,
+        ]);
+
+        try {
+            $data = $request->validate([
+                'id_pemeriksaan' => 'required|integer|min:1',
+            ]);
+
+            $service->terapkan($laporan->getKey(), (int) $data['id_pemeriksaan']);
+        } catch (ValidationException $e) {
+            return $tujuan->withErrors($e->errors());
+        } catch (\Throwable $e) {
+            report($e);
+
+            return $tujuan->withErrors([
+                'revisi' => 'Perbaikan tidak dapat disimpan. Transaksi dibatalkan. Periksa log Laravel sebelum mencoba lagi.',
+            ]);
+        }
+
+        return $tujuan->with('success', 'Perbaikan soal berhasil diterapkan. Riwayat latihan tetap utuh.');
     }
 }

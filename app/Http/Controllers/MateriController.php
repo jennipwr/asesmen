@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Models\Materi;
 use App\Models\Pertemuan;
 use App\Models\Soal;
-use App\Services\NlpClient;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -259,182 +258,19 @@ class MateriController extends Controller
         return view('materi.show', compact('materi'));
     }
 
-    public function proses(Materi $materi, NlpClient $nlp)
+    // Nama route lama dipertahankan, tetapi kontrak sinkron lama tidak digunakan.
+    public function proses(Materi $materi)
     {
-        abort_if($materi->nlp_request_id, 409, 'Gunakan alur NLP pada detail materi.');
-        $locked = Materi::whereKey($materi->getKey())
-            ->whereIn('status_pemrosesan', ['belum_diproses', 'gagal'])
-            ->update([
-                'status_pemrosesan' => 'diproses',
-                'pesan_error' => null,
-            ]);
-
-        abort_unless($locked === 1, 409);
-
-        try {
-            $nlp->ekstrak($materi);
-        } catch (Throwable $e) {
-            if ($materi->fresh()->status_pemrosesan !== 'berhasil') {
-                $materi->update([
-                    'status_pemrosesan' => 'gagal',
-                    'pesan_error' => NlpClient::pesan($e),
-                ]);
-            }
-
-            return back()->withErrors(['file' => NlpClient::pesan($e)]);
-        }
-
-        return back()->with('success', 'Materi berhasil diekstrak. Pengaturan soal sekarang tersedia.');
+        abort(409, 'Gunakan alur ekstraksi NLP terbaru pada halaman tambah materi.');
     }
 
-    public function generasi(Request $request, Materi $materi, NlpClient $nlp)
+    public function generasi(Request $request, Materi $materi)
     {
-        abort_if($materi->nlp_request_id, 409, 'Gunakan alur NLP pada detail materi.');
-        $data = $this->pengaturan($request, $materi);
-        $kurang = [];
-
-        foreach ($materi->topik as $t) {
-            $stok = $t->soal()
-                ->where('is_aktif', true)
-                ->whereNotExists(Soal::laporanAktifQuery())
-                ->whereIn('status_validasi', ['valid', 'draft'])
-                ->count();
-
-            $target = max($data['kuota'][$t->id_topik], $data['minimum_stok'] ?? 0);
-            $jumlah = $target - $stok;
-
-            if ($jumlah > 0) {
-                $kurang[$t->id_topik] = $jumlah;
-            }
-        }
-
-        if (! $kurang) {
-            return back()
-                ->withInput()
-                ->with('success', 'Stok memenuhi kuota. Klik Simpan Bank Soal untuk menerbitkannya.');
-        }
-
-        if (array_sum($kurang) > 200) {
-            return back()
-                ->withInput()
-                ->withErrors(['generasi' => 'Generasi maksimal 200 soal per permintaan. Kurangi target stok untuk tahap ini.']);
-        }
-
-        try {
-            $jumlah = $nlp->generasi($materi, $kurang);
-        } catch (Throwable $e) {
-            return back()->withInput()->withErrors(['generasi' => NlpClient::pesan($e)]);
-        }
-
-        return back()
-            ->withInput()
-            ->with('success', "$jumlah soal unik disimpan sebagai draf. Periksa stok sebelum menyimpan bank soal.");
+        abort(409, 'Gunakan generasi bank NLP berdasarkan blueprint Bloom pada detail materi.');
     }
 
     public function simpanBank(Request $request, Materi $materi)
     {
-        abort_if($materi->nlp_request_id, 409, 'Gunakan alur NLP pada detail materi.');
-        $data = $this->pengaturan($request, $materi);
-
-        DB::transaction(function () use ($materi, $data) {
-            $pertemuan = Pertemuan::whereKey($materi->id_pertemuan)
-                ->lockForUpdate()
-                ->firstOrFail();
-
-            $materi = Materi::whereKey($materi->getKey())
-                ->lockForUpdate()
-                ->firstOrFail();
-
-            foreach ($materi->topik as $t) {
-                $kuota = (int) $data['kuota'][$t->id_topik];
-                $soal = $t->soal()
-                    ->where('is_aktif', true)
-                    ->whereNotExists(Soal::laporanAktifQuery())
-                    ->whereIn('status_validasi', ['valid', 'draft'])
-                    ->lockForUpdate()
-                    ->get();
-
-                if ($soal->count() < $kuota) {
-                    throw ValidationException::withMessages([
-                        'kuota' => 'Stok soal topik ' . $t->nama_topik . ' belum memenuhi kuota.',
-                    ]);
-                }
-
-                if ($t->blueprint_bloom_json !== null) {
-                    $bloom = app(\App\Services\DistribusiBloom::class);
-                    if (!$bloom->validasi($t->blueprint_bloom_json, $kuota)) {
-                        throw ValidationException::withMessages(['kuota' => 'Kuota tidak sesuai blueprint '.$t->nama_topik]);
-                    }
-                    foreach ($t->blueprint_bloom_json as $level => $n) {
-                        $tipe = in_array($level, ['C5', 'C6'], true) ? 'uraian' : 'pilihan_ganda';
-                        if ($soal->where('level_kognitif', $level)->where('tipe_soal', $tipe)->count() < $n) {
-                            throw ValidationException::withMessages(['kuota' => "Stok {$level} topik {$t->nama_topik} belum cukup."]);
-                        }
-                    }
-                }
-                $draftIds = $soal->where('status_validasi', 'draft')->modelKeys();
-                $t->soal()->whereKey($draftIds)->update(['status_validasi' => 'valid']);
-                $t->update(['kuota_soal_awal' => $kuota]);
-            }
-
-            $materi->update(['status_materi' => 'published']);
-
-            $materiTerbit = $pertemuan->materi()
-                ->where('status_materi', 'published')
-                ->with('topik')
-                ->get();
-
-            $total = $materiTerbit->flatMap->topik->sum('kuota_soal_awal');
-
-
-            $stok = Soal::tersedia()
-                ->whereHas('topik.materi', function ($q) use ($pertemuan) {
-                    $q->where('id_pertemuan', $pertemuan->getKey())
-                        ->where('status_materi', 'published');
-                })
-                ->count();
-
-            if ($stok < $total) {
-                throw ValidationException::withMessages([
-                    'kuota' => 'Stok bank soal pertemuan belum cukup untuk kuota latihan.',
-                ]);
-            }
-
-            $pertemuan->update([
-                'jumlah_soal_awal' => $total,
-                'batas_penguasaan' => $data['batas_penguasaan'],
-                'status_pertemuan' => 'published',
-            ]);
-        });
-
-        return redirect()
-            ->route('bank.pertemuan', $materi->id_pertemuan)
-            ->with('success', 'Bank soal dan pengaturan latihan disimpan.');
-    }
-
-    private function pengaturan(Request $request, Materi $materi): array
-    {
-        abort_unless($materi->status_pemrosesan === 'berhasil', 409, 'Selesaikan ekstraksi materi terlebih dahulu.');
-
-        $materi->load('topik');
-
-        $data = $request->validate([
-            'batas_penguasaan' => ['required', 'numeric', 'between:0,100'],
-            'minimum_stok' => ['nullable', 'integer', 'between:1,50'],
-            'kuota' => ['required', 'array'],
-            'kuota.*' => ['required', 'integer', 'between:1,50'],
-        ]);
-
-        $ids = $materi->topik->modelKeys();
-        $jumlahKuotaValid = count($ids) === count($data['kuota'])
-            && empty(array_diff($ids, array_keys($data['kuota'])));
-
-        if (! $ids || ! $jumlahKuotaValid || array_sum($data['kuota']) > 200) {
-            throw ValidationException::withMessages([
-                'kuota' => 'Isi kuota setiap topik. Jumlah maksimal 200 soal per materi.',
-            ]);
-        }
-
-        return $data;
+        abort(409, 'Gunakan penerbitan bank NLP berdasarkan blueprint Bloom pada detail materi.');
     }
 }

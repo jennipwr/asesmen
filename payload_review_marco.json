@@ -1,0 +1,233 @@
+{
+    "id_laporan": 9,
+    "kategori": "kunci_salah",
+    "alasan_laporan": "kunci jawaban salah. seharusnya memperoleh laba bukan meningkatkan kepuasan pelanggan",
+    "soal_dilaporkan": {
+        "id_soal": 267,
+        "id_topik": 27,
+        "versi_soal_snapshot": 2,
+        "pertanyaan_snapshot": "Apa tujuan utama kegiatan operasional dalam suatu perusahaan?",
+        "opsi_snapshot": [
+            {
+                "id_opsi": 935,
+                "isi_opsi": "Memperoleh laba",
+                "label_opsi": "A"
+            },
+            {
+                "id_opsi": 933,
+                "isi_opsi": "Menjamin kepatuhan terhadap seluruh regulasi pemerintah",
+                "label_opsi": "B"
+            },
+            {
+                "id_opsi": 936,
+                "isi_opsi": "Meningkatkan kepuasan pelanggan",
+                "label_opsi": "C"
+            },
+            {
+                "id_opsi": 934,
+                "isi_opsi": "Memperluas pangsa pasar secara berkelanjutan",
+                "label_opsi": "D"
+            }
+        ],
+        "jawaban_benar_snapshot": "C",
+        "penjelasan_snapshot": "Kegiatan operasional perusahaan diarahkan untuk menghasilkan laba sebagai tujuan utamanya.",
+        "metadata_soal_snapshot": {
+            "id_chunk": 104,
+            "level_kognitif": "C1",
+            "konsep_target": "88b6278d-c6b8-5de1-8b11-2f88e366e891",
+            "subtopik": "Sistem Informasi Manajemen > 1. Sistem manajemen > 1.1 Pengertian dan tujuan sistem manajemen",
+            "kutipan_sumber": "Dalam perusahaan, tujuan utama kegiatan operasional adalah memperoleh laba.",
+            "private_item": {
+                "assessed_target_ids": [
+                    "88b6278d-c6b8-5de1-8b11-2f88e366e891"
+                ],
+                "bloom": "C1",
+                "display_key": "A",
+                "evidence": {
+                    "88b6278d-c6b8-5de1-8b11-2f88e366e891": [
+                        {
+                            "chunk_id": "p0002",
+                            "end": 151,
+                            "pages": [
+                                1
+                            ],
+                            "quote": "Dalam perusahaan, tujuan utama kegiatan operasional adalah memperoleh laba.",
+                            "start": 76
+                        }
+                    ]
+                },
+                "mode": "tambahan",
+                "plan_id": "c18d963042728d3db31f",
+                "question": {
+                    "explanation": "Kegiatan operasional perusahaan diarahkan untuk menghasilkan laba sebagai tujuan utamanya.",
+                    "key": "D",
+                    "options": [
+                        "Menjamin kepatuhan terhadap seluruh regulasi pemerintah",
+                        "Memperluas pangsa pasar secara berkelanjutan",
+                        "Memperoleh laba",
+                        "Meningkatkan kepuasan pelanggan"
+                    ],
+                    "stem": "Apa tujuan utama kegiatan operasional dalam suatu perusahaan?"
+                },
+                "question_id": "bf32c0284918b4e53f131efe",
+                "ref_topik": "T-c11f924cd330",
+                "target_ids": [
+                    "88b6278d-c6b8-5de1-8b11-2f88e366e891"
+                ]
+            }
+        },
+        "tipe_soal_snapshot": "pilihan_ganda",
+        "rubrik_snapshot": null,
+        "jawaban_acuan_snapshot": null,
+        "alternatif_jawaban_snapshot": null,
+        "options": [
+            {
+                "id_opsi": 935,
+                "isi_opsi": "Memperoleh laba",
+                "label_opsi": "A",
+                "is_benar": false
+            },
+            {
+                "id_opsi": 933,
+                "isi_opsi": "Menjamin kepatuhan terhadap seluruh regulasi pemerintah",
+                "label_opsi": "B",
+                "is_benar": false
+            },
+            {
+                "id_opsi": 936,
+                "isi_opsi": "Meningkatkan kepuasan pelanggan",
+                "label_opsi": "C",
+                "is_benar": true
+            },
+            {
+                "id_opsi": 934,
+                "isi_opsi": "Memperluas pangsa pasar secara berkelanjutan",
+                "label_opsi": "D",
+                "is_benar": false
+            }
+        ]
+    },
+    "soal_terkini": {
+        "id_soal": 267,
+        "versi": 2,
+        "pertanyaan": "Apa tujuan utama kegiatan operasional dalam suatu perusahaan?",
+        "penjelasan_jawaban": "Kegiatan operasional perusahaan diarahkan untuk menghasilkan laba sebagai tujuan utamanya.",
+        "tipe_soal": "pilihan_ganda",
+        "rubrik_json": null,
+        "jawaban_acuan": null,
+        "alternatif_jawaban": null,
+        "metadata_nlp_json": {
+            "assessed_target_ids": [
+                "88b6278d-c6b8-5de1-8b11-2f88e366e891"
+            ],
+            "bloom": "C1",
+            "display_key": "A",
+            "evidence": {
+                "88b6278d-c6b8-5de1-8b11-2f88e366e891": [
+                    {
+                        "chunk_id": "p0002",
+                        "end": 151,
+                        "pages": [
+                            1
+                        ],
+                        "quote": "Dalam perusahaan, tujuan utama kegiatan operasional adalah memperoleh laba.",
+                        "start": 76
+                    }
+                ]
+            },
+            "mode": "tambahan",
+            "plan_id": "c18d963042728d3db31f",
+            "question": {
+                "explanation": "Kegiatan operasional perusahaan diarahkan untuk menghasilkan laba sebagai tujuan utamanya.",
+                "key": "D",
+                "options": [
+                    "Menjamin kepatuhan terhadap seluruh regulasi pemerintah",
+                    "Memperluas pangsa pasar secara berkelanjutan",
+                    "Memperoleh laba",
+                    "Meningkatkan kepuasan pelanggan"
+                ],
+                "stem": "Apa tujuan utama kegiatan operasional dalam suatu perusahaan?"
+            },
+            "question_id": "bf32c0284918b4e53f131efe",
+            "ref_topik": "T-c11f924cd330",
+            "target_ids": [
+                "88b6278d-c6b8-5de1-8b11-2f88e366e891"
+            ]
+        },
+        "opsi": [
+            {
+                "id_opsi": 933,
+                "label_opsi": "A",
+                "isi_opsi": "Menjamin kepatuhan terhadap seluruh regulasi pemerintah",
+                "is_benar": false
+            },
+            {
+                "id_opsi": 934,
+                "label_opsi": "B",
+                "isi_opsi": "Memperluas pangsa pasar secara berkelanjutan",
+                "is_benar": false
+            },
+            {
+                "id_opsi": 935,
+                "label_opsi": "C",
+                "isi_opsi": "Memperoleh laba",
+                "is_benar": false
+            },
+            {
+                "id_opsi": 936,
+                "label_opsi": "D",
+                "isi_opsi": "Meningkatkan kepuasan pelanggan",
+                "is_benar": true
+            }
+        ],
+        "options": [
+            {
+                "id_opsi": 933,
+                "label_opsi": "A",
+                "isi_opsi": "Menjamin kepatuhan terhadap seluruh regulasi pemerintah",
+                "is_benar": false
+            },
+            {
+                "id_opsi": 934,
+                "label_opsi": "B",
+                "isi_opsi": "Memperluas pangsa pasar secara berkelanjutan",
+                "is_benar": false
+            },
+            {
+                "id_opsi": 935,
+                "label_opsi": "C",
+                "isi_opsi": "Memperoleh laba",
+                "is_benar": false
+            },
+            {
+                "id_opsi": 936,
+                "label_opsi": "D",
+                "isi_opsi": "Meningkatkan kepuasan pelanggan",
+                "is_benar": true
+            }
+        ]
+    },
+    "sumber": {
+        "evidence": {
+            "88b6278d-c6b8-5de1-8b11-2f88e366e891": [
+                {
+                    "chunk_id": "p0002",
+                    "end": 151,
+                    "pages": [
+                        1
+                    ],
+                    "quote": "Dalam perusahaan, tujuan utama kegiatan operasional adalah memperoleh laba.",
+                    "start": 76
+                }
+            ]
+        },
+        "chunks": [
+            {
+                "ref_chunk_nlp": "p0002",
+                "isi_teks": "Manajemen berhubungan dengan pengelolaan perusahaan atau organisasi bisnis. Dalam perusahaan, tujuan utama kegiatan operasional adalah memperoleh laba. Untuk mencapai tujuan tersebut, perusahaan harus mengatur sumber daya yang dimiliki, menentukan pekerjaan yang perlu dilakukan, membagi tanggung jawab, dan mengendalikan pelaksanaan pekerjaan. Sistem manajemen merupakan sistem yang bertujuan mengelola sumber daya untuk mencapai tujuan organisasi atau tujuan bisnis.\n\nSistem manajemen tidak hanya berkaitan dengan pekerjaan seorang manajer. Pengelolaan berlangsung melalui hubungan antara berbagai bagian perusahaan, mulai dari penetapan tujuan sampai pelaksanaan aktivitas sehari-hari. Sebagai ilustrasi, perusahaan manufaktur ingin meningkatkan laba. Manajemen perlu mempertimbangkan jumlah barang yang diproduksi, biaya bahan baku, kapasitas mesin, kemampuan tenaga kerja, serta kemampuan perusahaan menjual hasil produksi. Keputusan mengenai satu sumber daya dapat memengaruhi penggunaan sumber daya lainnya.\n\nSuatu sistem dapat dipahami dari sisi prosedur maupun komponen. Dari sisi prosedur, perhatian diberikan kepada urutan kegiatan yang saling berhubungan untuk menghasilkan keluaran. Dari sisi komponen, perhatian diberikan kepada unsur-unsur yang bekerja sama untuk mencapai tujuan. Kedua sudut pandang tersebut membantu memahami mekanisme proses bisnis dan kedudukan sistem informasi dalam pengelolaan perusahaan.",
+                "halaman_mulai": 1,
+                "halaman_selesai": 1
+            }
+        ]
+    }
+}

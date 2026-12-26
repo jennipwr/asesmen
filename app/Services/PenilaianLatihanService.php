@@ -56,6 +56,12 @@ class PenilaianLatihanService
             }
 
             $hasil = $this->ringkasan($percobaanAktif);
+            if ($hasil === []) {
+                throw ValidationException::withMessages([
+                    'jawaban' => 'Nilai belum dapat dihitung karena data soal atau jawaban tidak lengkap.',
+                ]);
+            }
+
             $tuntas = $this->simpanHasilTopik($percobaanAktif, $hasil);
             $this->simpanHasilAkhir($percobaanAktif, $hasil, $tuntas);
             $this->perbaruiProgres($mahasiswa, $percobaanAktif, $tuntas);
@@ -71,6 +77,12 @@ class PenilaianLatihanService
             ->with('jawaban')
             ->orderBy('nomor_urut')
             ->get();
+
+        if ($selesai && $daftarSoal->isEmpty()) {
+            throw ValidationException::withMessages([
+                'jawaban' => 'Paket latihan tidak memiliki soal.',
+            ]);
+        }
 
         // Simpan jawaban mahasiswa; ringkasan dihitung saat finalisasi.
         foreach ($daftarSoal as $soal) {
@@ -121,6 +133,15 @@ class PenilaianLatihanService
 
             if ($selesai) {
                 $kunci = $soal->jawaban_benar_snapshot;
+                $label = collect($soal->opsi_snapshot)->pluck('label_opsi');
+
+                if (! is_string($kunci) || ! $label->containsStrict($kunci)
+                    || ! in_array((int) $keyakinan, [1, 2, 3], true)) {
+                    throw ValidationException::withMessages([
+                        'jawaban' => 'Kunci atau tingkat keyakinan soal nomor ' . $soal->nomor_urut . ' tidak valid.',
+                    ]);
+                }
+
                 $benar = $pilihan === $kunci;
             }
 
@@ -162,7 +183,24 @@ class PenilaianLatihanService
         $hasil = [];
         foreach ($percobaan->soalPercobaan()->with('jawaban')->get() as $soal) {
             $j = $soal->jawaban;
-            if (!$j || $j->status_penilaian !== 'final' || $j->skor_normalisasi === null) {
+            if (! $j || ! $j->skorFinalValid()) {
+                return [];
+            }
+
+            if ($soal->tipe_soal_snapshot === 'pilihan_ganda') {
+                $label = collect($soal->opsi_snapshot)->pluck('label_opsi');
+                $pilihan = $j->jawaban_dipilih_snapshot;
+                $kunci = $soal->jawaban_benar_snapshot;
+                $benar = $pilihan === $kunci;
+
+                if (! is_string($pilihan) || ! is_string($kunci)
+                    || ! $label->containsStrict($pilihan) || ! $label->containsStrict($kunci)
+                    || ! in_array($j->tingkat_keyakinan, [1, 2, 3], true)
+                    || $j->is_benar !== $benar
+                    || $j->skor_normalisasi !== (float) $benar) {
+                    return [];
+                }
+            } elseif ($soal->tipe_soal_snapshot !== 'uraian') {
                 return [];
             }
             $id = $soal->id_topik;

@@ -9,6 +9,9 @@
     const numbers = [...quiz.querySelectorAll('[data-go]')];
     const prev = find('[data-prev]');
     const next = find('[data-next]');
+    const finalButton = find('[data-final]');
+    let leaving = false;
+    let submitting = false;
     const message = find('[data-message]');
     const success = find('[data-report-success]');
     const key = 'latihan-ui:' + quiz.dataset.attempt;
@@ -71,14 +74,16 @@
         find('[data-current]').textContent = pad(current + 1);
         find('[data-progress]').value = current + 1;
         prev.disabled = current === 0;
-        next.disabled = current === panels.length - 1;
+        const last = current === panels.length - 1;
+        next.hidden = last;
+        finalButton.hidden = !last;
+        finalButton.disabled = !required.every(complete) || submitting;
+        find('[data-incomplete]').hidden = !last || required.every(complete);
         const reportButton = find('[data-report]');
         const alreadyReported = reported.has(panels[current].dataset.reportUrl);
         reportButton.disabled = cancelled(panels[current]) || alreadyReported;
         reportButton.title = alreadyReported ? 'Soal sudah dilaporkan' : 'Laporkan soal bermasalah';
-        const answered = required.filter(complete).length;
-        find('[data-summary]').textContent = answered + ' terjawab · '
-            + (required.length - answered) + ' tersisa';
+
     }
 
     function go(index) {
@@ -108,7 +113,38 @@
         if (complete(panels[current])) message.hidden = true;
         render();
     });
+    const submitModal = bootstrap.Modal.getOrCreateInstance(document.querySelector('#quiz-submit-modal'));
+    const exitModal = bootstrap.Modal.getOrCreateInstance(document.querySelector('#quiz-exit-modal'));
+    finalButton.addEventListener('click', () => {
+        if (required.every(complete) && !submitting) submitModal.show();
+    });
+    document.querySelector('[data-exit]').addEventListener('click', (event) => {
+        event.preventDefault();
+        exitModal.show();
+    });
+    document.querySelector('[data-discard]').addEventListener('click', () => {
+        leaving = true;
+        pauseTimer();
+        window.location.replace(quiz.dataset.exitUrl);
+    });
+    // Tangkap tombol kembali selama sesi aktif; refresh/tutup tab memakai proteksi browser.
+    history.pushState({ quizGuard: true }, '', location.href);
+    window.addEventListener('popstate', () => {
+        if (leaving) return;
+        history.pushState({ quizGuard: true }, '', location.href);
+        exitModal.show();
+    });
+    window.addEventListener('beforeunload', (event) => {
+        if (!leaving) {
+            event.preventDefault();
+            event.returnValue = '';
+        }
+    });
     quiz.addEventListener('submit', (event) => {
+        if (submitting || !event.submitter) {
+            event.preventDefault();
+            return;
+        }
         // Berlaku untuk submit akhir maupun simpan sementara.
         const terlaluPanjang = panels.findIndex((panel) => {
             const essay = panel.querySelector('[data-essay]');
@@ -117,6 +153,8 @@
 
         if (terlaluPanjang !== -1) {
             event.preventDefault();
+            exitModal.hide();
+            submitModal.hide();
             go(terlaluPanjang);
             const essay = panels[terlaluPanjang].querySelector('[data-essay]');
             message.textContent = 'Jawaban soal nomor ' + (terlaluPanjang + 1)
@@ -127,18 +165,27 @@
             return;
         }
 
-        if (event.submitter?.value !== 'selesai') return;
+        if (event.submitter.value !== 'selesai') {
+            submitting = true;
+            leaving = true;
+            return;
+        }
 
         const missing = panels.findIndex((panel) => !cancelled(panel) && !complete(panel));
         if (missing !== -1) {
             event.preventDefault();
+            submitModal.hide();
             go(missing);
             message.textContent = panels[missing].querySelector('[data-essay]')
                 ? 'Lengkapi jawaban uraian soal ini.'
                 : 'Lengkapi jawaban dan tingkat keyakinan soal ini.';
             message.hidden = false;
-        } else if (!window.confirm('Kirim dan nilai latihan ini?')) {
+        } else if (!event.submitter.matches('[data-confirm-submit]')) {
             event.preventDefault();
+            submitModal.show();
+        } else {
+            submitting = true;
+            leaving = true;
         }
     });
 
@@ -223,11 +270,73 @@
         }
     });
 
-    const started = Date.now();
-    function updateTimer() {
-        const elapsed = Number(quiz.dataset.elapsed) + Math.floor((Date.now() - started) / 1000);
-        find('[data-timer]').textContent = pad(Math.floor(elapsed / 60)) + ':' + pad(elapsed % 60);
+    // Durasi aktif disimpan berkala; waktu di luar halaman tidak dihitung.
+    let accumulated = Number(quiz.dataset.elapsed) * 1000;
+    let started = document.hidden ? null : performance.now();
+    const timerInput = find('[data-timer-value]');
+    const csrf = find('input[name="_token"]').value;
+
+    function elapsedSeconds() {
+        return Math.floor((accumulated + (started === null ? 0 : performance.now() - started)) / 1000);
     }
+
+    function updateTimer() {
+        const elapsed = elapsedSeconds();
+        timerInput.value = elapsed;
+        const hours = Math.floor(elapsed / 3600);
+        const minutes = Math.floor(elapsed / 60) % 60;
+        document.querySelector('[data-timer]').textContent = (hours ? pad(hours) + ':' : '')
+            + pad(minutes) + ':' + pad(elapsed % 60);
+    }
+
+    function persistTimer() {
+        updateTimer();
+        const body = new URLSearchParams({
+            _token: csrf,
+            durasi_aktif_detik: timerInput.value,
+        });
+
+        fetch(quiz.dataset.timerUrl, {
+            method: 'POST',
+            credentials: 'same-origin',
+            keepalive: true,
+            body,
+        }).catch(() => {});
+    }
+
+    function pauseTimer() {
+        if (started !== null) {
+            accumulated += performance.now() - started;
+            started = null;
+        }
+        persistTimer();
+    }
+
+    function resumeTimer() {
+        if (!leaving && !document.hidden && started === null) {
+            started = performance.now();
+        }
+        updateTimer();
+    }
+
+    document.addEventListener('visibilitychange', () => {
+        if (document.hidden) {
+            pauseTimer();
+        } else {
+            resumeTimer();
+        }
+    });
+    window.addEventListener('pagehide', pauseTimer);
+    window.addEventListener('pageshow', resumeTimer);
+    quiz.addEventListener('submit', (event) => {
+        if (!event.defaultPrevented) {
+            pauseTimer();
+            updateTimer();
+        }
+    });
+    setInterval(() => {
+        if (started !== null) persistTimer();
+    }, 5000);
 
     quiz.querySelectorAll('[data-essay]').forEach(tampilkanJumlahKarakter);
     const soalError = panels.findIndex((panel) => panel.querySelector('[data-essay-error]'));

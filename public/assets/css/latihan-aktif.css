@@ -1,0 +1,239 @@
+.active-page {
+    width: 100%;
+    min-width: 0;
+}
+
+.active-count {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 14px;
+    border-radius: 8px;
+    background: #dfe8fa;
+    color: var(--app-primary-strong);
+    font-size: .9rem;
+    font-weight: 600;
+    min-height: 36px;
+}
+
+.active-hero .active-art-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 13px;
+    padding: 20px 15px;
+}
+
+.active-art-clip {
+    position: absolute;
+    top: -7px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 48px;
+    height: 19px;
+    border-radius: 6px;
+    background: #6386e6;
+}
+
+.active-art-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.active-hero .active-art-row i {
+    color: #19a88c;
+    font-size: 1.2rem;
+}
+
+.active-hero .active-art-row span {
+    flex: 1;
+    width: auto;
+    height: 6px;
+    margin: 0;
+    background: #d7e1f4;
+}
+
+.active-art-clock {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    display: grid;
+    place-items: center;
+    width: 76px;
+    height: 76px;
+    border: 4px solid white;
+    border-radius: 50%;
+    background: #ddfaf4;
+    color: #08705d;
+    font-size: 2.6rem;
+}
+
+/* Daftar latihan: setiap latihan memiliki kartu tersendiri. */
+.active-list {
+    display: grid;
+    gap: 16px;
+    min-width: 0;
+}
+
+.active-list-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.active-list-heading h2 {
+    margin: 0;
+    font-size: 1.1rem;
+    font-weight: 700;
+}
+
+.active-list-heading span {
+    color: var(--app-muted);
+    font-size: .85rem;
+}
+
+.active-item {
+    padding: 24px;
+    min-width: 0;
+    border: 1px solid #d6deea;
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: none;
+}
+
+.active-item-heading,
+.active-progress-label,
+.active-footer {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    justify-content: space-between;
+}
+
+.active-item-copy {
+    flex: 1;
+    min-width: 0;
+}
+
+.active-item-copy h3 {
+    margin: 0 0 5px;
+    font-size: 1.2rem;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.active-number {
+    font-size: 1.2rem;
+    font-weight: 700;
+}
+
+.active-meta {
+    color: var(--app-muted);
+    font-size: .85rem;
+}
+
+.active-status {
+    padding: 6px 12px;
+    border-radius: 20px;
+    background: #fff1df;
+    color: #986014;
+    font-size: .8rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.active-progress-label {
+    margin: 22px 0 9px;
+    font-size: .9rem;
+}
+
+.active-progress-label strong:last-child {
+    color: var(--app-primary-strong);
+}
+
+.active-progress {
+    height: 9px;
+    border-radius: 10px;
+    overflow: hidden;
+    background: var(--app-primary-soft);
+}
+
+.active-progress span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--app-primary);
+}
+
+.active-footer {
+    margin-top: 18px;
+}
+
+.active-empty h3 {
+    font-size: 1rem;
+    color: var(--app-text);
+}
+
+@media (max-width: 575px) {
+    .active-item {
+        padding: 16px;
+    }
+
+    .active-item-heading,
+    .active-footer {
+        flex-wrap: wrap;
+    }
+
+    .active-item-copy {
+        flex-basis: calc(100% - 60px);
+    }
+
+    .active-footer .btn {
+        width: 100%;
+    }
+}
+
+/* Informasi waktu mulai dan durasi aktif. */
+.active-footer-meta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    min-width: 0;
+}
+
+.active-footer-detail {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.active-duration {
+    padding-left: 16px;
+    border-left: 1px solid #d6deea;
+    font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 575px) {
+    .active-footer-meta {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .active-duration {
+        padding-left: 0;
+        border-left: 0;
+    }
+}
+
+/* Label kategori pembelajaran pada header. */
+.active-eyebrow {
+    margin-bottom: 8px;
+    color: var(--app-primary-strong);
+    font-size: .82rem;
+    font-weight: 600;
+    letter-spacing: .07em;
+    text-transform: uppercase;
+}

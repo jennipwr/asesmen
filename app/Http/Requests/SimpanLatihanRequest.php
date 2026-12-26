@@ -34,6 +34,33 @@ class SimpanLatihanRequest extends FormRequest
             'keyakinan.*' => ['nullable', 'integer', 'between:1,3'],
         ];
     }
+    public function withValidator($validator): void
+    {
+        $validator->after(function ($validator) {
+            if ($validator->errors()->isNotEmpty() || $this->input('aksi') !== 'selesai') {
+                return;
+            }
+
+            $percobaan = $this->route('percobaan');
+            foreach ($percobaan->soalPercobaan as $soal) {
+                $id = $soal->getKey();
+                if ($soal->tipe_soal_snapshot === 'uraian') {
+                    $lengkap = trim((string) $this->input('jawaban_teks.' . $id)) !== '';
+                } else {
+                    $label = $this->input('jawaban.' . $id);
+                    $opsi = collect($soal->opsi_snapshot)->pluck('label_opsi')->all();
+                    $lengkap = in_array($label, $opsi, true)
+                        && in_array((int) $this->input('keyakinan.' . $id), [1, 2, 3], true);
+                }
+
+                if (!$lengkap) {
+                    $validator->errors()->add('jawaban.' . $id, 'Lengkapi seluruh jawaban dan tingkat keyakinan sebelum mengumpulkan latihan.');
+                    return;
+                }
+            }
+        });
+    }
+
     public function messages(): array
     {
         return [

@@ -75,6 +75,9 @@
         const waktu = elemen('span', 'notif-item-time');
         waktu.append(elemen('i', 'ti ti-clock'), document.createTextNode(item.waktu || ''));
         isi.append(nama, pesan, waktu);
+        if (item.ada_detail) {
+            isi.append(elemen('span', 'notif-item-time text-primary', 'Lihat detail →'));
+        }
 
         const titik = elemen('span', 'notif-unread-dot');
         titik.setAttribute('aria-hidden', 'true');
@@ -82,13 +85,22 @@
         tombol.setAttribute('aria-label', `${item.dibaca ? 'Sudah dibaca' : 'Belum dibaca'}: ${item.pesan}`);
 
         tombol.addEventListener('click', async () => {
-            if (item.dibaca || tombol.disabled) return;
+            if (tombol.disabled) return;
             tombol.disabled = true;
             try {
-                await request(modal.dataset.baca.replace(/\/0\/baca$/, `/${item.id}/baca`), 'POST');
+                const hasil = await request(modal.dataset.baca.replace(/\/0\/baca$/, `/${item.id}/baca`), 'POST');
                 item.dibaca = true;
                 tombol.classList.remove('is-unread');
                 tombol.setAttribute('aria-label', `Sudah dibaca: ${item.pesan}`);
+                if (hasil.url && hasil.url.startsWith('/') && !hasil.url.startsWith('//')) {
+                    window.location.assign(hasil.url);
+                    return;
+                }
+                const detailLama = isi.querySelector('.notif-detail');
+                if (detailLama) detailLama.remove();
+                if (hasil.detail) {
+                    isi.append(elemen('span', 'notif-item-description notif-detail mt-2', hasil.detail));
+                }
                 await perbaruiBadge();
             } catch (error) {
                 status.textContent = error.message;

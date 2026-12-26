@@ -14,16 +14,18 @@ class HasilUraianNlp
         $angka = static fn ($v) => (is_int($v) || is_float($v)) && is_finite((float) $v);
         $wajib(is_array($data) && ($data['status'] ?? null) === 'berhasil' && ($data['status_penilaian'] ?? null) === 'final');
         $rows = $data['criteria_scores'] ?? null;
-        $wajib(is_array($rows) && count($rubrik) > 0 && count($rows) === count($rubrik));
+        $wajib(is_array($rows) && array_is_list($rows) && array_is_list($rubrik) && count($rubrik) > 0 && count($rows) === count($rubrik));
         $sum = $max = 0;
         $seen = [];
         foreach ($rows as $row) {
+            $wajib(is_array($row));
             $id = $row['criterion_id'] ?? null;
             $score = $row['score'] ?? null;
             $limit = $row['max_score'] ?? null;
             $wajib(is_string($id) && preg_match('/^R[0-9]+$/D', $id) === 1 && !isset($seen[$id]));
             $i = (int) substr($id, 1) - 1;
-            $wajib(isset($rubrik[$i]['weight']) && $id === sprintf('R%02d', $i + 1));
+            $wajib(is_array($rubrik[$i] ?? null) && isset($rubrik[$i]['weight']) && $id === sprintf('R%02d', $i + 1));
+            $wajib(! array_key_exists('criterion_id', $rubrik[$i]) || $rubrik[$i]['criterion_id'] === $id);
             $wajib($angka($score) && $angka($limit) && $limit > 0 && $limit == $rubrik[$i]['weight'] && $score >= 0 && $score <= $limit);
             $wajib(is_string($row['feedback'] ?? null));
             $seen[$id] = true;

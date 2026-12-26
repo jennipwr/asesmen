@@ -2,8 +2,8 @@
 @section('title', 'Pertemuan & Pengelolaan Materi')
 
 @section('ExtraCSS')
-  <link rel="stylesheet" href="{{ asset('assets/css/materi-upload.css') }}?v=6">
-  <link rel="stylesheet" href="{{ asset('assets/css/materi-latihan.css') }}?v=4">
+  <link rel="stylesheet" href="{{ asset('assets/css/materi-upload.css') }}?v=7">
+  <link rel="stylesheet" href="{{ asset('assets/css/materi-latihan.css') }}?v=5">
 @endsection
 
 @section('content')
@@ -16,7 +16,7 @@
   $terpakai = $pertemuan->filter(fn ($p) => (int) $p->materi_count > 0)->keys();
   $jumlahTersedia = collect(range(1, 16))->reject(fn ($nomor) => $terpakai->contains($nomor))->count();
 @endphp
-<div id="materi-demo" data-blueprint="{{ route('materi.demo.blueprint') }}" data-pantau="{{ route('materi.demo.pantau') }}" data-ekstraksi="{{ route('materi.demo.ekstraksi') }}" data-buang="{{ route('materi.demo.buang') }}" data-mulai="{{ route('materi.demo.mulai') }}" data-kembali="{{ route('materi.index') }}">
+<div id="materi-nlp" data-blueprint="{{ route('materi.nlp.blueprint') }}" data-pantau="{{ route('materi.nlp.pantau') }}" data-ekstraksi="{{ route('materi.nlp.ekstraksi') }}" data-buang="{{ route('materi.nlp.buang') }}" data-mulai="{{ route('materi.nlp.mulai') }}" data-kembali="{{ route('materi.index') }}">
   <div class="d-flex align-items-center gap-3 mb-3">
     <a class="btn-back materi-back" href="{{ route('materi.index') }}" aria-label="Kembali ke Pertemuan dan Materi"><i class="ti ti-chevron-left"></i></a>
     <nav aria-label="Lokasi halaman">
@@ -71,7 +71,7 @@
 
           <form
             id="unggah-materi"
-            action="{{ route('materi.demo.ekstraksi') }}"
+            action="{{ route('materi.nlp.ekstraksi') }}"
             method="POST"
             enctype="multipart/form-data"
           >
@@ -235,8 +235,8 @@
           </select>
 
           <div class="d-flex align-items-center justify-content-between gap-2 mb-3">
-            <div><div class="fw-semibold small">Distribusi Taksonomi Bloom</div><small class="text-muted" data-demo-bloom-status>Pilih minimum soal terlebih dahulu.</small></div>
-            <button type="button" class="btn btn-outline-primary btn-sm text-nowrap" data-demo-bloom-open disabled>Atur distribusi</button>
+            <div><div class="fw-semibold small">Distribusi Taksonomi Bloom</div><small class="text-muted" data-nlp-bloom-status>Pilih minimum soal terlebih dahulu.</small></div>
+            <button type="button" class="btn btn-outline-primary btn-sm text-nowrap" data-nlp-bloom-open disabled>Atur distribusi</button>
           </div>
           <div class="materi-kkm-panel mb-3">
           <div class="d-flex justify-content-between align-items-center gap-3 mb-1">
@@ -390,9 +390,9 @@
     </div>
   </div>
 
-  <div class="modal fade" id="demo-bloom-modal" tabindex="-1" aria-labelledby="demo-bloom-title" aria-hidden="true">
+  <div class="modal fade" id="nlp-bloom-modal" tabindex="-1" aria-labelledby="nlp-bloom-title" aria-hidden="true">
     <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable"><div class="modal-content">
-      <div class="modal-header"><h2 class="modal-title fs-5" id="demo-bloom-title">Atur distribusi Taksonomi Bloom</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button></div>
+      <div class="modal-header"><h2 class="modal-title fs-5" id="nlp-bloom-title">Atur distribusi Taksonomi Bloom</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button></div>
       <div class="modal-body">
         <p class="small text-muted">Atur jumlah soal sesuai kapasitas setiap topik. Level tanpa kapasitas bernilai 0. Setiap topik memiliki dua soal uraian.</p>
         <div class="table-responsive"><table class="table align-middle">
@@ -400,10 +400,10 @@
           @foreach (['Mengingat','Memahami','Menerapkan','Menganalisis','Mengevaluasi','Mencipta'] as $i => $label)
             <th class="text-center" title="{{ $label }}">C{{ $i+1 }}</th>
           @endforeach
-          </tr></thead><tbody data-demo-bloom-rows></tbody>
-        </table></div><p class="small mb-0" data-demo-bloom-count aria-live="polite"></p>
+          </tr></thead><tbody data-nlp-bloom-rows></tbody>
+        </table></div><p class="small mb-0" data-nlp-bloom-count aria-live="polite"></p>
       </div>
-      <div class="modal-footer"><button type="button" class="btn btn-light me-auto" data-demo-bloom-reset>Reset rekomendasi</button><button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button><button type="button" class="btn btn-primary" data-demo-bloom-apply>Terapkan</button></div>
+      <div class="modal-footer"><button type="button" class="btn btn-light me-auto" data-nlp-bloom-reset>Reset rekomendasi</button><button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button><button type="button" class="btn btn-primary" data-nlp-bloom-apply>Terapkan</button></div>
     </div></div>
   </div>
 
@@ -445,5 +445,5 @@
 
 @push('scripts')
   <script src="{{ asset('assets/js/materi-pilih-pertemuan.js') }}?v=1"></script>
-  <script src="{{ asset('assets/js/materi-demo.js') }}?v=11"></script>
+  <script src="{{ asset('assets/js/materi-nlp.js') }}?v=11"></script>
 @endpush

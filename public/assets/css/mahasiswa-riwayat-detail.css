@@ -1,0 +1,135 @@
+.rh-detail-page { gap: 24px; min-width: 0; }
+.rd-heading { display: flex; align-items: center; gap: 16px; }
+.rd-back { display: grid; place-items: center; flex: 0 0 42px; height: 42px; border: 1px solid #d1dbe9; border-radius: 8px; background: #fff; color: var(--rh-blue); }
+.rd-back svg { width: 22px; height: 22px; }
+.rd-eyebrow { color: var(--rh-blue); font-size: .82rem; font-weight: 600; letter-spacing: .07em; margin-bottom: 8px; }
+.rd-heading h1 { font-size: clamp(1.5rem, 2.5vw, 2rem); font-weight: 700; line-height: 1.2; letter-spacing: -.025em; }
+.rd-hero { display: grid; grid-template-columns: 1.2fr repeat(3, 1fr) .65fr; align-items: center; gap: 22px; padding: 24px 34px; border: 1px solid #aebee7; border-radius: 16px; background: linear-gradient(110deg, var(--app-primary-soft, #e8effc), #f8faff); min-width: 0; }
+.rd-final { border-right: 1px solid #c8d5eb; padding-right: 18px; }
+.rd-final small, .rd-stat small { display: block; color: var(--rh-muted); font-size: .85rem; line-height: 1.4; }
+.rd-final strong { display: block; font-size: clamp(1.8rem, 3vw, 2.75rem); line-height: 1.25; margin: 8px 0; font-weight: 700; letter-spacing: -.04em; }
+.rd-stat { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.rd-stat strong { display: block; font-size: 1.75rem; line-height: 1.2; font-weight: 700; margin-bottom: 4px; }
+.rd-stat-icon { display: grid; place-items: center; width: 44px; height: 44px; flex: 0 0 44px; border-radius: 9px; background: #dce7fa; color: var(--rh-blue); }
+.rd-stat-icon svg { width: 24px; height: 24px; }
+.rd-art { width: 100%; max-width: 125px; justify-self: end; }
+.rh-detail-page .rh-status { display: inline-block; background: var(--tone-bg); border-radius: 5px; padding: 4px 8px; font-size: .75rem; line-height: 1.4; }
+.rd-grid { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); align-items: start; gap: 20px; }
+.rd-grid > * { min-width: 0; }
+.rd-toolbar { border-bottom: 1px solid var(--rh-line); padding-bottom: 16px; }
+.rd-toolbar .form-select { background-color: #fff; border-color: #b9c6d8; }
+.rd-timeline .rh-step { grid-template-columns: 32px minmax(0, 1fr) minmax(70px, .48fr) auto; gap: 12px; padding: 20px 0; }
+.rd-timeline .rh-dot { width: 32px; height: 32px; }
+.rd-timeline .rh-step:not(:last-child):before { left: 15px; }
+.rd-timeline .rh-step-info h3 { font-size: 1rem; font-weight: 600; margin-bottom: 7px; }
+.rd-timeline .rh-step-score strong { font-size: 1.35rem; white-space: nowrap; }
+.rd-timeline .rh-bar { height: 6px; }
+.rd-timeline .rh-action { font-size: .8rem; padding: 8px 10px; }
+.rd-chart-panel { position: sticky; top: 100px; }
+.rd-chart { display: flex; min-width: 0; margin-top: 20px; }
+.rd-axis { position: relative; flex: 0 0 39px; height: 250px; }
+.rd-axis span { position: absolute; right: 7px; transform: translateY(-50%); font-size: 11px; color: var(--rh-muted); }
+.rd-scroll { overflow-x: auto; min-width: 0; flex: 1; }
+.rd-plot { display: flex; position: relative; height: 250px; width: 100%; }
+.rd-plot-lines { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.rd-point { position: relative; flex: 1 0 100px; text-align: center; }
+.rd-point-value { position: absolute; left: 50%; transform: translate(-50%, -100%); padding-bottom: 9px; font-size: 12px; font-weight: 600; color: var(--rh-blue); white-space: nowrap; }
+.rd-point-label { position: absolute; top: 207px; left: 0; right: 0; font-size: 11px; line-height: 1.4; }
+.rd-point-label small { display: block; color: var(--rh-muted); font-size: 10px; }
+.rd-scroll-hint { text-align: center; color: var(--rh-muted); font-size: 11px; margin-top: 8px !important; }
+@media (max-width: 1250px) {
+    .rd-hero { grid-template-columns: 1.2fr repeat(3, 1fr); gap: 16px; }
+    .rd-art { display: none; }
+    .rd-timeline .rh-step { grid-template-columns: 32px minmax(0, 1fr) auto; }
+    .rd-timeline .rh-step-action { grid-column: 2 / -1; }
+}
+@media (max-width: 1000px) {
+    .rd-grid { grid-template-columns: minmax(0, 1fr); }
+    .rd-chart-panel { position: static; }
+    .rd-hero { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .rd-final { border: 0; }
+    .rd-timeline .rh-step { grid-template-columns: 32px minmax(0, 1fr) minmax(80px, .5fr) auto; }
+    .rd-timeline .rh-step-action { grid-column: auto; }
+}
+@media (max-width: 575px) {
+    .rd-hero { padding: 20px; gap: 20px 12px; }
+    .rd-stat { gap: 8px; }
+    .rd-stat-icon { width: 34px; height: 34px; flex-basis: 34px; }
+    .rd-stat-icon svg { width: 20px; height: 20px; }
+    .rd-stat strong { font-size: 1.35rem; }
+    .rd-grid .rh-panel { padding: 16px; }
+    .rd-timeline .rh-step { grid-template-columns: 32px minmax(0, 1fr); }
+    .rd-timeline .rh-step-score { grid-column: 2; }
+    .rd-timeline .rh-step-action { grid-column: 2; text-align: left; }
+    .rd-timeline .rh-step:not(:last-child):before { top: 16px; }
+    .rd-timeline .rh-dot { align-self: start; }
+}
+
+/* Status pertemuan dipisahkan dari nilai final. */
+.rd-heading-copy {
+    flex: 1;
+    min-width: 0;
+}
+
+.rh-detail-page .rd-heading-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+    padding: 9px 12px;
+    border: 1px solid currentColor;
+    border-radius: 7px;
+    font-size: .9rem;
+    font-weight: 500;
+    max-width: 100%;
+}
+
+.rd-heading-status svg {
+    width: 18px;
+    height: 18px;
+    flex: 0 0 18px;
+}
+
+@media (max-width: 850px) {
+    .rd-heading {
+        flex-wrap: wrap;
+    }
+
+    .rd-heading-copy {
+        flex: 1 1 calc(100% - 58px);
+    }
+
+    .rh-detail-page .rd-heading-status {
+        margin-left: 58px;
+        flex-shrink: 1;
+        max-width: calc(100% - 58px);
+    }
+}
+
+/* Penekanan nilai final dan legenda KKM. */
+.rh-detail-page .rd-heading-status::before {
+    display: none;
+    content: none;
+}
+
+.rd-final small {
+    color: #344154;
+    font-size: .95rem;
+    font-weight: 600;
+}
+
+.rd-kkm-legend {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin: 8px 0 12px;
+    color: #26836d;
+    font-size: .8rem;
+    font-weight: 500;
+}
+
+.rd-kkm-legend > span:first-child {
+    width: 28px;
+    border-top: 2px dashed #32947c;
+}
