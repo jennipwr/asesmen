@@ -1,5 +1,7 @@
 (() => {
     const dialog = document.querySelector('#report-dialog');
+    // Letakkan dialog di luar wrapper layout admin.
+    if (dialog) document.body.appendChild(dialog);
     let opener;
     let busy = false;
     let polling = false;
@@ -24,6 +26,7 @@
         if (!form.closest('.report-detail') || !form.hasAttribute('action')) return;
         event.preventDefault();
         if (busy) return;
+        if (form.hasAttribute('data-report-auto-revision') && !window.confirm('Terapkan usulan revisi pada bank soal? Riwayat asesmen sebelumnya tetap dipertahankan.')) return;
         busy = true;
         const buttons = [...form.closest('.report-detail').querySelectorAll('button[type=submit]')];
         buttons.forEach(button => button.disabled = true);
@@ -75,7 +78,17 @@
             event.preventDefault();
             opener = link;
             const content = document.querySelector('#report-dialog-content');
-            content.textContent = 'Memuat laporan...';
+            content.innerHTML = `
+                <div class="report-loading">
+                    <header class="report-modal-head d-flex justify-content-between align-items-center">
+                        <h2 id="report-title" class="h4 mb-0">Detail Laporan Soal</h2>
+                        <button type="button" class="btn-close" data-report-close aria-label="Tutup"></button>
+                    </header>
+                    <div class="report-loading-body" role="status">
+                        <span class="spinner-border text-primary" aria-hidden="true"></span>
+                        <strong>Memuat detail laporan...</strong>
+                    </div>
+                </div>`;
             dialog.showModal();
             try {
                 const url = new URL(link.href);
@@ -84,11 +97,16 @@
                 if (!response.ok || response.redirected) throw new Error('Gagal memuat laporan');
                 const html = await response.text();
                 if (!html.includes('class="report-detail"')) throw new Error('Respons tidak sesuai');
-                replaceDetail(html);
+                if (dialog.open && opener === link) replaceDetail(html);
             } catch {
+                if (!dialog.open || opener !== link) return;
                 dialog.close();
                 window.location.href = link.href;
             }
+            return;
+        }
+        if (event.target.closest('.report-loading [data-report-close]')) {
+            dialog?.close();
             return;
         }
         const detail = event.target.closest('.report-detail');
@@ -101,7 +119,9 @@
         if (tab) {
             detail.querySelectorAll('[data-report-tab]').forEach(el => el.setAttribute('aria-selected', String(el === tab)));
             detail.querySelectorAll('[data-report-panel]').forEach(el => el.hidden = el.dataset.reportPanel !== tab.dataset.reportTab);
-            detail.querySelector('.report-scroll').scrollTop = 0;
+            const body = detail.querySelector('.report-body');
+            if (body) body.scrollTop = detail.querySelector('.report-tabs').offsetTop - body.offsetTop;
+            else detail.querySelector('.report-scroll').scrollTop = 0;
         }
         const action = event.target.closest('[data-report-action]');
         const form = detail.querySelector('[data-report-confirm]');

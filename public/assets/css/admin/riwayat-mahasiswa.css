@@ -1,0 +1,42 @@
+.riwayat-mahasiswa .rm-label {
+    color: #4065cb;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: .5px;
+    margin-bottom: 9px;
+}
+.riwayat-mahasiswa .rm-title { font-size: 30px; font-weight: 700; }
+.riwayat-mahasiswa .rm-profile {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 28px;
+    min-height: 153px;
+    padding: 28px 34px;
+    background: linear-gradient(105deg, #eaf0fc, #f6f8fc);
+    border: 1px solid #b9c7e0;
+    border-radius: 14px;
+}
+.riwayat-mahasiswa .rm-identity { display: flex; align-items: center; gap: 22px; min-width: 0; }
+.riwayat-mahasiswa .rm-avatar { display: grid; place-items: center; flex: 0 0 78px; height: 78px; border-radius: 50%; background: #dce6fc; color: #4065cb; font-size: 30px; font-weight: 700; }
+.riwayat-mahasiswa .rm-identity h2 { font-size: 26px; font-weight: 700; margin-bottom: 8px; overflow-wrap: anywhere; }
+.riwayat-mahasiswa .rm-completion { flex: 0 0 32%; border-left: 1px solid #d3dced; padding-left: 30px; }
+.riwayat-mahasiswa .rm-completion strong { color: #4065cb; font-size: 29px; }
+.riwayat-mahasiswa .rm-stat { display: flex; gap: 16px; align-items: flex-start; padding: 20px; background: white; border: 1px solid #e1e5eb; border-radius: 12px; }
+.riwayat-mahasiswa .rm-stat strong { display: block; font-size: 27px; line-height: 1.4; margin: 3px 0; }
+.riwayat-mahasiswa .rm-stat-icon { display: grid; place-items: center; flex: 0 0 44px; height: 44px; border-radius: 10px; font-size: 22px; }
+.riwayat-mahasiswa .rm-color-0 { background: #eaf0fd; color: #4065cb; }
+.riwayat-mahasiswa .rm-color-1 { background: #dcf7ef; color: #087e6a; }
+.riwayat-mahasiswa .rm-color-2 { background: #eee8fb; color: #8261bd; }
+.riwayat-mahasiswa .rm-table-card { border: 1px solid #e1e5eb; border-radius: 13px; }
+.riwayat-mahasiswa .rm-table { min-width: 980px; font-size: 13px; }
+.riwayat-mahasiswa .rm-table thead th { background: #f3f5f9; color: #687689; font-weight: 500; white-space: nowrap; }
+.riwayat-mahasiswa .rm-table td { padding: 15px 10px; }
+.riwayat-mahasiswa .rm-table td:first-child { width: 29%; }
+.riwayat-mahasiswa .rm-progress-cell { min-width: 150px; }
+.riwayat-mahasiswa .rm-table .riwayat-nomor { flex-basis: 34px; height: 34px; }
+@media (max-width: 767px) {
+    .riwayat-mahasiswa .rm-profile { flex-direction: column; align-items: stretch; padding: 22px; }
+    .riwayat-mahasiswa .rm-completion { border-left: 0; border-top: 1px solid #d3dced; padding: 20px 0 0; }
+    .riwayat-mahasiswa .rm-identity h2 { font-size: 21px; }
+}

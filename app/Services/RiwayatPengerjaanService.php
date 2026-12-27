@@ -49,6 +49,31 @@ class RiwayatPengerjaanService
             $item['terakhir'] = $terakhir;
             $item['selesai'] = $percobaan->where('status_percobaan', 'selesai')->count();
 
+            // Gunakan hasil final terbaru dan KKM snapshot, seperti halaman mahasiswa.
+            $final = $percobaan->where('status_percobaan', 'selesai')
+                ->where('status_hasil', 'final')->last();
+            $topik = \App\Models\TopikMateri::whereHas('materi', function ($query) use ($item) {
+                $query->where('id_pertemuan', $item['pertemuan']->getKey());
+                if ($item['pertemuan']->status_pertemuan === 'published') {
+                    $query->where('status_materi', 'published');
+                }
+            })->pluck('id_topik');
+
+            $item['total_topik'] = $topik->count();
+            $item['topik_tuntas'] = $final?->hasilTopik->filter(fn ($hasil) =>
+                $topik->contains($hasil->id_topik)
+                && $final->batas_penguasaan_snapshot !== null
+                && $hasil->persentase !== null
+                && $hasil->persentase >= $final->batas_penguasaan_snapshot
+            )->count() ?? 0;
+
+            // Waktu latihan bukan log kunjungan halaman materi.
+            $item['aktivitas_terakhir'] = $percobaan->flatMap(fn ($p) => [
+                $p->waktu_mulai,
+                $p->waktu_selesai,
+            ])->filter()->sortByDesc(fn ($waktu) => $waktu->timestamp)->first();
+
+
             return $item;
         });
 

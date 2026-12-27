@@ -149,6 +149,7 @@ class GenerasiStokNlp
                 'status' => $respons['status'],
                 'error' => $respons['error'] ?? null,
                 'attempts' => $respons['attempts'] ?? 0,
+                'progress' => $respons['progress'] ?? null,
             ];
 
             if ($respons['status'] === 'completed') {

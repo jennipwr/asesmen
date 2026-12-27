@@ -131,7 +131,9 @@ class MateriController extends Controller
 
                 if ($sisa->isEmpty()) {
                     $pertemuan->update([
-                        'status_pertemuan' => 'draft',
+                        'status_pertemuan' => $pertemuan->status_pertemuan === 'archived'
+                            ? 'archived'
+                            : 'draft',
                         'jumlah_soal_awal' => 20,
                     ]);
                 } elseif ($diterbitkan) {
@@ -192,7 +194,8 @@ class MateriController extends Controller
 
     public function create()
     {
-        $pertemuan = Pertemuan::orderBy('nomor_pertemuan')
+        $pertemuan = Pertemuan::where('status_pertemuan', '!=', 'archived')
+            ->orderBy('nomor_pertemuan')
             ->get()
             ->keyBy('nomor_pertemuan');
 
@@ -218,10 +221,18 @@ class MateriController extends Controller
 
         try {
             $materi = DB::transaction(function () use ($data, $file, $path) {
-                $pertemuan = Pertemuan::firstOrCreate(
+                $pertemuan = Pertemuan::where('status_pertemuan', '!=', 'archived')->firstOrCreate(
                     ['nomor_pertemuan' => $data['nomor_pertemuan']],
                     ['judul_pertemuan' => $data['judul_pertemuan'] ?? 'Pertemuan ' . $data['nomor_pertemuan']]
                 );
+
+                $pertemuan = Pertemuan::lockForUpdate()->findOrFail($pertemuan->getKey());
+
+                if ($pertemuan->status_pertemuan !== 'draft' || $pertemuan->materi()->exists() || $pertemuan->percobaan()->exists()) {
+                    throw ValidationException::withMessages([
+                        'nomor_pertemuan' => 'Nomor pertemuan sudah digunakan.',
+                    ]);
+                }
 
                 return $pertemuan->materi()->create([
                     'judul_materi' => $data['judul_materi'],

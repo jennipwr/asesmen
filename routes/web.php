@@ -39,6 +39,12 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->group(function () {
 
     Route::delete('akun/{mahasiswa}', [AkunController::class, 'destroy'])
         ->name('akun.destroy');
+    
+    Route::patch('materi/{materi}/arsip', \App\Http\Controllers\ArsipMateriController::class)
+        ->name('materi.arsip');
+
+    Route::get('materi/{materi}/progres-ringkas', \App\Http\Controllers\ProgresBankRingkasController::class)
+        ->name('materi.progres-ringkas');
 
     Route::get('materi', [MateriController::class, 'index'])
         ->name('materi.index');
@@ -74,6 +80,9 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->group(function () {
     Route::post('materi', [MateriController::class, 'store'])
         ->name('materi.store');
 
+    Route::get('materi/{materi}/berkas', \App\Http\Controllers\BerkasMateriAdminController::class)
+        ->name('materi.berkas');
+
     Route::get('materi/{materi}', [MateriController::class, 'show'])
         ->name('materi.show');
 
@@ -95,7 +104,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->group(function () {
     Route::get('bank-soal/pertemuan/{pertemuan}', [BankSoalController::class, 'pertemuan'])
         ->name('bank.pertemuan');
 
-    Route::delete('bank-soal/pertemuan/{pertemuan}', [BankSoalController::class, 'hapusPertemuan'])
+    Route::delete('bank-soal/pertemuan/{pertemuan}', static fn () => abort(403, 'Gunakan halaman Pertemuan & Materi.'))
         ->name('bank.pertemuan.destroy');
 
     Route::get('bank-soal/topik/{topik}', [BankSoalController::class, 'topik'])
@@ -103,6 +112,9 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->group(function () {
 
     Route::get('bank-soal/soal/{soal}', [BankSoalController::class, 'show'])
         ->name('bank.show');
+
+    Route::get('bank-soal/soal/{soal}/referensi', \App\Http\Controllers\ReferensiSoalController::class)
+        ->name('bank.referensi');
 
     Route::get('bank-soal/soal/{soal}/edit', [BankSoalController::class, 'edit'])
         ->name('bank.edit');
@@ -127,6 +139,12 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->group(function () {
     Route::post('riwayat-pengerjaan/{mahasiswa}/hasil/{percobaan}/ulang-uraian', [RiwayatPengerjaanController::class, 'ulangUraian'])
         ->middleware('throttle:5,1')
         ->name('riwayat.ulang-uraian');
+
+    Route::get('riwayat-pengerjaan/{mahasiswa}/pertemuan/{pertemuan}', [RiwayatPengerjaanController::class, 'pertemuan'])
+        ->name('riwayat.pertemuan');
+
+    Route::get('riwayat-pengerjaan/{mahasiswa}/hasil/{percobaan}/pdf/{materi}', [RiwayatPengerjaanController::class, 'pdf'])
+        ->name('riwayat.pdf');
 
     Route::get('laporan-soal', [LaporanSoalController::class, 'index'])
         ->name('laporan.index');

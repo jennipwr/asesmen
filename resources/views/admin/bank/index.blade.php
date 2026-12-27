@@ -11,6 +11,7 @@
         foreach ($daftar as $pertemuan) {
             $topik = $pertemuan->materi->flatMap(fn ($materi) => $materi->topik);
             $jumlahSiap = $topik->sum('siap_count');
+            $jumlahAktif = $pertemuan->materi->where('status_materi', 'published')->flatMap(fn ($materi) => $materi->topik)->sum('siap_count');
 
             $ringkasan[] = [
                 'pertemuan' => $pertemuan,
@@ -19,39 +20,43 @@
                 'jumlah_siap' => $jumlahSiap,
             ];
 
-            if ($jumlahSiap > 0) {
+            if ($jumlahAktif > 0) {
                 $totalTersedia++;
             }
 
-            $totalSoalSiap += $jumlahSiap;
+            $totalSoalSiap += $jumlahAktif;
         }
     @endphp
 
     <!-- Page Header -->
-    <header class="bank-page-header mb-4">
-        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
-            <div class="d-flex align-items-center gap-3">
-                <div class="bank-header-icon">
-                    <i class="ti ti-books" aria-hidden="true"></i>
-                </div>
-                <div>
-                    <div class="bank-header-label mb-1">MANAJEMEN PEMBELAJARAN</div>
-                    <h1 class="h3 fw-bold mb-1">Bank Soal</h1>
-                    <p class="text-muted mb-0">
-                        Kelola kumpulan soal berdasarkan pertemuan dan topik pembelajaran.
-                    </p>
-                </div>
-            </div>
-
-            <nav aria-label="Lokasi halaman">
-                <ol class="breadcrumb small mb-0">
-                    <li class="breadcrumb-item">
-                        <a href="{{ route('admin.dashboard') }}">Beranda</a>
-                    </li>
-                    <li class="breadcrumb-item active" aria-current="page">Bank Soal</li>
-                </ol>
-            </nav>
+    <header class="bank-list-hero mb-4">
+        <div class="bank-list-hero-copy">
+            <div class="bank-list-eyebrow">MANAJEMEN PEMBELAJARAN</div>
+            <h1>Bank Soal</h1>
+            <p>Kelola kumpulan soal berdasarkan pertemuan dan topik pembelajaran.</p>
         </div>
+
+        <svg class="bank-list-art" viewBox="0 0 235 160" fill="none" aria-hidden="true" focusable="false">
+            <g transform="rotate(-9 94 78)">
+                <rect x="37" y="13" width="112" height="134" rx="14" fill="white" stroke="#D5E0F4" />
+                <rect x="53" y="30" width="43" height="43" rx="10" fill="#E8EFFD" />
+                <rect x="63" y="36" width="25" height="31" rx="4" fill="#416BE0" />
+                <path d="M69 44H71 M75 44H82 M69 51H71 M75 51H82 M69 58H71 M75 58H82" stroke="white" stroke-width="2" stroke-linecap="round" />
+                <rect x="53" y="85" width="78" height="6" rx="3" fill="#DCE5F7" />
+                <rect x="53" y="99" width="62" height="6" rx="3" fill="#E5EBF8" />
+                <rect x="53" y="113" width="72" height="6" rx="3" fill="#E5EBF8" />
+            </g>
+            <g transform="rotate(8 160 105)">
+                <rect x="105" y="72" width="108" height="70" rx="12" fill="white" stroke="#D5E0F4" />
+                <rect x="120" y="84" width="12" height="12" rx="3" fill="#DCE5F7" />
+                <rect x="120" y="101" width="12" height="12" rx="3" fill="#416BE0" />
+                <rect x="120" y="118" width="12" height="12" rx="3" fill="#DCE5F7" />
+                <path d="M123 107L126 110L130 104" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                <rect x="141" y="88" width="55" height="5" rx="2.5" fill="#C5D1EC" />
+                <rect x="141" y="105" width="48" height="5" rx="2.5" fill="#C5D1EC" />
+                <rect x="141" y="122" width="40" height="5" rx="2.5" fill="#C5D1EC" />
+            </g>
+        </svg>
     </header>
 
     <!-- Ringkasan Bank Soal -->
@@ -107,22 +112,28 @@
                     $jumlahTopik = $item['jumlah_topik'];
                     $jumlahSoal = $item['jumlah_soal'];
                     $jumlahSiap = $item['jumlah_siap'];
-                    $tersedia = $jumlahSiap > 0;
+                    $arsip = $pertemuan->materi->isNotEmpty() && $pertemuan->materi->every(fn ($materi) => $materi->status_materi === 'archived');
+                    $job = \Illuminate\Support\Facades\DB::table('job_bank_nlp')
+                        ->whereIn('id_materi', $pertemuan->materi->pluck('id_materi'))
+                        ->whereIn('status', ['baru', 'queued', 'processing', 'paused'])
+                        ->latest('created_at')->first();
+                    $tersedia = $jumlahSiap > 0 && !$arsip;
                     $nomor = str_pad($pertemuan->nomor_pertemuan, 2, '0', STR_PAD_LEFT);
                 @endphp
 
                 <div class="col">
                     <article class="card bank-card h-100 mb-0">
-                        <div class="card-body d-flex flex-column p-3 p-lg-4">
+                        <div class="card-body d-flex flex-column p-0">
+                            <div class="bank-card-head">
                             <div class="d-flex justify-content-between align-items-center gap-2 mb-3">
                                 <div class="bank-nomor">{{ $nomor }}</div>
-                                <span class="pill {{ $tersedia ? 'pill-success' : 'pill-muted' }}">
+                                <span class="pill {{ $job ? ($job->status === 'paused' ? 'bank-paused' : 'bank-running') : ($tersedia ? 'pill-success' : 'pill-muted') }}">
                                     <span class="bank-status-dot"></span>
-                                    {{ $tersedia ? 'Tersedia' : 'Draft' }}
+                                    {{ $arsip ? 'Diarsipkan' : ($job ? ($job->status === 'paused' ? 'Dijeda' : 'Sedang dibentuk') : ($tersedia ? 'Tersedia' : 'Draf')) }}
                                 </span>
                             </div>
 
-                            <div class="bank-card-title mb-3">
+                            <div class="bank-card-title">
                                 <div class="bank-pertemuan-label mb-1">
                                     Pertemuan {{ $nomor }}
                                 </div>
@@ -131,6 +142,8 @@
                                 </h3>
                             </div>
 
+                            </div>
+                            <div class="bank-card-main">
                             <div class="bank-card-info mt-auto">
                                 <div class="bank-card-metric">
                                     <div class="small text-muted mb-1">
@@ -146,8 +159,15 @@
                                 </div>
                             </div>
 
-                            <p class="bank-card-note small text-muted mt-3 mb-0">
-                                @if ($tersedia)
+                            <div @if ($job) hidden @endif class="progress mt-3" style="height: 5px" aria-label="Kesiapan soal">
+                                <div class="progress-bar bank-ready-bar" style="width: {{ $jumlahSoal ? min(100, 100 * $jumlahSiap / $jumlahSoal) : 0 }}%"></div>
+                            </div>
+                            <p class="bank-card-note small text-muted mt-2 mb-0">
+                                @if ($job)
+                                    Pembentukan bank soal belum selesai.
+                                @elseif ($arsip)
+                                    Bank soal disimpan dalam arsip.
+                                @elseif ($tersedia)
                                     {{ $jumlahSiap }} dari {{ $jumlahSoal }} soal siap digunakan.
                                 @elseif ($pertemuan->materi->isEmpty())
                                     Menunggu materi pembelajaran.
@@ -159,24 +179,14 @@
                             </p>
 
                             <div class="bank-card-footer d-flex align-items-center gap-3 mt-3 pt-3">
-                                <a href="{{ route('bank.pertemuan', $pertemuan) }}"
+                                <a href="{{ ($job ? route('materi.show', $job->id_materi).'?tahap=3' : route('bank.pertemuan', $pertemuan)) }}"
                                     class="bank-detail-link d-flex flex-grow-1 align-items-center
                                         justify-content-between gap-2"
                                     aria-label="Lihat detail pertemuan {{ $nomor }}">
-                                    Lihat Detail
+                                    {{ $job ? 'Lihat progres' : 'Lihat detail bank soal' }}
                                     <i class="ti ti-chevron-right" aria-hidden="true"></i>
                                 </a>
-
-                                <button type="button" class="bank-action-delete"
-                                    data-bs-toggle="modal"
-                                    data-bs-target="#konfirmasi-hapus-pertemuan"
-                                    data-hapus-url="{{ route('bank.pertemuan.destroy', $pertemuan) }}"
-                                    data-nama-pertemuan="{{ $pertemuan->judul_pertemuan }}"
-                                    data-nomor-pertemuan="{{ $nomor }}"
-                                    aria-label="Hapus pertemuan {{ $nomor }}"
-                                    title="Hapus pertemuan">
-                                    <i class="ti ti-trash" aria-hidden="true"></i>
-                                </button>
+                            </div>
                             </div>
                         </div>
                     </article>
@@ -200,110 +210,14 @@
         </div>
     @endif
 
-    <!-- Modal Konfirmasi Hapus -->
-    @if ($daftar->isNotEmpty())
-        <div class="modal fade bank-modal" id="konfirmasi-hapus-pertemuan"
-            tabindex="-1" aria-labelledby="judul-konfirmasi-hapus"
-            aria-describedby="pesan-konfirmasi-hapus" aria-hidden="true">
-
-            <div class="modal-dialog modal-dialog-centered">
-                <form class="modal-content" method="POST" id="form-hapus-pertemuan">
-                    @csrf
-                    @method('DELETE')
-
-                    <div class="modal-body p-4">
-                        <div class="d-flex justify-content-end">
-                            <button type="button" class="btn-close"
-                                data-bs-dismiss="modal" aria-label="Tutup"></button>
-                        </div>
-
-                        <div class="text-center mb-4">
-                            <div class="bank-modal-icon">
-                                <i class="ti ti-trash" aria-hidden="true"></i>
-                            </div>
-                            <h2 class="h4 mb-2" id="judul-konfirmasi-hapus">
-                                Hapus pertemuan?
-                            </h2>
-                            <p class="text-muted mb-0" id="pesan-konfirmasi-hapus">
-                                Materi, topik, dan seluruh bank soal pada pertemuan ini
-                                akan dihapus secara permanen.
-                            </p>
-                        </div>
-
-                        <div class="bank-modal-info d-flex align-items-center gap-3 mb-3">
-                            <div class="bank-nomor" data-nomor-dipilih></div>
-                            <div class="minw0">
-                                <div class="small text-muted mb-1">Pertemuan yang dipilih</div>
-                                <div class="fw-semibold text-break" data-pertemuan-dipilih></div>
-                            </div>
-                        </div>
-
-                        <div class="bank-warning d-flex align-items-start gap-2">
-                            <i class="ti ti-alert-triangle fs-5" aria-hidden="true"></i>
-                            <span class="small">
-                                Tindakan ini tidak dapat dibatalkan.
-                                Pastikan pertemuan yang dipilih sudah benar.
-                            </span>
-                        </div>
-                    </div>
-
-                    <div class="modal-footer border-0 px-4 pb-4 pt-0">
-                        <button type="button" class="btn btn-light flex-fill"
-                            data-bs-dismiss="modal">
-                            Batal
-                        </button>
-                        <button type="submit" class="btn bank-btn-hapus flex-fill" disabled>
-                            Hapus Pertemuan
-                        </button>
-                    </div>
-                </form>
-            </div>
-        </div>
-    @endif
-
-    <!-- Modal Gagal Hapus -->
-    @if (session('hapus_pertemuan_error'))
-        <div class="modal fade bank-modal" id="error-hapus-pertemuan"
-            tabindex="-1" aria-labelledby="judul-error-hapus"
-            aria-describedby="pesan-error-hapus" aria-hidden="true">
-
-            <div class="modal-dialog modal-dialog-centered">
-                <div class="modal-content">
-                    <div class="modal-body p-4">
-                        <div class="d-flex justify-content-end">
-                            <button type="button" class="btn-close"
-                                data-bs-dismiss="modal" aria-label="Tutup"></button>
-                        </div>
-
-                        <div class="text-center mb-3">
-                            <div class="bank-modal-icon bank-modal-icon-warning">
-                                <i class="ti ti-alert-triangle" aria-hidden="true"></i>
-                            </div>
-                            <h2 class="h4 mb-2" id="judul-error-hapus">
-                                Pertemuan tidak bisa dihapus
-                            </h2>
-                            <p class="text-muted mb-0" id="pesan-error-hapus">
-                                {{ session('hapus_pertemuan_error') }}
-                            </p>
-                        </div>
-                    </div>
-
-                    <div class="modal-footer border-0 px-4 pb-4 pt-0">
-                        <button type="button" class="btn btn-primary w-100"
-                            data-bs-dismiss="modal">
-                            Mengerti
-                        </button>
-                    </div>
-                </div>
-            </div>
-        </div>
-    @endif
 @endsection
 
 @section('ExtraCSS')
     <link rel="stylesheet" href="{{ asset('assets/css/admin/bank/index.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/css/admin/bank/finishing.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/css/admin/bank/header.css') }}?v=1">
 @endsection
 
 @section('ExtraJS')
-    <script src="{{ asset('assets/js/admin/bank/index.js') }}"></script>
+
 @endsection

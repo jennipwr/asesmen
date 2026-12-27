@@ -60,34 +60,42 @@
     {{-- Header Modal --}}
     <header class="report-modal-head">
         <div class="d-flex justify-content-between align-items-center">
-            <h2 class="h4 mb-0" id="report-title">Detail Laporan Soal</h2>
+            <h2 class="h4 mb-0" id="report-title"><i class="ti ti-flag me-2 text-primary"></i>Detail Laporan Soal</h2>
             <button type="button" class="btn-close" data-report-close aria-label="Tutup"></button>
         </div>
         <div class="d-flex justify-content-between mt-2">
-            <small>#{{ $laporan->getKey() }} · {{ $laporan->created_at->format('d/m/Y H:i') }}</small>
-            <strong class="small">{{ $menungguRevisi ? 'Menunggu perbaikan' : $statusLabel }}</strong>
+            <small>#{{ $laporan->getKey() }} · {{ $laporan->created_at->copy()->timezone('Asia/Jakarta')->locale('id')->translatedFormat('d M Y · H.i') }} WIB</small>
+            <strong class="report-state report-tone-{{ $laporan->status_laporan }}"><i class="report-dot"></i>{{ $menungguRevisi ? 'Menunggu perbaikan' : $statusLabel }}</strong>
         </div>
     </header>
 
+    <div class="report-body">
     @if (in_array($laporan->status_laporan, ['menunggu', 'diproses'], true))
-        <div class="alert alert-info m-3 mb-0" role="status">Pemeriksaan sedang dalam antrean atau diproses. Status diperbarui otomatis.</div>
+        <div class="alert alert-info m-3 mb-0" role="status"><i class="ti ti-clock me-2"></i>{{ $statusLabel }} · Status diperbarui otomatis.</div>
     @endif
     @if (! $isPreview && $versiSama && $soal->dikarantina)
-        <div class="alert alert-warning m-3 mb-0">Soal dikarantina dan tidak dapat dipilih untuk latihan baru.</div>
+        <div class="alert alert-warning m-3 mb-0"><i class="ti ti-shield-lock me-2"></i>Soal dikarantina untuk latihan baru.</div>
     @endif
     {{-- Informasi Pelapor & Ringkasan Laporan --}}
     <div class="report-intro">
-        <div class="fw-semibold">
-            {{ $laporan->pelapor->user->nama }}
-            <span class="text-muted fw-normal small">· {{ $laporan->nrp_pelapor }}</span>
+        <div class="report-person">
+            <span class="report-avatar">{{ mb_strtoupper(mb_substr($laporan->pelapor->user->nama, 0, 1)) }}</span>
+            <div>
+                <div class="small text-muted">Pelapor</div>
+                <div class="fw-semibold">
+                    {{ $laporan->pelapor->user->nama }}
+                    <span class="text-muted fw-normal small">· {{ $laporan->nrp_pelapor }}</span>
+                </div>
+                <div class="small text-muted">
+                    {{ $snapshot->percobaan->pertemuan->judul_pertemuan }}
+                    · {{ $meta['level_kognitif'] ?? '—' }}
+                    · {{ $tipeSoalLabel }}
+                </div>
+            </div>
         </div>
-        <div class="small text-muted mb-2">
-            {{ $snapshot->percobaan->pertemuan->judul_pertemuan }}
-            · {{ $meta['level_kognitif'] ?? '—' }}
-            · {{ $tipeSoalLabel }}
-        </div>
-        <div class="laporan-soft">
-            <strong class="small">{{ $kategoriLabel }}</strong>
+        <div class="laporan-soft report-complaint">
+            <div class="small text-muted mb-1">Alasan pelaporan</div>
+            <strong class="report-category">{{ $kategoriLabel }}</strong>
             <div class="laporan-text">{{ $laporan->alasan_laporan }}</div>
         </div>
     </div>
@@ -126,33 +134,45 @@
             data-report-panel="review"
         >
             @if ($p)
-                <div class="d-flex justify-content-between gap-2 flex-wrap mb-2">
-                    <span class="text-muted small">Rekomendasi</span>
-                    <strong>{{ $rekomendasi[$p->rekomendasi_ai] ?? 'Belum tersedia' }}</strong>
-                </div>
-
-                <p class="laporan-text">{{ $p->hasil_pemeriksaan ?? 'Hasil belum tersedia. Status: ' . $p->status_pemeriksaan }}</p>
-
-                @if ($p->status_pemeriksaan === 'gagal')
-                    <div class="alert alert-danger">
-                        {{ $p->pesan_error ?? 'Pemeriksaan gagal. Periksa log Laravel.' }}
+                <article class="report-review-card">
+                    <header class="report-section-head report-nlp-head">
+                        <span class="report-section-icon"><i class="ti ti-robot"></i></span>
+                        <div>
+                            <h3>Hasil Pemeriksaan AI</h3>
+                            <small>Analisis otomatis berdasarkan materi sumber</small>
+                        </div>
+                    </header>
+                    <div class="report-section-body">
+                        <div class="report-verdict verdict-{{ $p->rekomendasi_ai ?? 'pending' }}">
+                            <i class="ti ti-info-circle"></i>
+                            <div>
+                                <small>REKOMENDASI NLP</small>
+                                <strong>{{ $rekomendasi[$p->rekomendasi_ai] ?? 'Belum tersedia' }}</strong>
+                            </div>
+                        </div>
+                        <h4 class="h6 mt-3 mb-2">Dasar pemeriksaan</h4>
+                        <p class="laporan-text">{{ $p->hasil_pemeriksaan ?? 'Hasil belum tersedia. Status: ' . $p->status_pemeriksaan }}</p>
+                        @if ($p->status_pemeriksaan === 'gagal')
+                            <div class="alert alert-danger">{{ $p->pesan_error ?? 'Pemeriksaan gagal. Periksa log Laravel.' }}</div>
+                        @endif
+                        @if ($p->usulan_revisi)
+                            <div class="report-suggestion">
+                                <strong>Saran perbaikan</strong>
+                                <div class="laporan-text mt-1">{{ $p->usulan_revisi['catatan'] ?? json_encode($p->usulan_revisi, JSON_UNESCAPED_UNICODE) }}</div>
+                            </div>
+                        @endif
+                        @if ($p->confidence_ai !== null)
+                            <div class="report-confidence">
+                                <span>Keyakinan model</span>
+                                <progress max="100" value="{{ max(0, min(100, $p->confidence_ai * 100)) }}"></progress>
+                                <strong>{{ number_format($p->confidence_ai * 100, 0) }}%</strong>
+                                <small>Bukan jaminan kebenaran</small>
+                            </div>
+                        @endif
                     </div>
-                @endif
-
-                @if ($p->usulan_revisi)
-                    <div class="laporan-soft mb-3">
-                        <strong>Catatan perbaikan</strong>
-                        <div class="laporan-text mt-1">{{ $p->usulan_revisi['catatan'] ?? json_encode($p->usulan_revisi, JSON_UNESCAPED_UNICODE) }}</div>
-                    </div>
-                @endif
-
-                @if ($p->confidence_ai !== null)
-                    <p class="small text-muted">
-                        Skor keyakinan model: {{ number_format($p->confidence_ai * 100, 0) }}% (bukan jaminan kebenaran)
-                    </p>
-                @endif
+                </article>
             @else
-                <p class="text-muted">Belum ada hasil pemeriksaan.</p>
+                <div class="report-empty"><i class="ti ti-clipboard-list"></i><strong>Belum ada hasil pemeriksaan</strong></div>
             @endif
 
             @if ($bisaPutus)
@@ -210,17 +230,33 @@
                 @endif
             @endif
 
-            @if ($p?->keputusan_akhir)
-                <p class="fw-semibold mb-1">
-                    {{ $p->keputusan_akhir === 'revise' && $laporan->status_laporan === 'selesai'
-                        ? 'Perbaikan telah diterapkan'
-                        : ($rekomendasi[$p->keputusan_akhir] ?? $p->keputusan_akhir) }}
-                </p>
-                <p class="text-muted small">Sumber keputusan: {{ $p->sumber_keputusan ?? '—' }}</p>
-                <p class="laporan-text mb-0">{{ $p->alasan_keputusan }}</p>
-            @else
-                <p class="text-muted mb-0">Belum ada keputusan yang dapat diterapkan.</p>
-            @endif
+            <article class="report-review-card">
+                <header class="report-section-head report-decision-head">
+                    <span class="report-section-icon"><i class="ti ti-shield-check"></i></span>
+                    <div>
+                        <h3>Keputusan Akhir</h3>
+                        <small>Keputusan penanganan soal</small>
+                    </div>
+                </header>
+                <div class="report-section-body">
+                    @if ($p?->keputusan_akhir)
+                        <div class="report-verdict verdict-{{ $p->keputusan_akhir }}">
+                            <i class="ti ti-clipboard-check"></i>
+                            <strong>{{ $p->keputusan_akhir === 'revise' && $laporan->status_laporan === 'selesai'
+                                ? 'Perbaikan telah diterapkan'
+                                : ($menungguRevisi ? 'Menunggu perbaikan' : ($rekomendasi[$p->keputusan_akhir] ?? $p->keputusan_akhir)) }}</strong>
+                            <span class="report-decision-source">{{ ucfirst($p->sumber_keputusan ?? '—') }}</span>
+                        </div>
+                        <h4 class="h6 mt-3 mb-2">Catatan keputusan</h4>
+                        <div class="laporan-soft laporan-text">{{ $p->alasan_keputusan ?? '—' }}</div>
+                    @else
+                        <div class="report-verdict verdict-pending">
+                            <i class="ti ti-clock"></i>
+                            <strong>Belum ada keputusan</strong>
+                        </div>
+                    @endif
+                </div>
+            </article>
 
             @if ($permintaan)
                 <div class="laporan-soft mt-3">
@@ -231,7 +267,7 @@
             @endif
 
             @if ($laporan->pemeriksaan->isNotEmpty())
-                <details class="mt-3">
+                <details class="report-history mt-3">
                     <summary>Riwayat pemeriksaan dan perubahan</summary>
                     @foreach ($laporan->pemeriksaan as $history)
                         <div class="border-top mt-2 pt-2 small">
@@ -269,7 +305,7 @@
                 <span class="badge bg-light text-dark">{{ $tipeSoalLabel }}</span>
             </div>
 
-            <p class="fw-semibold laporan-text">{{ $snapshot->pertanyaan_snapshot }}</p>
+            <p class="report-question laporan-text">{{ $snapshot->pertanyaan_snapshot }}</p>
 
             @if ($snapshot->tipe_soal_snapshot === 'uraian')
                 <details class="laporan-soft mb-2">
@@ -341,6 +377,8 @@
         </section>
     </div>
 
+    </div>
+
     {{-- Footer Aksi Keputusan --}}
     <footer class="report-footer">
         @if ($menungguRevisi && $versiSama && ! $isPreview)
@@ -354,11 +392,11 @@
 
             <div class="d-flex flex-wrap justify-content-end gap-2" data-report-actions>
                 @if ($bolehTerapkan)
-                    <form method="POST" action="{{ route('laporan.terapkan-revisi', $laporan) }}">
+                    <form method="POST" data-report-auto-revision action="{{ route('laporan.terapkan-revisi', $laporan) }}">
                         @csrf
                         <input type="hidden" name="id_pemeriksaan" value="{{ $p->getKey() }}">
                         <button type="submit" class="btn btn-primary">
-                            Setujui dan terapkan revisi
+                            <i class="ti ti-wand me-1"></i> Terapkan revisi otomatis
                         </button>
                     </form>
                 @endif
@@ -419,7 +457,8 @@
                 <button type="submit" class="btn btn-primary">Kirim ulang pemeriksaan</button>
             </form>
         @elseif (! $bisaPutus && ! $manualGagal)
-            <div class="text-end">
+            <div class="d-flex align-items-center justify-content-between gap-2">
+                <small class="text-muted">{{ $laporan->status_laporan === 'selesai' ? 'Laporan telah selesai ditangani.' : $statusLabel }}</small>
                 <button type="button" class="btn btn-outline-secondary" data-report-close>Tutup</button>
             </div>
         @endif

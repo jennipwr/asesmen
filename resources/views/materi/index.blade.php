@@ -9,24 +9,40 @@
     @endphp
 
     <div class="materi-index">
-        <header class="materi-header mb-4">
-            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
-                <div class="d-flex align-items-center gap-3">
-                    <div class="materi-header-icon"><i class="ti ti-folder" aria-hidden="true"></i></div>
-                    <div>
-                        <div class="materi-header-label mb-1">MANAJEMEN PEMBELAJARAN</div>
-                        <h1 class="h3 fw-bold mb-1">Pertemuan &amp; Materi</h1>
-                        <p class="text-muted mb-0">Unggah dan kelola materi pembelajaran Proses Bisnis.</p>
-                    </div>
-                </div>
+        <header class="materi-list-hero mb-4">
+            <div class="materi-list-hero-copy">
+                <div class="materi-list-eyebrow">MANAJEMEN PEMBELAJARAN</div>
+                <h1>Pertemuan &amp; Materi</h1>
+                <p>Kelola materi pembelajaran, publikasi, dan akses pertemuan mahasiswa.</p>
                 <a class="btn btn-primary" href="{{ route('materi.create') }}">
                     <i class="ti ti-upload me-1" aria-hidden="true"></i> Unggah Materi
                 </a>
             </div>
+            <svg class="materi-list-art" viewBox="0 0 235 160" fill="none" aria-hidden="true" focusable="false">
+                <g transform="rotate(-9 94 78)">
+                    <rect x="37" y="13" width="112" height="134" rx="14" fill="white" stroke="#D5E0F4" />
+                    <rect x="53" y="30" width="43" height="43" rx="10" fill="#E8EFFD" />
+                    <rect x="63" y="36" width="23" height="30" rx="4" fill="#416BE0" />
+                    <path d="M69 44H80 M69 51H80 M69 58H76" stroke="white" stroke-width="2" stroke-linecap="round" />
+                    <rect x="53" y="85" width="78" height="6" rx="3" fill="#DCE5F7" />
+                    <rect x="53" y="99" width="62" height="6" rx="3" fill="#E5EBF8" />
+                    <rect x="53" y="113" width="72" height="6" rx="3" fill="#E5EBF8" />
+                </g>
+                <g transform="rotate(8 160 105)">
+                    <rect x="105" y="72" width="108" height="70" rx="12" fill="white" stroke="#D5E0F4" />
+                    <path d="M124 89Q124 85 128 85H145L153 92H190Q194 92 194 96V123H124Z" fill="#416BE0" />
+                    <path d="M124 99H194V123Q194 127 190 127H128Q124 127 124 123Z" fill="#6486EA" />
+                </g>
+            </svg>
         </header>
 
-        <div class="row row-cols-1 row-cols-sm-3 g-3 mb-4">
-            @foreach ([['Total Materi', $total, 'ti-files', ''], ['Materi Terbit', $statistik->get('published', 0), 'ti-circle-check', 'materi-green'], ['Materi Draf', $statistik->get('draft', 0), 'ti-file-text', 'materi-orange']] as [$label, $jumlah, $ikon, $warna])
+        <div class="row row-cols-1 row-cols-sm-2 row-cols-xl-4 g-3 mb-4">
+            @foreach ([
+                ['Total Materi', $total, 'ti-files', ''],
+                ['Materi Terbit', $statistik->get('published', 0), 'ti-circle-check', 'materi-green'],
+                ['Materi Draf', $statistik->get('draft', 0), 'ti-file-text', 'materi-orange'],
+                ['Diarsipkan', $statistik->get('archived', 0), 'ti-archive', 'materi-gray'],
+            ] as [$label, $jumlah, $ikon, $warna])
                 <div class="col">
                     <div class="card h-100 mb-0">
                         <div class="card-body materi-stat d-flex align-items-center gap-3">
@@ -41,7 +57,7 @@
             @endforeach
         </div>
 
-        <section class="card mb-4" aria-labelledby="judul-akses-global">
+        <section class="card mb-4 materi-access-panel" aria-labelledby="judul-akses-global">
             <div class="card-body p-3 p-lg-4">
                 <form id="formAksesGlobal" method="POST" action="{{ route('materi.akses-global') }}">
                     @csrf
@@ -121,6 +137,10 @@
                             @forelse ($daftar as $m)
                                 @php
                                     $proses = $m->generasiBank;
+                                    $jobNlp = \Illuminate\Support\Facades\DB::table('job_bank_nlp')
+                                        ->where('id_materi', $m->getKey())
+                                        ->whereIn('status', ['baru', 'queued', 'processing', 'paused'])
+                                        ->latest('created_at')->first();
                                     $nomor = str_pad((string) $m->pertemuan->nomor_pertemuan, 2, '0', STR_PAD_LEFT);
                                     [$labelProses, $warnaProses, $ikonProses] = match ($proses?->status) {
                                         'diproses' => ['Membentuk bank soal', 'materi-processing', 'ti-loader'],
@@ -133,8 +153,13 @@
                                             default => ['Belum diproses', 'materi-pending', 'ti-clock'],
                                         },
                                     };
-                                    $sedangDiproses = $proses?->status === 'diproses' || $m->status_pemrosesan === 'diproses';
-                                    $persen = $proses?->status === 'diproses' ? $proses->persentase() : null;
+                                    if ($jobNlp) {
+                                        [$labelProses, $warnaProses, $ikonProses] = $jobNlp->status === 'paused'
+                                            ? ['Generasi dijeda', 'text-warning', 'ti-player-pause']
+                                            : ['Membentuk bank soal', 'materi-processing', 'ti-loader'];
+                                    }
+                                    $sedangDiproses = $jobNlp || $proses?->status === 'diproses' || $m->status_pemrosesan === 'diproses';
+                                    $persen = !$jobNlp && $proses?->status === 'diproses' ? $proses->persentase() : null;
                                     $warnaPublikasi = match ($m->status_materi) {
                                         'published' => 'pill-success',
                                         'draft' => 'materi-pill-draft',
@@ -161,7 +186,14 @@
                                     <td data-label="Pemrosesan">
                                         <div class="materi-process-cell">
                                             <div class="materi-process-label {{ $warnaProses }}"><i class="ti {{ $ikonProses }}" aria-hidden="true"></i> {{ $labelProses }}</div>
-                                            @if ($persen !== null)
+                                            @if ($jobNlp)
+                                                <a class="small text-primary" href="{{ route('materi.show', $m) }}?tahap=3" data-ringkas="{{ route('materi.progres-ringkas', $m) }}">
+                                                    <span data-ringkas-text>Lihat progres bank soal</span>
+                                                    <div class="progress mt-1" style="height: 5px; max-width: 180px" hidden data-ringkas-bar>
+                                                        <div class="progress-bar"></div>
+                                                    </div>
+                                                </a>
+                                            @elseif ($persen !== null)
                                                 <div class="d-flex align-items-center gap-2 mt-2">
                                                     <div class="progress materi-progress flex-grow-1" role="progressbar" aria-label="Progres pembentukan bank soal" aria-valuenow="{{ $persen }}" aria-valuemin="0" aria-valuemax="100">
                                                         <div class="progress-bar" style="width: {{ $persen }}%"></div>
@@ -176,6 +208,16 @@
                                     <td data-label="Aksi" class="text-end">
                                         <div class="materi-actions">
                                             <a class="materi-action materi-action-view" href="{{ route('materi.show', $m) }}" title="Lihat detail" aria-label="Lihat detail {{ $m->judul_materi }}"><i class="ti ti-eye" aria-hidden="true"></i></a>
+                                            <button type="button" class="materi-action {{ $m->status_materi === 'archived' ? 'text-success bg-success-subtle' : 'text-warning bg-warning-subtle' }}"
+                                                data-bs-toggle="modal" data-bs-target="#arsipMateriModal"
+                                                data-url="{{ route('materi.arsip', $m) }}"
+                                                data-nama="{{ $m->judul_materi }}"
+                                                data-aksi="{{ $m->status_materi === 'archived' ? 'pulihkan' : 'arsip' }}"
+                                                title="{{ $m->status_materi === 'archived' ? 'Pulihkan materi' : 'Arsipkan materi' }}"
+                                                aria-label="{{ $m->status_materi === 'archived' ? 'Pulihkan materi' : 'Arsipkan materi' }}"
+                                                @disabled($sedangDiproses)>
+                                                <i class="ti {{ $m->status_materi === 'archived' ? 'ti-archive-off' : 'ti-archive' }}" aria-hidden="true"></i>
+                                            </button>
                                             <button type="button" class="materi-action materi-action-delete" data-bs-toggle="modal" data-bs-target="#hapusMateriModal" data-url="{{ route('materi.destroy', $m) }}" data-nama="{{ $m->judul_materi }}" data-pertemuan="Pertemuan {{ $nomor }} · {{ $m->pertemuan->judul_pertemuan }}" title="{{ $sedangDiproses ? 'Materi sedang diproses' : 'Hapus materi' }}" aria-label="Hapus {{ $m->judul_materi }}" @disabled($sedangDiproses)><i class="ti ti-trash" aria-hidden="true"></i></button>
                                         </div>
                                     </td>
@@ -207,6 +249,7 @@
     </div>
 
     @include('materi._hapus')
+    @include('materi._arsip')
 
     <div class="modal fade materi-modal" id="aksesGlobalModal" tabindex="-1"
         aria-labelledby="judulKonfirmasiAkses" aria-hidden="true">
@@ -238,9 +281,11 @@
 
 @section('ExtraCSS')
     <link rel="stylesheet" href="{{ asset('assets/css/materi/index.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/css/materi/list-polish.css') }}">
 @endsection
 
 @section('ExtraJS')
+    <script src="{{ asset('assets/js/materi/arsip-ringkas.js') }}" defer></script>
     <script src="{{ asset('assets/js/materi/index.js') }}"></script>
     <script src="{{ asset('assets/js/materi/akses-global.js') }}"></script>
 @endsection

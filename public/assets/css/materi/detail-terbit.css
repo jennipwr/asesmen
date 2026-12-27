@@ -1,0 +1,68 @@
+#materi-detail .terbit-nomor {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+}
+
+#materi-detail .terbit-nomor .ti {
+    font-size: 18px;
+}
+
+#materi-detail .terbit-nama {
+    min-height: 44px;
+}
+
+#materi-detail .terbit-ringkasan .detail-metric {
+    height: 100%;
+}
+
+#materi-detail #detail-kkm-input {
+    --kkm-blue: #5d87ff;
+    --kkm-track: #dfe4ef;
+    appearance: none;
+    -webkit-appearance: none;
+    height: 24px;
+    background: transparent;
+    cursor: pointer;
+}
+
+#materi-detail #detail-kkm-input::-webkit-slider-runnable-track {
+    height: 9px;
+    border-radius: 8px;
+    background: linear-gradient(to right, var(--kkm-blue) 0%, var(--kkm-blue) var(--kkm-fill), var(--kkm-track) var(--kkm-fill), var(--kkm-track) 100%);
+}
+
+#materi-detail #detail-kkm-input::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 16px;
+    height: 16px;
+    margin-top: -3.5px;
+    border-radius: 50%;
+    background: var(--kkm-blue);
+}
+
+#materi-detail #detail-kkm-input::-moz-range-track {
+    height: 9px;
+    border-radius: 8px;
+    background: var(--kkm-track);
+}
+
+#materi-detail #detail-kkm-input::-moz-range-progress {
+    height: 9px;
+    border-radius: 8px;
+    background: var(--kkm-blue);
+}
+
+#materi-detail #detail-kkm-input::-moz-range-thumb {
+    width: 16px;
+    height: 16px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--kkm-blue);
+}
+
+#materi-detail #detail-kkm-input:focus-visible {
+    outline: 2px solid #4263cb;
+    outline-offset: 3px;
+}

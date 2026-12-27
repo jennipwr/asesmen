@@ -3,7 +3,10 @@
 @section('title', 'Detail Materi')
 
 @section('ExtraCSS')
-  <link rel="stylesheet" href="{{ asset('assets/css/materi/show.css') }}?v=2">
+    <link rel="stylesheet" href="{{ asset('assets/css/materi-upload.css') }}?v=8">
+    <link rel="stylesheet" href="{{ asset('assets/css/materi/upload-polish.css') }}?v=2">
+    <link rel="stylesheet" href="{{ asset('assets/css/materi/show.css') }}?v=7">
+    <link rel="stylesheet" href="{{ asset('assets/css/materi/detail-terbit.css') }}?v=1">
 @endsection
 
 @section('content')
@@ -17,7 +20,7 @@
 
   $pertemuan = $materi->pertemuan;
   $nomor = str_pad((string) $pertemuan->nomor_pertemuan, 2, '0', STR_PAD_LEFT);
-  $kkm = $proses?->kkm ?? $pertemuan->batas_penguasaan ?? 70;
+  $kkm = $terbit ? ($pertemuan->batas_penguasaan ?? 70) : ($proses?->kkm ?? $pertemuan->batas_penguasaan ?? 70);
   $topik = $berhasil ? $materi->topik : collect();
   $kuota = $proses
     ? $topik->count() * $proses->kuota_per_topik
@@ -33,106 +36,118 @@
 @endphp
 
 <div id="materi-detail">
-  {{-- Breadcrumb --}}
-  <div class="d-flex align-items-center gap-3 mb-3">
-    <a class="detail-back" href="{{ route('materi.index') }}" aria-label="Kembali ke daftar materi">
-      <i class="ti ti-chevron-left"></i>
-    </a>
-    <nav aria-label="Lokasi halaman">
-      <ol class="breadcrumb small mb-0">
-        <li class="breadcrumb-item">
-          <a href="{{ route('materi.index') }}">Pertemuan &amp; Materi</a>
-        </li>
-        <li class="breadcrumb-item active" aria-current="page">Detail Materi</li>
-      </ol>
-    </nav>
-  </div>
+    @php
+        $adaJobBank = $berhasil && $materi->nlp_registry_version
+            && \Illuminate\Support\Facades\DB::table('job_bank_nlp')
+                ->where('id_materi', $materi->getKey())
+                ->exists();
+        $langkahMateri = !$berhasil ? 1 : (($proses || $bankSiap || $adaJobBank) ? 3 : 2);
+        $workflowNlp = $berhasil && $materi->nlp_registry_version && $materi->status_materi === 'draft';
+        if ($workflowNlp && in_array(request('tahap'), ['2', '3'], true)) {
+            $langkahMateri = (int) request('tahap');
+        }
+        $tahapanMateri = [
+            1 => ['Unggah materi', $berhasil ? 'Dokumen dan ekstraksi selesai' : 'Informasi dan dokumen', 'ti-file-upload', '#informasi-materi'],
+            2 => ['Atur latihan', 'Distribusi soal dan KKM', 'ti-adjustments-horizontal', $workflowNlp ? route('materi.show', ['materi' => $materi, 'tahap' => 2]) : '#pengaturan-latihan'],
+            3 => ['Bentuk bank soal', 'Siapkan soal latihan', 'ti-list-details', $workflowNlp ? route('materi.show', ['materi' => $materi, 'tahap' => 3]) : '#kesiapan-bank'],
+        ];
+    @endphp
 
-  {{-- Header --}}
-  <header class="detail-header mb-4">
-    <div class="detail-header-icon">
-      <i class="ti ti-file-text"></i>
-    </div>
-    <div class="flex-grow-1 minw0">
-      <div class="detail-eyebrow mb-1">PERTEMUAN {{ $nomor }}</div>
-      <h1 class="h3 fw-bold text-break mb-1">{{ $pertemuan->judul_pertemuan }}</h1>
-      <p class="text-muted mb-0">Informasi materi, pengaturan latihan, dan kesiapan bank soal.</p>
-    </div>
-    <span class="pill {{ $terbit ? 'pill-success' : 'pill-muted' }}">
-      {{ $labelStatus }}
-    </span>
-  </header>
-
-  {{-- Stepper Navigasi --}}
-  <nav class="detail-steps mb-4" aria-label="Bagian detail materi">
-    <a href="#informasi-materi" class="detail-step is-done">
-      <span class="detail-step-number">
-        <i class="ti ti-check"></i>
-      </span>
-      <div>
-        <strong>Unggah materi</strong>
-        <small>Dokumen tersimpan</small>
-      </div>
-    </a>
-
-    @if ($berhasil)
-      <a href="#pengaturan-latihan" class="detail-step {{ $proses || $bankSiap ? 'is-done' : 'is-active' }}">
-        <span class="detail-step-number">
-          @if ($proses || $bankSiap)
-            <i class="ti ti-check"></i>
-          @else
-            2
-          @endif
-        </span>
+    <div class="upload-page-heading mb-3">
+        <a class="btn-back materi-back" href="{{ route('materi.index') }}" aria-label="Kembali ke Pertemuan dan Materi">
+            <i class="ti ti-chevron-left" aria-hidden="true"></i>
+        </a>
         <div>
-          <strong>Atur latihan</strong>
-          <small>{{ $proses || $bankSiap ? 'Pengaturan tersimpan' : 'Pengaturan pertemuan' }}</small>
+            <div class="upload-eyebrow">MANAJEMEN PEMBELAJARAN</div>
+            <h1>{{ $terbit ? 'Detail Materi' : [1 => 'Unggah Materi', 2 => 'Atur Latihan', 3 => 'Bentuk Bank Soal'][$langkahMateri] }}</h1>
         </div>
-      </a>
+        <span class="pill ms-auto {{ $terbit ? 'pill-success' : 'pill-muted' }}">{{ $labelStatus }}</span>
+    </div>
+
+    @if ($terbit)
+        @include('materi._detail-terbit-hero')
     @else
-      <div class="detail-step">
-        <span class="detail-step-number">2</span>
-        <div>
-          <strong>Atur latihan</strong>
-          <small>Menunggu ekstraksi</small>
-        </div>
-      </div>
+        @include('materi._workflow-hero')
     @endif
 
-    @if ($berhasil)
-      @php
-        $stepBankClass = $bankSiap
-          ? 'is-done'
-          : ($dalamProses ? 'is-active' : ($gagalBank ? 'is-failed' : ''));
-        $stepBankSubtitle = $bankSiap
-          ? 'Bank soal tersedia'
-          : ($dalamProses ? 'Sedang diproses' : ($gagalBank ? 'Pembentukan gagal' : 'Belum diterbitkan'));
-      @endphp
-      <a href="#kesiapan-bank" class="detail-step {{ $stepBankClass }}">
-        <span class="detail-step-number">
-          @if ($bankSiap)
-            <i class="ti ti-check"></i>
-          @elseif ($gagalBank)
-            <i class="ti ti-alert-circle"></i>
-          @else
-            3
-          @endif
-        </span>
-        <div>
-          <strong>Bentuk bank soal</strong>
-          <small>{{ $stepBankSubtitle }}</small>
+    @unless ($terbit)
+
+    <ol class="materi-steps list-unstyled mb-4" aria-label="Tahapan pengelolaan materi">
+        @foreach ($tahapanMateri as $urutan => $tahap)
+            @php
+                $aktif = $urutan === $langkahMateri && !$bankSiap;
+                $selesai = $urutan < $langkahMateri || $bankSiap;
+                $tersedia = $urutan === 1 || $berhasil;
+                $kelasTahap = $aktif ? 'bg-light-primary border-primary' : ($selesai ? 'materi-step-done' : 'bg-white');
+            @endphp
+            <li data-tahap="{{ $urutan }}" @if ($aktif) aria-current="step" @endif>
+                @if ($tersedia)
+                    <a href="{{ $tahap[3] }}" class="materi-step {{ $kelasTahap }}">
+                @else
+                    <div class="materi-step {{ $kelasTahap }}" aria-disabled="true">
+                @endif
+                    <span class="upload-step-icon" aria-hidden="true">
+                        <i class="ti {{ $selesai ? 'ti-check' : $tahap[2] }}"></i>
+                    </span>
+                    <div class="minw0">
+                        <div class="small fw-semibold upload-step-title">
+                            <span>{{ $urutan }}.</span>
+                            <span>{{ $tahap[0] }}</span>
+                        </div>
+                        <div class="materi-step-desc">{{ $tahap[1] }}</div>
+                    </div>
+                @if ($tersedia)
+                    </a>
+                @else
+                    </div>
+                @endif
+            </li>
+        @endforeach
+    </ol>
+    @endunless
+
+  @if ($workflowNlp && $langkahMateri === 3)
+    @include('materi._bank-nlp')
+  @elseif ($workflowNlp && $langkahMateri === 2)
+    @include('materi._atur-latihan')
+  @else
+  @if ($materi->status_materi === 'draft' && $materi->nlp_request_id && !$berhasil)
+    <section class="card mb-4" data-extraction-detail
+      data-url="{{ route('materi.nlp.pantau') }}"
+      data-token="{{ \Illuminate\Support\Facades\Crypt::encrypt(['admin' => (string) auth()->id(), 'materi' => $materi->getKey(), 'kedaluwarsa' => now()->addDay()->timestamp]) }}"
+      data-csrf="{{ csrf_token() }}"
+      data-job="{{ $materi->nlp_job_id ? '1' : '0' }}">
+      <div class="card-body p-3 p-lg-4">
+        <div class="d-flex align-items-center gap-3 mb-3">
+          <div class="detail-icon"><i class="ti ti-file-search"></i></div>
+          <div class="flex-grow-1">
+            <h2 class="h5 mb-1">Ekstraksi materi</h2>
+            <p class="small text-muted mb-0" data-extraction-message aria-live="polite">Memeriksa status ekstraksi…</p>
+          </div>
+          <strong class="text-primary" data-extraction-label>Memproses</strong>
         </div>
-      </a>
-    @else
-      <div class="detail-step">
-        <span class="detail-step-number">3</span>
-        <div>
-          <strong>Bentuk bank soal</strong>
-          <small>Menunggu ekstraksi</small>
+        <div class="progress detail-progress" role="progressbar" aria-label="Progres ekstraksi" aria-valuemin="0" aria-valuemax="100">
+          <div class="progress-bar progress-bar-striped progress-bar-animated w-100" data-extraction-bar></div>
+        </div>
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mt-3">
+          <p class="small text-muted mb-0">Proses berjalan di latar belakang. Kamu dapat kembali ke halaman ini kapan saja.</p>
+          <button type="button" class="btn btn-outline-primary btn-sm d-none" data-extraction-action></button>
         </div>
       </div>
-    @endif
-  </nav>
+    </section>
+  @elseif ($berhasil && $materi->status_materi === 'draft' && $materi->nlp_registry_version && !$proses)
+    <section class="card mb-4">
+      <div class="card-body p-3 p-lg-4">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <h2 class="h6 mb-0">Ekstraksi materi selesai</h2>
+          <strong class="text-success">100%</strong>
+        </div>
+        <div class="progress detail-progress" role="progressbar" aria-label="Ekstraksi selesai" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100">
+          <div class="progress-bar bg-success w-100"></div>
+        </div>
+      </div>
+    </section>
+  @endif
 
   {{-- Banner Status Bank Soal --}}
   @if ($dalamProses)
@@ -195,7 +210,7 @@
 
   {{-- Informasi Materi & Pengaturan Latihan --}}
   <div class="row g-3 mb-4">
-    <div class="{{ $berhasil ? 'col-lg-7' : 'col-12' }}" id="informasi-materi">
+    <div class="col-12 {{ $berhasil ? 'col-lg-7' : '' }}" id="informasi-materi">
       <section class="card detail-card h-100 mb-0">
         <div class="card-body p-3 p-lg-4">
           <div class="detail-section-heading mb-4">
@@ -211,11 +226,26 @@
           <div class="row g-3 mb-4">
             <div class="col-sm-4">
               <div class="detail-label">Pertemuan ke-</div>
-              <div class="detail-value">{{ $nomor }}</div>
+              @if ($terbit)
+                <div class="detail-value terbit-nomor" title="Nomor pertemuan dikunci setelah publikasi">
+                  <i class="ti ti-calendar-event text-primary" aria-hidden="true"></i>
+                  <span>{{ $nomor }}</span>
+                  <i class="ti ti-lock text-muted ms-auto" aria-hidden="true"></i>
+                  <span class="visually-hidden">Nomor pertemuan dikunci</span>
+                </div>
+              @else
+                <div class="detail-value">{{ $nomor }}</div>
+              @endif
             </div>
             <div class="col-sm-8">
               <div class="detail-label">Nama pertemuan</div>
-              <div class="detail-value text-break">{{ $pertemuan->judul_pertemuan }}</div>
+              @if ($terbit)
+                <input type="text" class="form-control terbit-nama" name="judul_pertemuan"
+                    form="form-pengaturan-latihan" required
+                    value="{{ old('judul_pertemuan', $pertemuan->judul_pertemuan) }}">
+              @else
+                <div class="detail-value text-break">{{ $pertemuan->judul_pertemuan }}</div>
+              @endif
             </div>
           </div>
 
@@ -234,8 +264,8 @@
                 href="{{ route('materi.berkas', $materi) }}"
                 @if ($tipe === 'pdf') target="_blank" rel="noopener noreferrer" @endif
               >
-                <i class="ti {{ $tipe === 'pdf' ? 'ti-eye' : 'ti-download' }} me-1"></i>
                 {{ $tipe === 'pdf' ? 'Buka PDF' : 'Unduh PPTX' }}
+                <i class="ti {{ $tipe === 'pdf' ? 'ti-external-link' : 'ti-download' }} ms-1" aria-hidden="true"></i>
               </a>
             @endif
           </div>
@@ -244,6 +274,27 @@
             <p class="text-muted mt-3 mb-0">{{ $materi->deskripsi }}</p>
           @endif
 
+          <!-- @if ($terbit)
+            <div class="terbit-ringkasan mt-4">
+              <h3 class="h6 mb-3">Ringkasan pembelajaran</h3>
+              <div class="row g-2">
+                <div class="col-6">
+                  <div class="detail-metric">
+                    <span>Jumlah topik</span>
+                    <strong>{{ $topik->count() }} <small>topik</small></strong>
+                  </div>
+                </div>
+                <div class="col-6">
+                  <div class="detail-metric">
+                    <span>Kuota latihan awal</span>
+                    <strong>{{ $kuota }} <small>soal</small></strong>
+                  </div>
+                </div>
+              </div>
+            </div>
+          @endif -->
+
+          @unless ($terbit)
           <div class="mt-3">
             @if ($berhasil)
               <span class="pill pill-success">
@@ -257,6 +308,8 @@
             @endif
           </div>
 
+          @endunless
+
           @if ($materi->pesan_error)
             <p class="text-danger mt-2 mb-0">{{ $materi->pesan_error }}</p>
           @endif
@@ -265,7 +318,7 @@
     </div>
 
     @if ($berhasil)
-      <div class="col-lg-5" id="pengaturan-latihan">
+      <div class="col-12 col-lg-5" id="pengaturan-latihan">
         <section class="card detail-card h-100 mb-0">
           <div class="card-body p-3 p-lg-4">
             <div class="detail-section-heading mb-4">
@@ -301,8 +354,15 @@
                   <h3 class="h6 mb-1">Batas KKM per topik</h3>
                   <span class="small text-muted">Batas penguasaan minimum</span>
                 </div>
-                <strong class="detail-kkm-number">{{ $kkm }}%</strong>
+                <strong class="detail-kkm-number" id="detail-kkm-number">{{ old('kkm', $kkm) }}%</strong>
               </div>
+              @if ($terbit)
+                <input type="range" class="form-range stage2-range" id="detail-kkm-input"
+                    name="kkm" form="form-pengaturan-latihan" min="0" max="100" step="1"
+                    value="{{ old('kkm', $kkm) }}"
+                    style="--kkm-fill: {{ max(0, min(100, (float) old('kkm', $kkm))) }}%"
+                    aria-label="Batas KKM per topik">
+              @else
               <div
                 class="progress detail-kkm-track"
                 role="progressbar"
@@ -316,6 +376,7 @@
                   style="width: {{ max(0, min(100, (float) $kkm)) }}%"
                 ></div>
               </div>
+              @endif
               <div class="d-flex justify-content-between small text-muted mt-2">
                 <span>0%</span>
                 <span>25%</span>
@@ -325,9 +386,10 @@
               </div>
             </div>
 
-            <form class="mt-4" method="POST" action="{{ route('materi.pengaturan', $materi) }}">
+            <form id="form-pengaturan-latihan" class="mt-4" method="POST" action="{{ route('materi.pengaturan', $materi) }}">
               @csrf
               @method('PATCH')
+              @if ($workflowNlp)<input type="hidden" name="lanjut_bank" value="1">@endif
 
               @if (!$proses && !$terbit && $materi->status_materi === 'draft' && $topik->count() >= 3 && (!$materi->nlp_registry_version || ($pertemuan->status_pertemuan === 'draft' && !$pertemuan->percobaan()->exists() && $pertemuan->materi()->count() === 1 && !\Illuminate\Support\Facades\DB::table('job_bank_nlp')->where('id_materi', $materi->getKey())->exists() && $topik->every(fn ($t) => !$t->soal()->exists()))))
                 @include('materi._blueprint')
@@ -360,9 +422,11 @@
                   @checked(old('tampilkan_tinjauan_jawaban', $pertemuan->tampilkan_tinjauan_jawaban))>
               </div>
 
+              @unless ($workflowNlp || $terbit)
               <button class="btn btn-primary w-100 mt-2" type="submit">
                 <i class="ti ti-check me-1" aria-hidden="true"></i> Simpan pengaturan
               </button>
+              @endunless
             </form>
           </div>
         </section>
@@ -371,10 +435,21 @@
   </div>
 
 
-  {{-- Tabel Hasil Pemrosesan Materi --}}
-  @if ($berhasil && $materi->nlp_registry_version && !$terbit)
-    @include('materi._bank-nlp')
+  @if ($terbit && $berhasil)
+    <section class="card detail-card mb-4">
+        <div class="card-body p-3 d-flex flex-wrap align-items-center justify-content-between gap-3">
+            <div>
+                <h2 class="h6 mb-1">Pengaturan materi</h2>
+                <p class="small text-muted mb-0">Simpan perubahan informasi pertemuan dan pengaturan latihan.</p>
+            </div>
+            <button class="btn btn-primary" type="submit" form="form-pengaturan-latihan">
+                <i class="ti ti-check me-1" aria-hidden="true"></i> Simpan perubahan
+            </button>
+        </div>
+    </section>
   @endif
+
+  {{-- Tabel Hasil Pemrosesan Materi --}}
   @if ($berhasil)
     <section class="card detail-card mb-3" id="kesiapan-bank">
       <div class="card-body p-3 p-lg-4">
@@ -384,7 +459,7 @@
               <i class="ti ti-list-details"></i>
             </div>
             <div>
-              <h2 class="h5 mb-1">Hasil pemrosesan materi</h2>
+              <h2 class="h5 mb-1">{{ $terbit ? 'Topik pembelajaran' : 'Hasil pemrosesan materi' }}</h2>
               <p class="small text-muted mb-0">{{ $topik->count() }} topik ditemukan</p>
             </div>
           </div>
@@ -400,6 +475,38 @@
           <strong class="text-nowrap">{{ $kuota }} soal</strong>
         </div>
 
+        @if ($terbit)
+            <div class="detail-table table-responsive">
+                <div class="detail-published-tree" style="min-width: 520px;">
+                    <div class="d-grid bg-light p-3 text-muted small" style="grid-template-columns: minmax(0,1fr) 100px 90px;">
+                        <span>Topik pembelajaran</span><span>Tersedia</span><span>Kuota awal</span>
+                    </div>
+                    @foreach ($topik as $t)
+                        @php
+                            $nodes = [];
+                            foreach (collect($t->subtopik_json)->filter(fn ($s) => is_string($s)) as $path) {
+                                $branch = &$nodes;
+                                foreach (array_filter(array_map('trim', explode(' > ', $path))) as $part) {
+                                    $branch[$part] ??= [];
+                                    $branch = &$branch[$part];
+                                }
+                                unset($branch);
+                            }
+                        @endphp
+                        <details class="border-top">
+                            <summary class="d-grid align-items-center p-3" style="grid-template-columns: minmax(0,1fr) 100px 90px; cursor:pointer; list-style:none;">
+                                <span class="fw-semibold"><i class="ti ti-chevron-right text-primary me-2" aria-hidden="true"></i>{{ $t->nama_topik }}</span>
+                                <span class="text-success">{{ $t->soal_valid }} soal</span>
+                                <span>{{ $proses?->kuota_per_topik ?? $t->kuota_soal_awal }} soal</span>
+                            </summary>
+                            <div class="stage2-children bg-light p-3 ps-5">
+                                @include('materi._subtopik-tree', ['nodes' => $nodes])
+                            </div>
+                        </details>
+                    @endforeach
+                </div>
+            </div>
+        @else
         <div class="table-responsive detail-table">
           <table class="table align-top mb-0 detail-topic-table">
             <thead class="table-light">
@@ -450,8 +557,15 @@
             </tbody>
           </table>
         </div>
+        @endif
       </div>
     </section>
+  @endif
+  @if ($workflowNlp)
+    <div class="d-flex justify-content-end mb-3">
+        <button class="btn btn-primary" type="submit" form="form-pengaturan-latihan">Simpan &amp; lanjutkan</button>
+    </div>
+  @endif
   @endif
 </div>
 @endsection
@@ -463,5 +577,11 @@
 @endif
 
 @push('scripts')
+  @if ($terbit)
+    <script src="{{ asset('assets/js/materi-detail-terbit.js') }}?v=2"></script>
+  @endif
   <script src="{{ asset('assets/js/materi-blueprint.js') }}?v=2"></script>
+  <script src="{{ asset('assets/js/materi-tahap-dua.js') }}?v=2"></script>
+  <script src="{{ asset('assets/js/materi-pilih-pertemuan.js') }}?v=1"></script>
+  <script src="{{ asset('assets/js/materi-ekstraksi-detail.js') }}?v=1"></script>
 @endpush

@@ -27,16 +27,62 @@ class BankSoalController extends Controller
         return view('admin.bank.index', compact('daftar'));
     }
 
-    public function pertemuan(Pertemuan $pertemuan)
+    public function pertemuan(Request $request, Pertemuan $pertemuan)
     {
         $pertemuan->load([
-            'materi.topik' => fn ($q) => $q->withCount([
+            'materi.topik' => fn ($query) => $query->orderBy('urutan_topik')->withCount([
                 'soal',
-                'soal as siap_count' => fn ($q) => $q->tersedia(),
+                'soal as siap_count' => fn ($query) => $query->tersedia(),
             ]),
         ]);
 
-        return view('admin.bank.pertemuan', compact('pertemuan'));
+        $topik = $pertemuan->materi->flatMap(fn ($materi) => $materi->topik);
+        $filter = $request->validate([
+            'q' => ['nullable', 'string', 'max:200'],
+            'topik' => ['nullable', 'integer', Rule::in($topik->pluck('id_topik')->all())],
+            'subtopik' => ['nullable', 'string', 'max:1000'],
+            'level' => ['nullable', Rule::in(['C1', 'C2', 'C3', 'C4', 'C5', 'C6'])],
+            'status' => ['nullable', Rule::in(['draft', 'menunggu_validasi', 'valid', 'ditolak', 'nonaktif', 'karantina'])],
+        ]);
+
+        $query = Soal::query()->whereIn('id_topik', $topik->pluck('id_topik'));
+        $daftar = $query
+            ->when($filter['topik'] ?? null, fn ($query, $id) => $query->where('id_topik', $id))
+            ->when($filter['subtopik'] ?? null, function ($query, $path) {
+                $nama = trim(\Illuminate\Support\Str::afterLast($path, ' > '));
+                $query->where(function ($query) use ($path, $nama) {
+                    $query->where('subtopik', $path)
+                        ->orWhere('subtopik', 'like', $path . ' > %')
+                        ->orWhere('subtopik', $nama)
+                        ->orWhere('subtopik', 'like', $nama . ' > %');
+                });
+            })
+            ->when($filter['q'] ?? null, function ($query, $teks) use ($pertemuan) {
+                $query->where(function ($query) use ($teks, $pertemuan) {
+                    $query->where('pertanyaan', 'like', '%' . $teks . '%')
+                        ->orWhere('konsep_target', 'like', '%' . $teks . '%')
+                        ->orWhere('subtopik', 'like', '%' . $teks . '%');
+                    if (preg_match('/^S-(\d+)-(\d+)$/i', trim($teks), $kode)
+                        && (int) $kode[1] === $pertemuan->nomor_pertemuan) {
+                        $query->orWhere('id_soal', (int) $kode[2]);
+                    }
+                });
+            })
+            ->when($filter['status'] ?? null, fn ($query, $status) => match ($status) {
+                'nonaktif' => $query->where('is_aktif', false),
+                'karantina' => $query->karantina(),
+                'valid' => $query->tersedia(),
+                default => $query->where('is_aktif', true)->where('status_validasi', $status)
+                    ->whereNotExists(Soal::laporanAktifQuery()),
+            })
+            ->when($filter['level'] ?? null, fn ($query, $level) => $query->where('level_kognitif', $level))
+            ->with('topik')
+            ->orderBy('id_topik')
+            ->orderBy('id_soal')
+            ->paginate(10)
+            ->withQueryString();
+
+        return view('admin.bank.pertemuan', compact('pertemuan', 'topik', 'daftar', 'filter'));
     }
 
     public function hapusPertemuan(Pertemuan $pertemuan)
@@ -131,32 +177,10 @@ class BankSoalController extends Controller
 
     public function topik(Request $request, TopikMateri $topik)
     {
-        $topik->load('materi.pertemuan');
-
-        $filter = $request->validate([
-            'q' => ['nullable', 'string', 'max:200'],
-            'status' => ['nullable', Rule::in(['draft', 'menunggu_validasi', 'valid', 'ditolak', 'nonaktif', 'karantina'])],
-            'level' => ['nullable', Rule::in(['C1', 'C2', 'C3', 'C4', 'C5', 'C6'])],
-        ]);
-
-        $daftar = $topik->soal()
-            ->when($filter['q'] ?? null, function ($q, $teks) {
-                $q->where(fn ($x) => $x->where('pertanyaan', 'like', "%$teks%")
-                    ->orWhere('konsep_target', 'like', "%$teks%"));
-            })
-            ->when($filter['status'] ?? null, fn ($q, $status) => match ($status) {
-                'nonaktif' => $q->where('is_aktif', false),
-                'karantina' => $q->karantina(),
-                'valid' => $q->tersedia(),
-                default => $q->where('status_validasi', $status),
-            })
-            ->when($filter['level'] ?? null, fn ($q, $level) => $q->where('level_kognitif', $level))
-            ->withCount('pemakaian')
-            ->latest()
-            ->paginate(10)
-            ->withQueryString();
-
-        return view('admin.bank.topik', compact('topik', 'daftar', 'filter'));
+        return redirect()->route('bank.pertemuan', array_merge(
+            $request->only(['q', 'status', 'level']),
+            ['pertemuan' => $topik->materi->id_pertemuan, 'topik' => $topik->getKey()]
+        ));
     }
 
     public function show(Soal $soal)
@@ -182,17 +206,41 @@ class BankSoalController extends Controller
 
     public function update(Request $request, Soal $soal)
     {
-        abort_unless($soal->tipe_soal === 'pilihan_ganda', 409, 'Editor uraian belum tersedia.');
-        $data = $request->validate([
+        $uraian = $soal->tipe_soal === 'uraian';
+        $rules = [
             'pertanyaan' => ['required', 'string', 'max:10000'],
             'penjelasan_jawaban' => ['nullable', 'string', 'max:10000'],
-            'level_kognitif' => ['nullable', Rule::in(['C1', 'C2', 'C3', 'C4'])],
+            'level_kognitif' => [$uraian ? 'required' : 'nullable', Rule::in($uraian ? ['C5', 'C6'] : ['C1', 'C2', 'C3', 'C4'])],
+        ];
+
+        $rules += $uraian ? [
+            'jawaban_acuan' => ['required', 'string', 'max:10000'],
+            'alternatif_jawaban' => ['required', 'string', 'max:10000'],
+            'rubrik_json' => ['required', 'array', 'min:2'],
+            'rubrik_json.*.criterion' => ['required', 'string', 'max:10000'],
+            'rubrik_json.*.weight' => ['required', 'integer', 'min:1', 'max:100'],
+            'rubrik_json.*.full' => ['required', 'string', 'max:10000'],
+            'rubrik_json.*.partial' => ['required', 'string', 'max:10000'],
+            'rubrik_json.*.zero' => ['required', 'string', 'max:10000'],
+        ] : [
             'opsi' => ['required', 'array', 'min:2', 'max:5'],
             'opsi.*' => ['nullable', 'string', 'max:10000'],
             'kunci' => ['required', 'integer'],
-        ]);
+        ];
 
-        DB::transaction(function () use ($data, $soal) {
+        $data = $request->validate($rules);
+
+        if ($uraian) {
+            $data['rubrik_json'] = array_values($data['rubrik_json']);
+
+            foreach ($data['rubrik_json'] as $index => &$baris) {
+                $baris['weight'] = (int) $baris['weight'];
+                $baris['criterion_id'] = sprintf('R%02d', $index + 1);
+            }
+            unset($baris);
+        }
+
+        DB::transaction(function () use ($data, $soal, $uraian) {
             $soal = Soal::whereKey($soal->getKey())
                 ->lockForUpdate()
                 ->firstOrFail();
@@ -206,22 +254,25 @@ class BankSoalController extends Controller
             $sebelum = $soal->load('opsi')->toArray();
             $opsi = $soal->opsi()->get()->keyBy('id_opsi');
 
-            $opsiValid = $opsi->has($data['kunci'])
-                && $opsi->count() === count($data['opsi'])
-                && $opsi->keys()->diff(array_keys($data['opsi']))->isEmpty();
+            if (! $uraian) {
+                $opsiValid = $opsi->has($data['kunci'])
+                    && $opsi->count() === count($data['opsi'])
+                    && $opsi->keys()->diff(array_keys($data['opsi']))->isEmpty();
 
-            if (! $opsiValid) {
-                throw ValidationException::withMessages([
-                    'opsi' => 'Opsi dan kunci harus berasal dari soal ini.',
-                ]);
-            }
-
-            foreach ($opsi as $id => $item) {
-                if (! filled($data['opsi'][$id])) {
+                if (! $opsiValid) {
                     throw ValidationException::withMessages([
-                        'opsi' => 'Setiap opsi perlu teks.',
+                        'opsi' => 'Opsi dan kunci harus berasal dari soal ini.',
                     ]);
                 }
+
+                foreach ($opsi as $id => $item) {
+                    if (! filled($data['opsi'][$id])) {
+                        throw ValidationException::withMessages([
+                            'opsi' => 'Setiap opsi perlu teks.',
+                        ]);
+                    }
+                }
+
             }
 
             $fingerprint = Soal::fingerprint($data['pertanyaan']);
@@ -242,27 +293,38 @@ class BankSoalController extends Controller
             if (is_array($itemNlp) && isset($itemNlp['question'])) {
                 $itemNlp['question']['stem'] = $data['pertanyaan'];
                 $itemNlp['question']['explanation'] = $data['penjelasan_jawaban'] ?? '';
-                $itemNlp['question']['options'] = $opsi->sortBy('label_opsi')
-                    ->map(fn ($item) => $data['opsi'][$item->getKey()])
-                    ->values()->all();
-                $itemNlp['question']['key'] = $opsi->get($data['kunci'])->label_opsi;
                 $itemNlp['bloom'] = $data['level_kognitif'] ?? $soal->level_kognitif;
+                if (array_key_exists('bloom', $itemNlp['question'])) {
+                    $itemNlp['question']['bloom'] = $itemNlp['bloom'];
+                }
 
-                $tampilan = [
-                    'display_options' => $itemNlp['question']['options'],
-                    'display_key' => $itemNlp['question']['key'],
-                ];
+                if ($uraian) {
+                    $itemNlp['question']['expected_answer'] = $data['jawaban_acuan'];
+                    $itemNlp['question']['alternative_answers'] = $data['alternatif_jawaban'];
+                    $itemNlp['question']['rubric'] = $data['rubrik_json'];
+                } else {
+                    $itemNlp['question']['options'] = $opsi->sortBy('label_opsi')
+                        ->map(fn ($item) => $data['opsi'][$item->getKey()])
+                        ->values()->all();
+                    $itemNlp['question']['key'] = $opsi->get($data['kunci'])->label_opsi;
 
-                foreach ($tampilan as $field => $nilai) {
-                    if (array_key_exists($field, $itemNlp)) {
-                        $itemNlp[$field] = $nilai;
+                    $tampilan = [
+                        'display_options' => $itemNlp['question']['options'],
+                        'display_key' => $itemNlp['question']['key'],
+                    ];
+
+                    foreach ($tampilan as $field => $nilai) {
+                        if (array_key_exists($field, $itemNlp)) {
+                            $itemNlp[$field] = $nilai;
+                        }
+                        if (array_key_exists($field, $itemNlp['question'])) {
+                            $itemNlp['question'][$field] = $nilai;
+                        }
+                        if (isset($metadata['private_item']) && array_key_exists($field, $metadata)) {
+                            $metadata[$field] = $nilai;
+                        }
                     }
-                    if (array_key_exists($field, $itemNlp['question'])) {
-                        $itemNlp['question'][$field] = $nilai;
-                    }
-                    if (isset($metadata['private_item']) && array_key_exists($field, $metadata)) {
-                        $metadata[$field] = $nilai;
-                    }
+
                 }
 
                 // Hasil review versi sebelumnya tidak berlaku untuk edit manual.
@@ -278,17 +340,33 @@ class BankSoalController extends Controller
                 $payload['metadata_nlp_json'] = $metadata;
             }
 
+            if ($uraian && ! \App\Services\ValidasiSoalBank::itemUraianValid(
+                $itemNlp,
+                $data['pertanyaan'],
+                $data['rubrik_json'],
+                $data['jawaban_acuan'],
+                $data['alternatif_jawaban']
+            )) {
+                throw ValidationException::withMessages([
+                    'rubrik_json' => 'Rubrik harus unik, lengkap, berbobot total 100%, dan metadata NLP harus valid.',
+                ]);
+            }
+
             if ($revisi->isNotEmpty()) {
                 $berubah = $soal->pertanyaan !== $data['pertanyaan']
                     || (string) $soal->penjelasan_jawaban !== (string) ($data['penjelasan_jawaban'] ?? '')
-                    || $opsi->contains(fn ($item) => $item->isi_opsi !== $data['opsi'][$item->getKey()]
-                        || (bool) $item->is_benar !== ((int) $item->getKey() === (int) $data['kunci']));
+                    || ($uraian
+                        ? ($soal->rubrik_json != $data['rubrik_json']
+                            || $soal->jawaban_acuan !== $data['jawaban_acuan']
+                            || $soal->alternatif_jawaban !== $data['alternatif_jawaban'])
+                        : $opsi->contains(fn ($item) => $item->isi_opsi !== $data['opsi'][$item->getKey()]
+                            || (bool) $item->is_benar !== ((int) $item->getKey() === (int) $data['kunci'])));
                 abort_unless($berubah, 422, 'Ubah isi atau kunci soal sebelum menyelesaikan revisi.');
             }
 
             $soal->update($payload);
 
-            foreach ($opsi as $id => $item) {
+            foreach ($uraian ? [] : $opsi as $id => $item) {
                 $item->update([
                     'isi_opsi' => $data['opsi'][$id],
                     'is_benar' => (int) $id === (int) $data['kunci'],

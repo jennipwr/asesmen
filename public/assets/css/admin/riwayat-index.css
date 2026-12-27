@@ -1,0 +1,25 @@
+/* Ringkasan halaman daftar riwayat */
+.riwayat-page .riwayat-index-stat {
+    padding: 20px 22px;
+}
+
+.riwayat-page .riwayat-index-stat .riwayat-stat-icon {
+    flex: 0 0 48px;
+    height: 48px;
+}
+
+.riwayat-page .riwayat-stat-1 {
+    background: #DDF7F0;
+    color: #087F70;
+}
+
+.riwayat-page .riwayat-stat-2 {
+    background: #F0EAFB;
+    color: #8060C6;
+}
+
+.riwayat-page .riwayat-index-section-heading {
+    padding-bottom: 18px;
+    margin-bottom: 20px;
+    border-bottom: 1px solid var(--app-line, #E5E9F0);
+}

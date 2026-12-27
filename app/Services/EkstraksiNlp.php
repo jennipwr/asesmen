@@ -33,7 +33,11 @@ class EkstraksiNlp
         if (!is_resource($file)) throw new RuntimeException('PDF tidak tersedia.');
         try {
             $r = $this->http()->attach('file', $file, 'materi.pdf')->post(config('nlp.extract_path'), ['request_id' => $m->nlp_request_id, 'material_id' => $m->nlp_material_id])->throw()->json();
-        } finally { fclose($file); }
+        } finally {
+            if (is_resource($file)) {
+                fclose($file);
+            }
+        }
         if (($r['job_id'] ?? null) !== $m->nlp_request_id) throw new RuntimeException('ID job tidak sesuai.');
         $m->update(['nlp_job_id' => $r['job_id']]);
         return $r['job_id'];

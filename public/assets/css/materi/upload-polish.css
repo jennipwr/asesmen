@@ -1,0 +1,84 @@
+/* Upload header and step cards only. */
+.upload-page-heading {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+.upload-page-heading h1 {
+    margin: 0;
+    font-size: clamp(1.5rem, 2.5vw, 1.9rem);
+    font-weight: 700;
+    letter-spacing: -.035em;
+    color: var(--app-text, #263344);
+}
+.upload-eyebrow {
+    margin-bottom: 8px;
+    color: var(--app-primary-strong, #4169d8);
+    font-size: .8rem;
+    font-weight: 600;
+    letter-spacing: .06em;
+}
+.upload-hero {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    padding: 24px 34px;
+    border: 1px solid #aebee7;
+    border-radius: 16px;
+    background: linear-gradient(110deg, var(--app-primary-soft, #eaf0fc), #f8faff);
+}
+.upload-hero-copy { min-width: 0; }
+.upload-hero h2 {
+    margin: 0 0 8px;
+    color: var(--app-text, #263344);
+    font-size: clamp(1.65rem, 3vw, 2.2rem);
+    font-weight: 700;
+    letter-spacing: -.035em;
+}
+.upload-hero p {
+    margin: 0 0 16px;
+    color: var(--app-muted, #6d7889);
+    font-size: .95rem;
+}
+.upload-hero-art { flex: 0 0 235px; width: 235px; height: 160px; }
+.upload-current-step { color: var(--app-primary-strong, #4169d8); font-size: .85rem; font-weight: 600; }
+.upload-current-step span { display: none; }
+:is(#materi-nlp, #materi-detail):has([data-tahap="1"][aria-current="step"]) [data-upload-step="1"],
+:is(#materi-nlp, #materi-detail):has([data-tahap="2"][aria-current="step"]) [data-upload-step="2"],
+:is(#materi-nlp, #materi-detail):has([data-tahap="3"][aria-current="step"]) [data-upload-step="3"] { display: inline; }
+:is(#materi-nlp, #materi-detail) .upload-step-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 40px;
+    width: 40px;
+    height: 40px;
+    border-radius: 9px;
+    background: #f0f3f7;
+    color: #718096;
+    font-size: 21px;
+}
+:is(#materi-nlp, #materi-detail) [aria-current="step"] .upload-step-icon { background: #4169d8; color: white; }
+:is(#materi-nlp, #materi-detail) .materi-step-done .upload-step-icon { background: #e0f5ee; color: #087e69; }
+:is(#materi-nlp, #materi-detail) .upload-step-title { display: flex; align-items: baseline; gap: 4px; }
+:is(#materi-nlp, #materi-detail) .upload-step-number {
+    display: inline !important;
+    width: auto !important;
+    height: auto !important;
+    min-width: 0 !important;
+    flex: none !important;
+    padding: 0 !important;
+    background: transparent !important;
+    color: inherit !important;
+    font: inherit !important;
+}
+:is(#materi-nlp, #materi-detail) .upload-step-number::after { content: "."; }
+:is(#materi-nlp, #materi-detail) .materi-step-done .upload-step-number::after { content: ""; }
+@media (max-width: 767px) {
+    .upload-hero { padding: 22px; }
+    .upload-hero-art { display: none; }
+}
+
+#materi-detail a.materi-step { text-decoration: none; }
+#materi-detail .materi-step[aria-disabled="true"] { cursor: default; }

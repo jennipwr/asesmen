@@ -30,10 +30,38 @@ class BankNlpController extends Controller
                 });
                 return response()->json(['url' => route('materi.show', $materi)]);
             }
-            if ($data['aksi'] === 'ajukan' || ($job && $job->status === 'baru')) $gen->ajukan($id, (int) ($data['faktor'] ?? 1));
+            if ($data['aksi'] === 'ajukan' || ($job && $job->status === 'baru')) $gen->ajukan($id, (int) ($data['faktor'] ?? 2));
             $job = $aktif();
             if ($data['aksi'] === 'lanjut' && $job) $gen->lanjut($id, $job->id);
-            $hasil = $job ? $gen->sinkron($id, $job->id) : ['status' => 'idle'];
+            $terakhir = DB::table('job_bank_nlp')->where('id_materi', $id)->latest('created_at')->first();
+            $hasil = $job ? $gen->sinkron($id, $job->id) : ['status' => $terakhir?->status ?? 'idle'];
+            $cells = $stok->materi($materi->fresh(), 2);
+            $aktifSekarang = in_array($hasil['status'], ['baru', 'queued', 'processing', 'paused'], true);
+            $quota = $job ? (json_decode($job->payload, true)['quota'] ?? []) : [];
+            $rows = [];
+            $tersimpan = $sementara = $minimum = $target = $terpenuhi = 0;
+            foreach ($cells as $cell => $baris) {
+                $ref = substr($cell, 0, strrpos($cell, '|'));
+                $tambahan = $aktifSekarang ? max(0, min((int) ($quota[$cell] ?? 0), (int) ($hasil['progress'][$cell] ?? 0))) : 0;
+                $rows[$ref] ??= ['tersimpan' => 0, 'sementara' => 0, 'minimum' => 0];
+                $rows[$ref]['tersimpan'] += $baris['tersedia'];
+                $rows[$ref]['sementara'] += $tambahan;
+                $rows[$ref]['minimum'] += $baris['minimum'];
+                $tersimpan += $baris['tersedia'];
+                $sementara += $tambahan;
+                $minimum += $baris['minimum'];
+                $target += $baris['target'];
+                $terpenuhi += min($baris['target'], $baris['tersedia'] + $tambahan);
+            }
+            $bank = \App\Models\Soal::query()
+                ->whereHas('topik', fn ($query) => $query->where('id_materi', $id));
+            $totalTersimpan = (clone $bank)->count();
+            $nlpTersimpan = (clone $bank)->where('sumber_soal', 'nlp')->count();
+
+            $hasil['ringkasan'] = compact(
+                'rows', 'tersimpan', 'sementara', 'minimum', 'target', 'terpenuhi',
+                'totalTersimpan', 'nlpTersimpan'
+            );
             return response()->json($hasil + ['kurang' => array_sum(array_column($stok->materi($materi->fresh(), 1), 'kurang')), 'cadangan' => array_sum(array_column($stok->materi($materi->fresh(), 2), 'kurang'))]);
         } catch (\Symfony\Component\HttpKernel\Exception\HttpExceptionInterface $e) {
             throw $e;

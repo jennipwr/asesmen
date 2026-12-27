@@ -1,0 +1,88 @@
+/* Identitas mahasiswa pada hasil asesmen admin */
+.assessment-result .ar-admin-identity {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    padding: 20px 24px;
+    margin-bottom: 20px;
+    background: #fff;
+    border: 1px solid #dfe4ec;
+    border-radius: 12px;
+}
+
+.ar-admin-identity-main {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    min-width: 0;
+}
+
+.ar-admin-avatar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 52px;
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background: #eaf0fc;
+    color: #4166cf;
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.ar-admin-identity-copy {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.ar-admin-identity-label {
+    margin-bottom: 4px;
+    color: #788493;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: .6px;
+}
+
+.ar-admin-identity-copy h2 {
+    margin: 0 0 4px;
+    color: #263447;
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.3;
+}
+
+.ar-admin-identity-nrp {
+    color: #788493;
+    font-size: 13px;
+}
+
+.ar-admin-identity-attempt {
+    flex-shrink: 0;
+    padding-left: 24px;
+    border-left: 1px solid #e0e5ed;
+}
+
+.ar-admin-identity-attempt strong {
+    display: block;
+    margin-top: 5px;
+    color: #263447;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+@media (max-width: 767.98px) {
+    .assessment-result .ar-admin-identity {
+        align-items: stretch;
+        flex-direction: column;
+        gap: 16px;
+        padding: 16px;
+    }
+
+    .ar-admin-identity-attempt {
+        padding: 12px 0 0;
+        border-left: 0;
+        border-top: 1px solid #e0e5ed;
+    }
+}

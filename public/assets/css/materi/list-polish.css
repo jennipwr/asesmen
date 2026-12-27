@@ -1,0 +1,71 @@
+/* Header daftar materi */
+.materi-list-hero {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    padding: 24px 34px;
+    border: 1px solid #aebee7;
+    border-radius: 16px;
+    background: linear-gradient(110deg, var(--app-primary-soft), #f8faff);
+}
+
+.materi-list-hero-copy {
+    min-width: 0;
+}
+
+.materi-list-eyebrow {
+    margin-bottom: 8px;
+    color: var(--app-primary-strong);
+    font-size: .8rem;
+    font-weight: 600;
+    letter-spacing: .06em;
+}
+
+.materi-list-hero h1 {
+    margin: 0 0 8px;
+    color: var(--app-text);
+    font-size: clamp(1.65rem, 3vw, 2.2rem);
+    font-weight: 700;
+    letter-spacing: -.035em;
+}
+
+.materi-list-hero p {
+    margin: 0 0 18px;
+    color: var(--app-muted);
+    font-size: .95rem;
+}
+
+.materi-list-art {
+    flex: 0 0 235px;
+    width: 235px;
+    height: 160px;
+}
+
+@media (max-width: 767px) {
+    .materi-list-hero {
+        padding: 22px;
+    }
+
+    .materi-list-art {
+        display: none;
+    }
+}
+
+.materi-index .materi-stat {
+    padding: 18px 20px;
+}
+
+.materi-index .materi-stat-icon.materi-gray {
+    background: #eef0f4;
+    color: #657184;
+}
+
+.materi-index .materi-stat .h4 {
+    font-size: 1.55rem;
+    font-weight: 700;
+}
+
+.materi-index .materi-access-panel .card-body {
+    padding: 18px 24px !important;
+}

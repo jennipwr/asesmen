@@ -1,0 +1,11 @@
+ .bank-card { overflow: hidden; }
+.bank-card .bank-card-head { padding: 20px; background: linear-gradient(120deg, #e8eefc, #f5f7fd); }
+.bank-card .bank-nomor { background: #4263cb; color: white; width: 52px; height: 52px; flex-basis: 52px; }
+.bank-card .bank-card-title { background: none; padding: 0; min-height: 60px; }
+.bank-card .bank-card-main { padding: 20px; flex: 1; display: flex; flex-direction: column; }
+.bank-card .bank-card-info { background: none; border: 0; padding: 0; }
+.bank-card .bank-detail-link { background: none; padding: 4px 0; }
+.bank-card .bank-ready-bar { background: #42a88c; }
+.bank-card .bank-paused { background: #fff0d7; color: #a77324; }
+.bank-card .bank-running { background: #eaf0ff; color: #4263cb; }
+.bank-page-header { min-height: 165px; }

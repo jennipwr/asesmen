@@ -31,10 +31,14 @@ class ImporEkstraksiNlp extends Command
         $file = fopen($pdf, 'rb');
         if (!$file) throw new RuntimeException('PDF tidak dapat dibuka.');
         try { if (!$disk->put($path, $file)) throw new RuntimeException('PDF gagal disimpan.'); }
-        finally { fclose($file); }
+        finally {
+            if (is_resource($file)) {
+                fclose($file);
+            }
+        }
         try {
             $m = DB::transaction(function () use ($nomor,$judul,$path,$pdf,$data,$job,$simpan) {
-                $p = Pertemuan::firstOrCreate(['nomor_pertemuan'=>$nomor], ['judul_pertemuan'=>$judul,'status_pertemuan'=>'draft']);
+                $p = Pertemuan::where('status_pertemuan', '!=', 'archived')->firstOrCreate(['nomor_pertemuan'=>$nomor], ['judul_pertemuan'=>$judul,'status_pertemuan'=>'draft']);
                 $p = Pertemuan::query()->lockForUpdate()->findOrFail($p->getKey());
                 if ($p->status_pertemuan !== 'draft' || $p->materi()->exists() || Materi::where('nlp_job_id',$job['id'])->exists()) throw new RuntimeException('Pertemuan tidak kosong/draft atau job sudah digunakan.');
                 $m = $p->materi()->create($data['metadata'] + ['judul_materi'=>$judul,'nama_file_asli'=>mb_substr(basename($pdf),0,255),'path_file'=>$path,'tipe_file'=>'pdf','status_materi'=>'draft','status_pemrosesan'=>'diproses']);

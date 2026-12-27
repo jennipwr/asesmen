@@ -74,3 +74,200 @@
 #materi-detail .detail-subtopik-count { display: block; font-size: .78em; font-weight: 400; color: var(--app-muted, #66738a); }
 #materi-detail .detail-subtopik-leaf { display: block; padding-left: 16px; }
 #materi-detail .detail-subtopik-branch > summary:hover { color: var(--app-primary-strong, #416be0); }
+
+
+#bank-nlp-materi .bank-meeting {
+    background: #f3f5f9;
+    border-radius: 8px;
+}
+#bank-nlp-materi .bank-summary-line {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 20px 0;
+    border-bottom: 1px solid #e5e9ef;
+    font-size: .875rem;
+}
+#bank-nlp-materi .bank-summary-line span { color: #64748b; }
+#bank-nlp-materi .bank-topic-table {
+    border: 1px solid #e5e9ef;
+    border-radius: 8px;
+}
+#bank-nlp-materi .bank-topic-table td { padding: 18px 10px; }
+#bank-nlp-materi .bank-topic-table th { font-size: .8rem; font-weight: 500; }
+#bank-nlp-materi details summary { cursor: pointer; }
+#bank-nlp-materi .progress-bar { transition: width .5s ease; }
+#bank-nlp-materi .detail-subtopik-tree { margin-top: 10px; }
+
+/* Tahap 2: layout sesuai rancangan pengaturan latihan. */
+#stage2-materi .stage2-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.38fr) minmax(0, 1fr);
+    gap: 16px;
+}
+#stage2-materi .stage2-body { padding: 20px; }
+#stage2-materi .stage2-identity,
+#stage2-materi .stage2-quota-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+#stage2-materi .stage2-identity { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
+#stage2-materi .detail-icon { flex-basis: 38px; height: 38px; border-radius: 9px; font-size: 1.2rem; }
+#stage2-materi .detail-value { min-height: 36px; padding: 8px 10px; font-size: .875rem; }
+#stage2-materi .detail-file { padding: 12px; flex-wrap: nowrap; }
+#stage2-materi .detail-file-icon { flex-basis: 38px; height: 38px; font-size: 1.4rem; }
+#stage2-materi .stage2-counts { display: grid; grid-template-columns: 1fr 1fr; padding: 10px 14px; background: #f3f5f9; border-radius: 8px; color: var(--app-muted); font-size: .85rem; }
+#stage2-materi .stage2-counts > div + div { border-left: 1px solid #e0e5ed; padding-left: 16px; }
+#stage2-materi .stage2-counts strong { font-size: 1.1rem; color: var(--app-text); }
+#stage2-materi .detail-kkm { padding: 12px 14px; }
+#stage2-materi .stage2-kkm-number { color: var(--app-primary-strong); font-size: 1.35rem; }
+#stage2-materi .stage2-range { margin: 6px 0 0; }
+#stage2-materi .stage2-range::-webkit-slider-runnable-track { background: linear-gradient(to right, #5279ef var(--kkm, 70%), #e2e8f3 var(--kkm, 70%)); height: 7px; border-radius: 99px; }
+#stage2-materi .stage2-range::-moz-range-track { background: linear-gradient(to right, #5279ef var(--kkm, 70%), #e2e8f3 var(--kkm, 70%)); height: 7px; border-radius: 99px; }
+#stage2-materi .stage2-total { background: #eaf0fd; color: var(--app-primary-strong); border-radius: 7px; padding: 9px 12px; min-height: 38px; }
+#stage2-materi .stage2-tree-header, #stage2-materi .stage2-topic > summary { display: grid; grid-template-columns: 18px minmax(0, 1fr) 90px; gap: 8px; align-items: center; padding: 10px 12px; }
+#stage2-materi .stage2-tree-header { grid-template-columns: minmax(0, 1fr) 90px; background: #f3f5f9; border-radius: 7px; color: var(--app-muted); font-size: .82rem; }
+#stage2-materi .stage2-topic { border-bottom: 1px solid #e5e9ef; }
+#stage2-materi .stage2-topic > summary { cursor: pointer; list-style: none; font-size: .88rem; }
+#stage2-materi .stage2-topic > summary::-webkit-details-marker { display: none; }
+#stage2-materi .stage2-topic[open] > summary > i { transform: rotate(90deg); }
+#stage2-materi .stage2-topic > summary > span { font-size: .82rem; }
+#stage2-materi .stage2-children { margin: 0 100px 8px 22px; padding-left: 12px; border-left: 1px solid #e0e5ed; font-size: .85rem; }
+#stage2-materi .detail-subtopik-parent { font-weight: 400; }
+#stage2-materi .detail-subtopik-count { display: inline; margin-left: 8px; }
+#stage2-materi .stage2-footer { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 20px; }
+#stage2-materi .stage2-footer .btn { min-width: 240px; }
+@media (max-width: 991.98px) {
+    #stage2-materi .stage2-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 575.98px) {
+    #stage2-materi .stage2-footer { flex-direction: column; align-items: stretch; }
+    #stage2-materi .detail-file { flex-wrap: wrap; }
+    #stage2-materi .stage2-children { margin-right: 0; }
+}
+
+/* Penyempurnaan tahap 2 dan 3. */
+#stage2-materi .stage2-grid { align-items: start; }
+#stage2-materi .stage2-counts { gap: 12px; padding: 0; background: transparent; }
+#stage2-materi .stage2-counts > div {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding: 16px;
+    border: 0;
+    border-radius: 9px;
+    background: #f1f4fa;
+}
+#stage2-materi .stage2-counts i { color: #4169cf; font-size: 20px; }
+#stage2-materi .stage2-counts strong { font-size: 1.65rem; }
+#stage2-materi .stage2-total,
+#bank-nlp-materi .bank-total-strong { background: #4169cf; color: #fff; }
+#stage2-materi .stage2-total strong { font-size: 1.15rem; }
+#stage2-materi .stage2-identity .form-control { background: #fff; }
+#stage2-materi .detail-file-icon svg { display: block; flex-shrink: 0; }
+#bank-nlp-materi .bank-summary-line { padding: 14px 0; }
+#bank-nlp-materi .bank-topic-table td { padding: 13px 10px; }
+#bank-nlp-materi .detail-subtopik-parent { font-weight: 400; }
+#bank-nlp-materi [data-bank-progress][hidden] { display: none !important; }
+
+/* Gunakan gaya picker dari halaman unggah materi. */
+#stage2-materi .materi-judul-input { min-height: 46px; }
+#stage2-materi .materi-picker { position: relative; }
+#stage2-materi .materi-picker [hidden], #stage2-materi [data-picker-error][hidden] { display: none !important; }
+#stage2-materi .materi-picker-trigger {
+  display: flex; align-items: center; gap: 10px; width: 100%; min-height: 46px;
+  padding: 10px 13px; background: #fff; border: 1px solid var(--app-line);
+  border-radius: 9px; color: var(--app-text); text-align: left;
+}
+#stage2-materi .materi-picker-trigger:focus-visible, #stage2-materi .materi-picker-trigger[aria-expanded="true"] { border-color: var(--app-primary); outline: 2px solid #e2eaff; }
+#stage2-materi .materi-picker-trigger.is-invalid { border-color: var(--bs-danger, #fa896b); }
+#stage2-materi .materi-picker-trigger:disabled { background: #f1f4f8; cursor: not-allowed; }
+#stage2-materi .materi-picker-icon { color: var(--app-primary-strong); font-size: 1.2rem; }
+#stage2-materi .materi-picker-value { flex: 1; min-width: 0; font-size: .9rem; }
+#stage2-materi .materi-picker-chevron { color: var(--app-muted); transition: transform .15s; }
+#stage2-materi .materi-picker-trigger[aria-expanded="true"] .materi-picker-chevron { transform: rotate(180deg); }
+#stage2-materi .materi-picker-panel {
+  position: absolute; top: calc(100% + 8px); left: 0; z-index: 1050;
+  width: max(100%, 350px); max-width: min(420px, calc(100vw - 48px));
+  padding: 6px; background: #fff; border: 1px solid var(--app-line);
+  border-radius: 12px; box-shadow: 0 10px 28px rgba(42, 53, 71, .13);
+}
+#stage2-materi .materi-picker-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 12px; border-bottom: 1px solid var(--app-line); font-size: .82rem; }
+#stage2-materi .materi-picker-head > span { color: var(--app-muted); font-size: .72rem; }
+#stage2-materi .materi-picker-list { max-height: 284px; overflow-y: auto; overscroll-behavior: contain; padding: 4px 0; }
+#stage2-materi .materi-picker-option { display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px; text-align: left; background: transparent; border: 0; border-radius: 8px; color: var(--app-text); }
+#stage2-materi .materi-picker-option:not(:disabled):hover, #stage2-materi .materi-picker-option:focus-visible, #stage2-materi .materi-picker-option.is-selected { background: var(--app-primary-soft); outline: none; }
+#stage2-materi .materi-picker-option:disabled { cursor: not-allowed; background: #f8f9fb; }
+#stage2-materi .materi-picker-number { flex: 0 0 28px; color: var(--app-primary-strong); font-size: .84rem; font-weight: 700; }
+#stage2-materi .materi-picker-description { flex: 1; min-width: 0; }
+#stage2-materi .materi-picker-name { display: block; font-size: .86rem; font-weight: 600; overflow-wrap: anywhere; }
+#stage2-materi .materi-picker-status { display: block; margin-top: 2px; font-size: .72rem; }
+#stage2-materi .status-terisi, #stage2-materi .materi-picker-option:disabled .materi-picker-number { color: var(--app-muted); }
+#stage2-materi .status-kosong { color: #a06a25; }
+#stage2-materi .status-baru { color: #08705d; }
+#stage2-materi .materi-picker-mark { color: var(--app-primary-strong); visibility: hidden; }
+#stage2-materi .materi-picker-option:disabled .materi-picker-mark { color: var(--app-muted); visibility: visible; }
+#stage2-materi .materi-picker-option.is-selected .materi-picker-mark { visibility: visible; }
+
+
+#stage2-materi .stage2-identity .form-label { font-weight: 600; }
+#stage2-materi .stage2-identity .materi-picker-trigger { font-weight: 400; }
+#stage2-materi .detail-file-icon i { line-height: 1; }
+@media (max-width: 575.98px) { #stage2-materi .materi-picker-panel { width: 100%; max-width: none; } }
+
+/* Konsistensi judul topik dan ringkasan latihan tahap tiga. */
+#bank-nlp-materi .bank-topic-title {
+    font-size: .88rem;
+    font-weight: 600;
+    color: var(--app-text);
+}
+#bank-nlp-materi summary.bank-topic-title {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    list-style: none;
+    cursor: pointer;
+}
+#bank-nlp-materi summary.bank-topic-title::-webkit-details-marker {
+    display: none;
+}
+#bank-nlp-materi summary.bank-topic-title::marker {
+    content: '';
+}
+#bank-nlp-materi summary.bank-topic-title > i {
+    flex: 0 0 18px;
+    font-weight: 400;
+}
+#bank-nlp-materi .bank-topic-details[open] > summary > i {
+    transform: rotate(90deg);
+}
+#bank-nlp-materi .bank-total-strong .bank-total-label {
+    font-size: 14px;
+    font-weight: 400;
+    margin-bottom: 8px;
+}
+#bank-nlp-materi .bank-total-row,
+#bank-nlp-materi .bank-total-value {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+#bank-nlp-materi .bank-total-row {
+    justify-content: space-between;
+}
+#bank-nlp-materi .bank-total-value strong {
+    font-size: 28px;
+    line-height: 1.2;
+    font-weight: 600;
+    color: #fff;
+}
+#bank-nlp-materi .bank-total-value span {
+    font-size: 14px;
+}
+#bank-nlp-materi .bank-total-icon {
+    font-size: 30px;
+    color: #d4e1ff;
+    line-height: 1;
+}
+#bank-nlp-materi [data-nlp-action="ajukan"],
+#bank-nlp-materi [data-nlp-action="terbit"] {
+    animation: none;
+    transition: none;
+}

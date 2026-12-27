@@ -1,0 +1,53 @@
+/* Header daftar mahasiswa */
+.akun-list-hero {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    padding: 24px 34px;
+    border: 1px solid #aebee7;
+    border-radius: 16px;
+    background: linear-gradient(110deg, var(--app-primary-soft), #f8faff);
+}
+
+.akun-list-hero-copy {
+    min-width: 0;
+}
+
+.akun-list-eyebrow {
+    margin-bottom: 8px;
+    color: var(--app-primary-strong);
+    font-size: .8rem;
+    font-weight: 600;
+    letter-spacing: .06em;
+}
+
+.akun-list-hero h1 {
+    margin: 0 0 8px;
+    color: var(--app-text);
+    font-size: clamp(1.65rem, 3vw, 2.2rem);
+    font-weight: 700;
+    letter-spacing: -.035em;
+}
+
+.akun-list-hero p {
+    margin: 0 0 18px;
+    color: var(--app-muted);
+    font-size: .95rem;
+}
+
+.akun-list-art {
+    flex: 0 0 235px;
+    width: 235px;
+    height: 160px;
+}
+
+@media (max-width: 767px) {
+    .akun-list-hero {
+        padding: 22px;
+    }
+
+    .akun-list-art {
+        display: none;
+    }
+}

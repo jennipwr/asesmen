@@ -4,27 +4,51 @@
 
 @section('content')
     <!-- Page Header -->
-    <div class="akun-page-header d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
-        <div class="d-flex align-items-center gap-3">
-            <div class="akun-header-icon"><i class="ti ti-users" aria-hidden="true"></i></div>
-            <div>
-                <div class="akun-header-label mb-1">MANAJEMEN PENGGUNA</div>
-                <h1 class="h3 fw-bold mb-1">Data Mahasiswa</h1>
-                <p class="text-muted mb-0">Kelola akun dan akses mahasiswa.</p>
+    <header class="akun-list-hero mb-4">
+        <div class="akun-list-hero-copy">
+            <div class="akun-list-eyebrow">MANAJEMEN PENGGUNA</div>
+            <h1>Data Mahasiswa</h1>
+            <p>Kelola akun dan akses mahasiswa.</p>
+
+            <div class="d-flex flex-wrap gap-2">
+                <button
+                    type="button"
+                    class="btn btn-outline-primary bg-white"
+                    data-bs-toggle="modal"
+                    data-bs-target="#imporMahasiswaModal"
+                >
+                    <i class="ti ti-upload me-1" aria-hidden="true"></i>
+                    Impor CSV
+                </button>
+                <a href="{{ route('akun.create') }}" class="btn btn-primary">
+                    <i class="ti ti-plus me-1" aria-hidden="true"></i>
+                    Tambah Mahasiswa
+                </a>
             </div>
         </div>
-        <div class="d-flex flex-wrap gap-2">
-            <button type="button" class="btn btn-outline-primary" data-bs-toggle="modal"
-                    data-bs-target="#imporMahasiswaModal">
-                <i class="ti ti-upload me-1"></i>
-                Impor CSV
-            </button>
-            <a href="{{ route('akun.create') }}" class="btn btn-primary">
-                <i class="ti ti-plus me-1"></i>
-                Tambah Mahasiswa
-            </a>
-        </div>
-    </div>
+
+        <svg class="akun-list-art" viewBox="0 0 235 160" fill="none" aria-hidden="true" focusable="false">
+            <g transform="rotate(-9 94 78)">
+                <rect x="37" y="13" width="112" height="134" rx="14" fill="white" stroke="#D5E0F4" />
+                <rect x="53" y="30" width="43" height="43" rx="10" fill="#E8EFFD" />
+                <circle cx="74.5" cy="45" r="7" stroke="#416BE0" stroke-width="3" />
+                <path d="M62 65v-3a12.5 12.5 0 0 1 25 0v3" stroke="#416BE0" stroke-width="3" stroke-linecap="round" />
+                <rect x="53" y="85" width="78" height="6" rx="3" fill="#DCE5F7" />
+                <rect x="53" y="99" width="62" height="6" rx="3" fill="#E5EBF8" />
+                <rect x="53" y="113" width="72" height="6" rx="3" fill="#E5EBF8" />
+            </g>
+            <g transform="rotate(8 160 105)">
+                <rect x="105" y="72" width="108" height="70" rx="12" fill="white" stroke="#D5E0F4" />
+                <circle cx="130" cy="96" r="8" fill="#6486EA" />
+                <path d="M116 122v-4a14 14 0 0 1 28 0v4" fill="#6486EA" />
+                <rect x="153" y="91" width="43" height="6" rx="3" fill="#DCE5F7" />
+                <rect x="153" y="105" width="33" height="6" rx="3" fill="#E5EBF8" />
+                <rect x="153" y="119" width="40" height="6" rx="3" fill="#E5EBF8" />
+            </g>
+            <rect x="166" y="13" width="43" height="43" rx="13" fill="#DDF7F1" transform="rotate(9 187 34)" />
+            <path d="m178 34 7 7 13-14" stroke="#087F6B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+    </header>
 
     <!-- Daftar Mahasiswa -->
     <div class="card akun-card">
@@ -180,6 +204,7 @@
 
 @section('ExtraCSS')
     <link rel="stylesheet" href="{{ asset('assets/css/admin/akun.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/css/admin/akun-header.css') }}">
 @endsection
 
 @section('ExtraJS')

@@ -84,3 +84,7 @@ Artisan::command('uraian:antrekan', function () {
 Schedule::command('nlp:isi-stok-otomatis')
     ->everyMinute()
     ->withoutOverlapping(60);
+
+Schedule::command('nlp:pantau-bank-draft')
+    ->everyMinute()
+    ->withoutOverlapping(10);

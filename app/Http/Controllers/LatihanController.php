@@ -295,12 +295,33 @@ class LatihanController extends Controller
         ));
     }
 
+    private function bolehBacaMateri(Mahasiswa $mahasiswa, Materi $materi): bool
+    {
+        if ($materi->status_materi === 'published') {
+            return $this->akses->bolehAkses($mahasiswa, $materi->pertemuan);
+        }
+
+        if ($materi->status_materi !== 'archived'
+            || $materi->status_sebelum_arsip !== 'published') {
+            return false;
+        }
+
+        // Akses arsip hanya untuk pemilik riwayat final pada materi ini.
+        return $mahasiswa->percobaan()
+            ->where('id_pertemuan', $materi->id_pertemuan)
+            ->where('status_percobaan', 'selesai')
+            ->where('status_hasil', 'final')
+            ->whereHas('soalPercobaan.topik', function ($query) use ($materi) {
+                $query->where('id_materi', $materi->getKey());
+            })
+            ->exists();
+    }
+
     public function pratinjau(Request $request, Materi $materi)
     {
         $mahasiswa = $this->mahasiswa($request);
         abort_unless(
-            $materi->status_materi === 'published'
-                && $this->akses->bolehAkses($mahasiswa, $materi->pertemuan),
+            $this->bolehBacaMateri($mahasiswa, $materi),
             403
         );
 
@@ -338,8 +359,7 @@ class LatihanController extends Controller
     {
         $mahasiswa = $this->mahasiswa($request);
         abort_unless(
-            $materi->status_materi === 'published'
-                && $this->akses->bolehAkses($mahasiswa, $materi->pertemuan),
+            $this->bolehBacaMateri($mahasiswa, $materi),
             403
         );
         abort_unless(

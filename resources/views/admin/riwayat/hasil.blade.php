@@ -28,7 +28,7 @@
 
     <div class="riwayat-page">
         <div class="d-flex align-items-center gap-3 mb-3">
-            <a class="riwayat-back" href="{{ route('riwayat.show', [$mahasiswa, 'pertemuan' => $pertemuan->getKey()]) }}#pertemuan-{{ $pertemuan->getKey() }}"
+            <a class="riwayat-back" href="{{ route('riwayat.pertemuan', [$mahasiswa, $pertemuan]) }}"
                 aria-label="Kembali ke riwayat mahasiswa"><i class="ti ti-chevron-left"></i></a>
             <nav aria-label="Lokasi halaman">
                 <ol class="breadcrumb small mb-0">

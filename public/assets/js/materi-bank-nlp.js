@@ -1,35 +1,140 @@
 (() => {
-  const root = document.querySelector('[data-bank-nlp]');
-  if (!root) return;
-  const status = root.querySelector('[data-nlp-status]');
-  const buttons = [...root.querySelectorAll('[data-nlp-action]')];
-  let busy = false, timer;
-  async function run(aksi, faktor = 1) {
-    if (busy) return;
-    clearTimeout(timer);
-    busy = true;
-    buttons.forEach(b => b.disabled = true);
-    try {
-      const response = await fetch(root.dataset.bankNlp, {method: 'POST', headers: {'Accept': 'application/json', 'Content-Type': 'application/json', 'X-CSRF-TOKEN': root.dataset.csrf}, body: JSON.stringify({aksi, faktor})});
-      const r = await response.json();
-      if (!response.ok) throw new Error(r.message || 'Operasi gagal.');
-      if (r.url) { location.replace(r.url); return; }
-      const active = ['baru', 'queued', 'processing', 'paused'].includes(r.status);
-      const labels = {idle: 'Tidak ada job aktif', queued: 'Dalam antrean', processing: 'Sedang membentuk soal', paused: 'Job dijeda', completed: 'Job selesai', failed: 'Job gagal'};
-      status.textContent = `${labels[r.status] || r.status}. Kekurangan minimum: ${r.kurang}; cadangan: ${r.cadangan}.`;
-      buttons.forEach(b => {
-        const a = b.dataset.nlpAction;
-        b.disabled = a === 'ajukan' ? active || (b.dataset.faktor === '2' ? !r.cadangan : !r.kurang) : a === 'lanjut' ? r.status !== 'paused' : a === 'terbit' ? active || r.kurang !== 0 : false;
-      });
-      if (active && r.status !== 'paused') timer = setTimeout(() => run('pantau'), 10000);
-    } catch (e) {
-      status.textContent = e.message;
-      buttons.find(b => b.dataset.nlpAction === 'pantau').disabled = false;
-    } finally { busy = false; }
-  }
-  buttons.forEach(b => b.addEventListener('click', () => {
-    if (b.dataset.nlpAction === 'terbit' && !confirm('Publikasikan materi dan latihan ini?')) return;
-    run(b.dataset.nlpAction, Number(b.dataset.faktor || 1));
-  }));
-  run('pantau');
+    const root = document.querySelector('[data-bank-nlp]');
+    if (!root) return;
+
+    const find = (selector) => root.querySelector(selector);
+    const generate = find('[data-nlp-action="ajukan"]');
+    const publish = find('[data-nlp-action="terbit"]');
+    const publishModal = find('#publikasiMateriModal');
+    const publishConfirm = find('[data-publish-confirm]');
+    const bar = find('[data-bank-bar]');
+    const error = find('[data-bank-error]');
+    const progress = find('[data-bank-progress]');
+    const requestError = find('[data-bank-request-error]');
+    let busy = false;
+    let timer;
+    let lastState = null;
+    let nextAction = 'ajukan';
+
+    function render(result) {
+        const data = result.ringkasan;
+        const active = ['baru', 'queued', 'processing', 'paused'].includes(result.status);
+        progress.hidden = result.status === 'idle';
+        find('[data-bank-note]').hidden = !active;
+        const paused = result.status === 'paused';
+        const percent = data.target ? Math.floor(100 * data.terpenuhi / data.target) : 0;
+        const shownPercent = active ? Math.min(99, percent) : percent;
+        const ready = !active && result.kurang === 0;
+        const labels = {
+            idle: 'Bank soal belum dibentuk',
+            baru: 'Menyiapkan pekerjaan',
+            queued: 'Pembentukan dalam antrean',
+            processing: 'Sedang membentuk bank soal',
+            paused: 'Pembentukan dijeda',
+            completed: ready ? 'Pembentukan bank soal selesai' : 'Pembentukan selesai sebagian',
+            failed: 'Pembentukan bank soal gagal',
+        };
+        find('[data-nlp-status]').textContent = labels[result.status] || 'Status bank soal';
+        find('[data-bank-count]').textContent = `${data.terpenuhi} dari ${data.target} kuota target terpenuhi`;
+        find('[data-bank-percent]').textContent = `${shownPercent}%`;
+        find('[data-bank-percent]').classList.toggle('text-success', ready && percent === 100);
+        bar.style.width = `${shownPercent}%`;
+        bar.classList.toggle('bg-success', ready && percent === 100);
+        bar.classList.toggle('progress-bar-striped', active && !paused);
+        bar.classList.toggle('progress-bar-animated', active && !paused);
+        find('[data-bank-track]').setAttribute('aria-valuenow', shownPercent);
+        find('[data-bank-available]').textContent = data.tersimpan + data.sementara;
+        find('[data-bank-minimum]').textContent = data.minimum;
+        find('[data-bank-reserve]').textContent = data.target;
+        const provisional = find('[data-bank-provisional]');
+        provisional.hidden = result.status === 'idle' && data.totalTersimpan === 0;
+        find('[data-bank-stored]').textContent = data.totalTersimpan;
+        find('[data-bank-pending]').textContent = data.nlpTersimpan + data.sementara;
+        const note = find('[data-bank-import-note]');
+        note.textContent = data.sementara > 0
+            ? `${data.sementara} soal dalam kuota lolos validasi dan menunggu impor.`
+            : result.status === 'completed'
+                ? `${data.nlpTersimpan} soal hasil NLP tersimpan di bank soal.`
+                : 'Jumlah soal NLP tersimpan dan hasil sementara dalam kuota.';
+        for (const row of root.querySelectorAll('[data-bank-topic]')) {
+            const topic = data.rows[row.dataset.bankTopic];
+            if (!topic) continue;
+            const cell = row.querySelector('[data-topic-available]');
+            cell.textContent = `${topic.tersimpan + topic.sementara} soal`;
+            cell.classList.toggle('text-success', !active && topic.tersimpan >= topic.minimum);
+        }
+        nextAction = paused ? 'lanjut' : 'ajukan';
+        const buttonLabel = paused ? 'Lanjutkan pembentukan' : active ? 'Sedang membentuk bank soal…' : result.cadangan === 0 ? 'Bank soal lengkap' : `Bentuk bank soal · ${result.cadangan} soal`;
+        const generateDisabled = (active && !paused) || (!active && result.cadangan === 0);
+        if (generate.textContent !== buttonLabel) {
+            generate.textContent = buttonLabel;
+        }
+        generate.disabled = generateDisabled;
+        publish.disabled = !ready;
+        publishConfirm.disabled = !ready;
+        find('[data-publish-stored]').textContent = data.totalTersimpan;
+        find('[data-publish-ready]').hidden = !ready;
+        lastState = { generateDisabled, publishDisabled: !ready };
+        if (paused || result.status === 'failed') {
+            error.hidden = false;
+            error.textContent = result.error?.message || 'Pekerjaan belum selesai. Periksa layanan NLP sebelum mencoba kembali.';
+        }
+    }
+
+    async function run(action) {
+        if (busy) return;
+        clearTimeout(timer);
+        busy = true;
+        if (action !== 'pantau') {
+            generate.disabled = true;
+            publish.disabled = true;
+            error.hidden = true;
+            requestError.hidden = true;
+        }
+        if (action === 'ajukan') progress.hidden = false;
+        try {
+            const response = await fetch(root.dataset.bankNlp, {
+                method: 'POST',
+                headers: {
+                    'Accept': 'application/json',
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': root.dataset.csrf,
+                },
+                body: JSON.stringify({ aksi: action, faktor: 2 }),
+            });
+            const result = await response.json();
+            if (!response.ok) throw new Error(result.message || 'Operasi gagal.');
+            if (result.url) {
+                location.replace(result.url);
+                return;
+            }
+            render(result);
+            requestError.hidden = true;
+            if (!['paused', 'failed'].includes(result.status)) error.hidden = true;
+        } catch (exception) {
+            const targetError = progress.hidden ? requestError : error;
+            targetError.hidden = false;
+            targetError.textContent = exception.message;
+        } finally {
+            if (lastState) {
+                generate.disabled = lastState.generateDisabled;
+                publish.disabled = lastState.publishDisabled;
+            }
+            busy = false;
+            timer = setTimeout(() => run('pantau'), 5000);
+        }
+    }
+
+    generate.addEventListener('click', () => run(nextAction));
+    publish.addEventListener('click', () => {
+        if (busy || publish.disabled) return;
+        bootstrap.Modal.getOrCreateInstance(publishModal).show();
+    });
+    publishConfirm.addEventListener('click', () => {
+        if (busy || publish.disabled || publishConfirm.disabled) return;
+        publishConfirm.disabled = true;
+        bootstrap.Modal.getOrCreateInstance(publishModal).hide();
+        run('terbit');
+    });
+    run('pantau');
 })();

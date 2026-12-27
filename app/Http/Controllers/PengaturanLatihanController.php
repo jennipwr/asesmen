@@ -44,6 +44,9 @@ class PengaturanLatihanController extends Controller
     {
         $data = $request->validate([
             'tampilkan_tinjauan_jawaban' => ['required', 'boolean'],
+            'nomor_pertemuan' => ['sometimes', 'required', 'integer', 'between:1,16'],
+            'judul_pertemuan' => ['sometimes', 'required', 'string', 'max:200'],
+            'kkm' => ['nullable', 'integer', 'between:0,100'],
             'minimum_bloom' => ['nullable', 'integer', 'between:6,8'],
             'bloom' => ['nullable', 'array'],
             'bloom.*' => ['array:C1,C2,C3,C4,C5,C6'],
@@ -112,11 +115,55 @@ class PengaturanLatihanController extends Controller
                 array_flip(['tampilkan_tinjauan_jawaban'])
             );
 
+            if (isset($data['kkm'])) {
+                abort_unless(
+                    ($materi->status_materi === 'published' && $pertemuan->status_pertemuan === 'published')
+                    || ($materi->status_materi === 'draft'
+                        && $pertemuan->status_pertemuan === 'draft'
+                        && ! $pertemuan->percobaan()->exists()
+                        && $pertemuan->materi()->count() === 1
+                        && ! $materi->generasiBank()->exists()
+                        && ! DB::table('job_bank_nlp')->where('id_materi', $materi->getKey())->exists()),
+                    409
+                );
+
+                $pengaturanPertemuan['batas_penguasaan'] = $data['kkm'];
+            }
+
+            if (isset($data['nomor_pertemuan']) || isset($data['judul_pertemuan'])) {
+                abort_if($materi->status_materi === 'published' && isset($data['nomor_pertemuan']), 409);
+                abort_unless(
+                    ($materi->status_materi === 'published' && $pertemuan->status_pertemuan === 'published')
+                    || ($materi->status_materi === 'draft'
+                        && $pertemuan->status_pertemuan === 'draft'
+                        && !$pertemuan->percobaan()->exists()
+                        && $pertemuan->materi()->count() === 1
+                        && !$materi->generasiBank()->exists()
+                        && !DB::table('job_bank_nlp')->where('id_materi', $materi->getKey())->exists()),
+                    409
+                );
+
+                if (isset($data['nomor_pertemuan']) && Pertemuan::query()
+                    ->where('nomor_pertemuan', $data['nomor_pertemuan'])
+                    ->where('status_pertemuan', '!=', 'archived')
+                    ->where('id_pertemuan', '!=', $pertemuan->getKey())
+                    ->exists()) {
+                    throw ValidationException::withMessages([
+                        'nomor_pertemuan' => 'Nomor pertemuan sudah digunakan.',
+                    ]);
+                }
+
+                $pengaturanPertemuan = array_merge(
+                    $pengaturanPertemuan,
+                    array_intersect_key($data, array_flip(['nomor_pertemuan', 'judul_pertemuan']))
+                );
+            }
+
             $pertemuan->update($pengaturanPertemuan);
         });
 
         return redirect()
-            ->route('materi.show', $materi)
+            ->route('materi.show', $request->boolean('lanjut_bank') ? ['materi' => $materi, 'tahap' => 3] : ['materi' => $materi])
             ->with('success', 'Pengaturan latihan berhasil disimpan.');
     }
 }

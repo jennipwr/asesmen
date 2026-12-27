@@ -23,124 +23,129 @@
             'tidak_terbit' => ['Tidak terbit', 'muted'],
         ];
 
-        $buka = $daftar->firstWhere('status', 'berjalan')
-            ?? $daftar->filter(fn ($item) => $item['terakhir'])->sortByDesc('terakhir.waktu_selesai')->first();
-        $idBuka = request('pertemuan') ?? ($buka['pertemuan']->id_pertemuan ?? null);
+        $persen = $statistik['pertemuan'] ? 100 * $statistik['tuntas'] / $statistik['pertemuan'] : 0;
     @endphp
 
-    <div class="riwayat-page">
-        <div class="d-flex align-items-center gap-3 mb-3">
-            <a class="riwayat-back" href="{{ route('riwayat.index') }}" aria-label="Kembali ke riwayat pengerjaan">
+    <div class="riwayat-page riwayat-mahasiswa">
+        <div class="d-flex align-items-center gap-3 mb-4">
+            <a class="riwayat-back" href="{{ route('riwayat.index') }}" aria-label="Kembali">
                 <i class="ti ti-chevron-left"></i>
             </a>
-            <nav aria-label="Lokasi halaman">
-                <ol class="breadcrumb small mb-0">
-                    <li class="breadcrumb-item"><a href="{{ route('riwayat.index') }}">Riwayat Pengerjaan</a></li>
-                    <li class="breadcrumb-item active" aria-current="page">{{ $nama }}</li>
-                </ol>
-            </nav>
-        </div>
-
-        <div class="d-flex align-items-center gap-3 mb-4">
-            <span class="avatar-inisial riwayat-profile">{{ mb_strtoupper(mb_substr($nama, 0, 1)) }}</span>
-            <div class="minw0">
-                <h1 class="h3 mb-1 text-break">{{ $nama }}</h1>
-                <p class="text-muted mb-0">{{ $mahasiswa->nrp }} @if ($mahasiswa->angkatan) · Angkatan {{ $mahasiswa->angkatan }} @endif</p>
+            <div>
+                <div class="rm-label">MONITORING PEMBELAJARAN</div>
+                <h1 class="rm-title mb-0">Riwayat Mahasiswa</h1>
             </div>
         </div>
 
-        @include('admin.riwayat._statistik')
+        <section class="rm-profile mb-4">
+            <div class="rm-identity">
+                <span class="avatar-inisial rm-avatar">{{ mb_strtoupper(mb_substr($nama, 0, 1)) }}</span>
+                <div>
+                    <div class="rm-label">PROFIL MAHASISWA</div>
+                    <h2>{{ $nama }}</h2>
+                    <span class="text-muted">{{ $mahasiswa->nrp }} @if ($mahasiswa->angkatan) · Angkatan {{ $mahasiswa->angkatan }} @endif</span>
+                </div>
+            </div>
+            <div class="rm-completion">
+                <div class="text-muted">Ketuntasan pembelajaran</div>
+                <div class="d-flex align-items-center justify-content-between gap-2 my-2">
+                    <strong>{{ number_format($persen, 1, ',', '.') }}%</strong>
+                    <small>{{ $statistik['tuntas'] }} dari {{ $statistik['pertemuan'] }} pertemuan</small>
+                </div>
+                <progress class="riwayat-meter" max="100" value="{{ $persen }}" aria-label="Ketuntasan pembelajaran"></progress>
+            </div>
+        </section>
 
-        <div class="mb-3">
-            <h2 class="h5 mb-1">Perkembangan per Pertemuan</h2>
-            <p class="text-muted small mb-0">Buka pertemuan untuk melihat seluruh percobaan latihan.</p>
-        </div>
-
-        <div class="d-grid gap-3">
-            @forelse ($daftar as $item)
-                @php
-                    $pertemuan = $item['pertemuan'];
-                    $status = $statusPertemuan[$item['status']] ?? ['Belum mulai', 'muted'];
-                    $terakhir = $item['terakhir'];
-                @endphp
-
-                <details class="card riwayat-pertemuan mb-0" id="pertemuan-{{ $pertemuan->getKey() }}"
-                    @if ((string) $idBuka === (string) $pertemuan->getKey()) open @endif>
-                    <summary class="riwayat-pertemuan-head">
-                        <span class="riwayat-nomor">{{ str_pad((string) $item['nomor'], 2, '0', STR_PAD_LEFT) }}</span>
-                        <span class="riwayat-pertemuan-nama minw0">
-                            <span class="fw-semibold d-block text-break">{{ $pertemuan->judul_pertemuan }}</span>
-                            <small class="text-muted">{{ $item['selesai'] }} latihan selesai · {{ $item['percobaan']->count() }} percobaan</small>
-                        </span>
-                        <span class="riwayat-pertemuan-nilai">
-                            <small class="text-muted d-block">Nilai terakhir</small>
-                            <strong>{{ $formatNilai($terakhir?->nilai_akhir) }}</strong>
-                        </span>
-                        <span class="riwayat-pill riwayat-{{ $status[1] }}">{{ $status[0] }}</span>
-                        <i class="ti ti-chevron-down riwayat-chevron" aria-hidden="true"></i>
-                    </summary>
-
-                    <div class="riwayat-pertemuan-body">
-                        @if ($item['percobaan']->isNotEmpty())
-                            <div class="table-responsive">
-                                <table class="table table-hover table-stack align-middle mb-0" aria-label="Percobaan pertemuan {{ $item['nomor'] }}">
-                                    <thead>
-                                        <tr>
-                                            <th>No.</th>
-                                            <th>Jenis latihan</th>
-                                            <th>Tanggal</th>
-                                            <th>Nilai</th>
-                                            <th>Topik tuntas</th>
-                                            <th>Hasil</th>
-                                            <th class="text-end">Aksi</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        @foreach ($item['percobaan'] as $baris)
-                                            @php $p = $baris['percobaan']; @endphp
-                                            <tr>
-                                                <td data-label="Percobaan">#{{ $p->percobaan_ke }}</td>
-                                                <td class="fw-semibold" data-label="Jenis">{{ $baris['jenis'] }}</td>
-                                                <td class="text-nowrap" data-label="Tanggal">
-                                                    {{ ($p->waktu_selesai ?? $p->waktu_mulai)?->locale('id')->translatedFormat('d M Y') ?? '—' }}
-                                                </td>
-                                                <td class="fw-semibold" data-label="Nilai">{{ $baris['selesai'] ? $formatNilai($p->nilai_akhir) : '—' }}</td>
-                                                <td data-label="Topik tuntas">
-                                                    {{ $baris['selesai'] && $baris['total_topik'] ? $baris['topik_tuntas'] . '/' . $baris['total_topik'] : '—' }}
-                                                </td>
-                                                <td data-label="Hasil">
-                                                    <span class="riwayat-pill riwayat-{{ $baris['warna'] }}">{{ $baris['status'] }}</span>
-                                                </td>
-                                                <td class="text-end">
-                                                    @if ($baris['selesai'])
-                                                        <a class="btn btn-sm btn-outline-primary" href="{{ route('riwayat.hasil', [$mahasiswa, $p]) }}">Detail</a>
-                                                    @else
-                                                        <span class="text-muted">—</span>
-                                                    @endif
-                                                </td>
-                                            </tr>
-                                        @endforeach
-                                    </tbody>
-                                </table>
-                            </div>
-                        @else
-                            <p class="text-muted small mb-0">Belum ada percobaan pada pertemuan ini.</p>
-                        @endif
-                    </div>
-                </details>
-            @empty
-                <div class="card mb-0">
-                    <div class="card-body riwayat-empty">
-                        <i class="ti ti-books"></i>
-                        <h3 class="h6 mb-1">Belum ada pertemuan</h3>
-                        <p class="text-muted mb-0">Pertemuan yang terbit dan riwayat latihan akan muncul di sini.</p>
+        <div class="row g-3 mb-4">
+            @foreach ($kartuStatistik as $kartu)
+                <div class="col-md-4">
+                    <div class="rm-stat h-100">
+                        <span class="rm-stat-icon rm-color-{{ $loop->index }}"><i class="ti ti-{{ $kartu[0] }}"></i></span>
+                        <div>
+                            <div class="text-muted">{{ $kartu[1] }}</div>
+                            <strong>{{ $kartu[2] }}</strong>
+                            <small class="text-muted d-block">{{ $kartu[3] }}</small>
+                        </div>
                     </div>
                 </div>
-            @endforelse
+            @endforeach
         </div>
+
+        <section class="card rm-table-card">
+            <div class="card-body">
+                <div class="d-flex align-items-center gap-3 mb-4">
+                    <span class="rm-stat-icon rm-color-0"><i class="ti ti-chart-line"></i></span>
+                    <div>
+                        <h2 class="h5 mb-1">Perkembangan per Pertemuan</h2>
+                        <p class="text-muted small mb-0">Pantau penguasaan topik dan aktivitas belajar mahasiswa.</p>
+                    </div>
+                </div>
+                <div class="table-responsive">
+                    <table class="table align-middle rm-table mb-0">
+                        <thead><tr>
+                            <th>Pertemuan</th>
+                            <th>Penguasaan topik</th>
+                            <th>Latihan selesai</th>
+                            <th>Nilai terakhir</th>
+                            <th>Status</th>
+                            <th>Aktivitas latihan terakhir</th>
+                            <th>Aksi</th>
+                        </tr></thead>
+                        <tbody>
+                            @forelse ($daftar as $item)
+                                @php
+                                    $pertemuan = $item['pertemuan'];
+                                    $status = $statusPertemuan[$item['status']] ?? ['Belum mulai', 'muted'];
+                                    $terakhir = $item['terakhir'];
+                                    $progres = $item['total_topik'] ? 100 * $item['topik_tuntas'] / $item['total_topik'] : 0;
+                                    $aktivitas = $item['aktivitas_terakhir'];
+                                @endphp
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center gap-2">
+                                            <span class="riwayat-nomor">{{ str_pad((string) $item['nomor'], 2, '0', STR_PAD_LEFT) }}</span>
+                                            <span class="fw-semibold">{{ $pertemuan->judul_pertemuan }}</span>
+                                        </div>
+                                    </td>
+                                    <td class="rm-progress-cell">
+                                        <div class="d-flex justify-content-between gap-2 small mb-2">
+                                            <span>{{ $item['topik_tuntas'] }}/{{ $item['total_topik'] }} topik</span>
+                                            <span class="text-muted">{{ round($progres) }}%</span>
+                                        </div>
+                                        <progress class="riwayat-meter {{ $progres === 100.0 ? 'meter-success' : '' }}" max="100" value="{{ $progres }}" aria-label="Penguasaan topik"></progress>
+                                    </td>
+                                    <td class="text-center">{{ $item['selesai'] }}</td>
+                                    <td class="text-nowrap fw-semibold">{{ $formatNilai($terakhir?->nilai_akhir) }}</td>
+                                    <td><span class="riwayat-pill riwayat-{{ $status[1] }}">{{ $status[0] }}</span></td>
+                                    <td class="text-nowrap">
+                                        @if ($aktivitas)
+                                            {{ $aktivitas->copy()->timezone('Asia/Jakarta')->locale('id')->translatedFormat('d M Y') }}
+                                            <small class="d-block text-muted">{{ $aktivitas->copy()->timezone('Asia/Jakarta')->format('H.i') }} WIB</small>
+                                        @else
+                                            <span class="text-muted">Belum ada latihan</span>
+                                        @endif
+                                    </td>
+                                    <td>
+                                        @if ($item['percobaan']->isNotEmpty())
+                                            <a class="btn btn-sm btn-outline-primary text-nowrap" href="{{ route('riwayat.pertemuan', [$mahasiswa, $pertemuan]) }}">Lihat riwayat <i class="ti ti-chevron-right"></i></a>
+                                        @else
+                                            <span class="text-muted">—</span>
+                                        @endif
+                                    </td>
+                                </tr>
+                            @empty
+                                <tr><td colspan="7" class="text-center text-muted py-4">Belum ada pertemuan.</td></tr>
+                            @endforelse
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
     </div>
 @endsection
 
 @section('ExtraCSS')
     <link rel="stylesheet" href="{{ asset('assets/css/admin/riwayat.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/css/admin/riwayat-mahasiswa.css') }}">
 @endsection
