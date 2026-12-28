@@ -6,6 +6,8 @@ use App\Models\Materi;
 use App\Models\Soal;
 use Illuminate\Http\Client\RequestException;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
 use RuntimeException;
@@ -133,10 +135,9 @@ class GenerasiStokNlp
             return ['status' => $job->status, 'error' => null];
         }
 
-        $respons = $this->api->ambil($uuid);
         $payload = json_decode($job->payload, true, 512, JSON_THROW_ON_ERROR);
 
-        return DB::transaction(function () use ($id, $uuid, $respons, $payload) {
+        return DB::transaction(function () use ($id, $uuid, $payload) {
             Materi::query()->lockForUpdate()->findOrFail($id);
             $job = DB::table('job_bank_nlp')->where('id', $uuid)->first();
 
@@ -144,6 +145,8 @@ class GenerasiStokNlp
             if (in_array($job->status, ['completed', 'failed'], true)) {
                 return ['status' => $job->status, 'error' => null];
             }
+
+            $respons = $this->api->ambil($uuid);
 
             $hasil = [
                 'status' => $respons['status'],
@@ -167,14 +170,83 @@ class GenerasiStokNlp
                     'updated_at' => now(),
                 ]);
 
-                app(PeristiwaNotifikasi::class)->bank($id, $uuid, $respons['status']);
+                if ($respons['status'] !== 'paused') {
+                    app(PeristiwaNotifikasi::class)->bank($id, $uuid, $respons['status']);
+                }
+            }
+
+            if ($respons['status'] === 'paused') {
+                $hasil['retry'] = $this->infoRetry($uuid, $hasil['error']);
             }
 
             return $hasil;
         });
     }
 
+    public function infoRetry(string $uuid, ?array $error): array
+    {
+        $job = DB::table('job_bank_nlp')->where('id', $uuid)->first();
+        $interval = max(60, (int) config('nlp_resume.interval', 120));
+        $aktif = $job && $job->status === 'paused'
+            && config('nlp_resume.enabled', true)
+            && ($error['code'] ?? null) === 'api_paused'
+            && ($error['auto_retry'] ?? true)
+            && Carbon::parse($job->created_at)->addHours(
+                max(1, (int) config('nlp_resume.max_hours', 24))
+            )->isFuture();
+
+        $waktu = $aktif ? Carbon::parse($job->updated_at)->addSeconds(
+            max($interval, (int) ($error['retry_after'] ?? 0))
+        ) : null;
+
+        return [
+            'automatic' => (bool) $aktif,
+            'next_at' => $waktu?->toIso8601String(),
+            'due' => $waktu !== null && $waktu->lte(now()),
+        ];
+    }
+
+    public function lanjutOtomatis(int $id, string $uuid, array $hasil): bool
+    {
+        $retry = $this->infoRetry($uuid, $hasil['error'] ?? null);
+
+        if (! $retry['automatic']) {
+            app(PeristiwaNotifikasi::class)->stokPerluPerhatian($id, $uuid);
+            return false;
+        }
+
+        if (! $retry['due']) {
+            return false;
+        }
+
+        // Batasi pengiriman ulang jika HTTP gagal sebelum status berubah.
+        if (! Cache::add('bank-auto-resume:' . $uuid, true,
+            max(60, (int) config('nlp_resume.interval', 120)))) {
+            return false;
+        }
+
+        $this->lanjut($id, $uuid);
+        return true;
+    }
+
     public function lanjut(int $id, string $uuid): void
+    {
+        $lock = Cache::lock('bank-resume:' . $uuid, 120);
+        if (! $lock->get()) {
+            return;
+        }
+
+        try {
+            DB::transaction(function () use ($id, $uuid) {
+                Materi::query()->lockForUpdate()->findOrFail($id);
+                $this->kirimResume($id, $uuid);
+            });
+        } finally {
+            $lock->release();
+        }
+    }
+
+    private function kirimResume(int $id, string $uuid): void
     {
         $job = DB::table('job_bank_nlp')->where('id_materi', $id)->where('id', $uuid)->first();
         $materi = Materi::findOrFail($id);
@@ -190,6 +262,10 @@ class GenerasiStokNlp
         if (! $job || ! in_array($job->status, ['queued', 'processing', 'paused'], true) || $this->api->ambil($uuid)['status'] !== 'paused') {
             throw new RuntimeException('Job tidak sedang dijeda.');
         }
+
+        DB::table('job_bank_nlp')->where('id', $uuid)->where('status', 'paused')->update([
+            'updated_at' => now(),
+        ]);
 
         $this->http()->post('/jobs/' . $uuid . '/resume')->throw();
 

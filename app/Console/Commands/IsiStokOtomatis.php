@@ -145,16 +145,15 @@ class IsiStokOtomatis extends Command
                     return;
                 }
 
-                $kode = $hasil['error']['code'] ?? null;
-                $jedaCukup = \Illuminate\Support\Carbon::parse($aktif->updated_at)->lte(now()->subMinutes(5));
-                $ulang = $this->option('ulangi')
-                    || ($kode === 'api_paused' && ($hasil['attempts'] ?? 0) < 3 && $jedaCukup);
-
-                if ($ulang) {
+                if ($this->option('ulangi')) {
                     $generasi->lanjut($id, $aktif->id);
                     $this->catat($materi, 'queued', 'Job dilanjutkan.', $aktif->id);
+                } elseif ($generasi->lanjutOtomatis($id, $aktif->id, $hasil)) {
+                    $this->catat($materi, 'queued', 'Job dilanjutkan otomatis.', $aktif->id);
+                } elseif ($hasil['retry']['automatic'] ?? false) {
+                    $this->catat($materi, 'queued', 'Menunggu percobaan ulang otomatis.', $aktif->id);
                 } else {
-                    $this->catat($materi, 'needs_attention', 'Job dijeda: ' . ($kode ?? 'periksa NLP'), $aktif->id);
+                    $this->catat($materi, 'needs_attention', 'Job memerlukan perhatian admin.', $aktif->id);
                 }
 
                 return;

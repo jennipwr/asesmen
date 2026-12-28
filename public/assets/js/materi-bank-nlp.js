@@ -22,6 +22,7 @@
         progress.hidden = result.status === 'idle';
         find('[data-bank-note]').hidden = !active;
         const paused = result.status === 'paused';
+        const automatic = paused && result.retry?.automatic;
         const percent = data.target ? Math.floor(100 * data.terpenuhi / data.target) : 0;
         const shownPercent = active ? Math.min(99, percent) : percent;
         const ready = !active && result.kurang === 0;
@@ -30,7 +31,7 @@
             baru: 'Menyiapkan pekerjaan',
             queued: 'Pembentukan dalam antrean',
             processing: 'Sedang membentuk bank soal',
-            paused: 'Pembentukan dijeda',
+            paused: automatic ? 'Menunggu pemulihan API' : 'Pembentukan memerlukan perhatian',
             completed: ready ? 'Pembentukan bank soal selesai' : 'Pembentukan selesai sebagian',
             failed: 'Pembentukan bank soal gagal',
         };
@@ -64,8 +65,8 @@
             cell.classList.toggle('text-success', !active && topic.tersimpan >= topic.minimum);
         }
         nextAction = paused ? 'lanjut' : 'ajukan';
-        const buttonLabel = paused ? 'Lanjutkan pembentukan' : active ? 'Sedang membentuk bank soal…' : result.cadangan === 0 ? 'Bank soal lengkap' : `Bentuk bank soal · ${result.cadangan} soal`;
-        const generateDisabled = (active && !paused) || (!active && result.cadangan === 0);
+        const buttonLabel = automatic ? 'Dilanjutkan otomatis…' : paused ? 'Lanjutkan pembentukan' : active ? 'Sedang membentuk bank soal…' : result.cadangan === 0 ? 'Bank soal lengkap' : `Bentuk bank soal · ${result.cadangan} soal`;
+        const generateDisabled = (active && (!paused || automatic)) || (!active && result.cadangan === 0);
         if (generate.textContent !== buttonLabel) {
             generate.textContent = buttonLabel;
         }
@@ -77,7 +78,17 @@
         lastState = { generateDisabled, publishDisabled: !ready };
         if (paused || result.status === 'failed') {
             error.hidden = false;
-            error.textContent = result.error?.message || 'Pekerjaan belum selesai. Periksa layanan NLP sebelum mencoba kembali.';
+            if (automatic) {
+                const next = new Date(result.retry.next_at);
+                const time = new Intl.DateTimeFormat('id-ID', {
+                    timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit', second: '2-digit',
+                }).format(next);
+                error.textContent = 'API dijeda sementara. Progres tetap tersimpan. '
+                    + (result.retry.due ? 'Menunggu scheduler menjalankan percobaan ulang. ' : `Percobaan berikutnya sekitar ${time} WIB. `)
+                    + 'Anda boleh meninggalkan halaman ini.';
+            } else {
+                error.textContent = result.error?.message || 'Pekerjaan belum selesai. Periksa layanan NLP sebelum mencoba kembali.';
+            }
         }
     }
 

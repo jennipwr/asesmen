@@ -141,4 +141,26 @@
         }
     });
     dialog?.addEventListener('close', () => opener?.focus());
+
+    // Gunakan alur modal yang sama dengan tombol Detail pada tabel.
+    const halaman = new URL(window.location.href);
+    const idLaporan = halaman.searchParams.get('buka_laporan');
+    if (dialog && idLaporan && /^\d+$/.test(idLaporan)) {
+        const tujuan = new URL(halaman.pathname.replace(/\/$/, '') + '/' + idLaporan, halaman.origin);
+        const link = [...document.querySelectorAll('[data-report-open]')]
+            .find((item) => new URL(item.href).pathname === tujuan.pathname);
+        if (link) {
+            link.click();
+        } else {
+            const pemicu = document.createElement('a');
+            pemicu.href = tujuan.href;
+            pemicu.setAttribute('data-report-open', '');
+            pemicu.hidden = true;
+            document.body.append(pemicu);
+            pemicu.click();
+            pemicu.remove();
+        }
+        halaman.searchParams.delete('buka_laporan');
+        window.history.replaceState(window.history.state, '', halaman);
+    }
 })();

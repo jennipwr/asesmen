@@ -114,6 +114,27 @@
     next.addEventListener('click', () => show(index + 1));
 
     apply();
+
+    // Buka laporan dari notifikasi, tanpa melewati pengaturan akses tinjauan.
+    const url = new URL(window.location.href);
+    const idLaporanSoal = url.searchParams.get('buka_laporan');
+    if (idLaporanSoal && /^\d+$/.test(idLaporanSoal)) {
+        const target = buttons.find((button) => button.dataset.arQuestion === idLaporanSoal);
+        const detail = document.getElementById(`ar-report-${idLaporanSoal}`);
+        if (target && detail && tabs.some((tab) => tab.dataset.arTab === 'review')) {
+            activate('review');
+            filter.value = 'all';
+            topic.value = 'all';
+            apply();
+            target.click();
+            const buka = root.querySelector(`[data-bs-target="#ar-report-${idLaporanSoal}"]`);
+            if (buka) {
+                buka.click();
+                url.searchParams.delete('buka_laporan');
+                window.history.replaceState(window.history.state, '', url);
+            }
+        }
+    }
 })();
 
 (() => {

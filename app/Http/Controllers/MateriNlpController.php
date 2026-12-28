@@ -28,7 +28,7 @@ class MateriNlpController extends Controller
         abort_unless($path, 500, 'PDF tidak dapat disimpan.');
         try {
             $m = DB::transaction(function () use ($data, $file, $path, $sha) {
-                $p = Pertemuan::where('status_pertemuan', '!=', 'archived')->firstOrCreate(['nomor_pertemuan' => $data['nomor_pertemuan']], ['judul_pertemuan' => $data['judul_pertemuan']]);
+                $p = Pertemuan::firstOrCreate(['nomor_pertemuan' => $data['nomor_pertemuan']], ['judul_pertemuan' => $data['judul_pertemuan']]);
                 $p = Pertemuan::lockForUpdate()->findOrFail($p->getKey());
                 abort_unless($p->status_pertemuan === 'draft' && !$p->percobaan()->exists(), 409, 'Pertemuan tidak tersedia.');
                 $lama = $p->materi()->first();
@@ -56,14 +56,12 @@ class MateriNlpController extends Controller
         $draft = $this->bacaDraft($request);
         $m = Materi::findOrFail($draft['materi']);
         abort_unless($m->status_materi === 'draft' && $m->nlp_request_id && !$m->generasiBank()->exists(), 409);
-        if ($m->status_pemrosesan !== 'berhasil') {
-            if (!$m->nlp_job_id) $nlp->ajukan($m->getKey());
-            if ($request->boolean('lanjut')) $nlp->lanjut($m->getKey());
-            $status = $nlp->sinkron($m->getKey());
-            if ($status !== 'completed') return response()->json(['status' => $status]);
+        $progres = app(\App\Services\PantauEkstraksiOtomatis::class)->pantau($m->getKey());
+        if ($progres['status'] !== 'completed') {
+            return response()->json($progres);
         }
         if (!DB::table('job_bank_nlp')->where('id_materi', $m->getKey())->exists()) $blueprint->simpan($m->getKey());
-        return response()->json(['status' => 'completed', 'topik' => $m->topik()->orderBy('urutan_topik')->get()->map(fn ($t) => ['id_topik' => $t->getKey(), 'kuota' => $t->kuota_soal_awal, 'nama' => $t->nama_topik, 'subtopik' => $t->subtopik_json ?? [], 'kapasitas' => $t->kelayakan_bloom_json, 'blueprint' => $t->blueprint_bloom_json])->values()]);
+        return response()->json($progres + ['topik' => $m->topik()->orderBy('urutan_topik')->get()->map(fn ($t) => ['id_topik' => $t->getKey(), 'kuota' => $t->kuota_soal_awal, 'nama' => $t->nama_topik, 'subtopik' => $t->subtopik_json ?? [], 'kapasitas' => $t->kelayakan_bloom_json, 'blueprint' => $t->blueprint_bloom_json])->values()]);
     }
 
     public function blueprint(Request $request, \App\Services\SimpanBlueprintNlp $service, \App\Services\BlueprintBloomNlp $algoritma)

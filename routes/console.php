@@ -85,6 +85,6 @@ Schedule::command('nlp:isi-stok-otomatis')
     ->everyMinute()
     ->withoutOverlapping(60);
 
-Schedule::command('nlp:pantau-bank-draft')
+Schedule::command('nlp:pantau-ekstraksi-draft')
     ->everyMinute()
     ->withoutOverlapping(10);

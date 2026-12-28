@@ -31,12 +31,8 @@ class PantauBankDraft extends Command
                     continue;
                 }
                 $hasil = $generasi->sinkron($job->id_materi, $job->id);
-                if ($hasil['status'] === 'paused'
-                    && ($hasil['error']['code'] ?? null) === 'api_paused'
-                    && ($hasil['attempts'] ?? 0) < 3
-                    && \Illuminate\Support\Carbon::parse($job->updated_at)->lte(now()->subMinutes(5))
-                    && Cache::add('draft-bank-resume:' . $job->id, true, 300)) {
-                    $generasi->lanjut($job->id_materi, $job->id);
+                if ($hasil['status'] === 'paused') {
+                    $generasi->lanjutOtomatis($job->id_materi, $job->id, $hasil);
                 }
             } catch (Throwable $e) {
                 report($e);

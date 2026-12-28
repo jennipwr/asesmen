@@ -32,7 +32,19 @@
     }
 
     // Data lama hanya memiliki pesan, sehingga jenis ditentukan untuk tampilan saja.
-    function jenisNotifikasi(pesan) {
+    function jenisNotifikasi(pesan, jenis) {
+        const kategori = {
+            laporan: ['Laporan soal', 'flag', 'is-warning'],
+            bank: ['Bank soal', 'database', 'is-success'],
+            perhatian: ['Perlu perhatian', 'alert-circle', 'is-warning'],
+            hasil: ['Penilaian latihan', 'clipboard-check', 'is-success'],
+            materi: ['Materi pembelajaran', 'book', ''],
+        };
+
+        if (jenis && Object.hasOwn(kategori, jenis)) {
+            return kategori[jenis];
+        }
+
         const teks = pesan.toLowerCase();
         if (/gagal|belum lengkap|kekurangan|tertunda|dijeda/.test(teks)) {
             return ['Perlu perhatian', 'alert-circle', 'is-warning'];
@@ -60,7 +72,7 @@
     }
 
     function tambahItem(item) {
-        const [judul, ikon, warna] = jenisNotifikasi(item.pesan);
+        const [judul, ikon, warna] = jenisNotifikasi(item.pesan, item.jenis);
         const tombol = elemen('button', 'notif-item');
         tombol.type = 'button';
         tombol.classList.toggle('is-unread', !item.dibaca);
@@ -75,13 +87,18 @@
         const waktu = elemen('span', 'notif-item-time');
         waktu.append(elemen('i', 'ti ti-clock'), document.createTextNode(item.waktu || ''));
         isi.append(nama, pesan, waktu);
-        if (item.ada_detail) {
-            isi.append(elemen('span', 'notif-item-time text-primary', 'Lihat detail →'));
-        }
 
         const titik = elemen('span', 'notif-unread-dot');
         titik.setAttribute('aria-hidden', 'true');
-        tombol.append(simbol, isi, titik);
+        const aksesori = elemen('span', 'notif-item-accessory');
+        aksesori.append(titik);
+        if (item.ada_detail) {
+            const panah = elemen('span', 'notif-item-chevron');
+            panah.append(elemen('i', 'ti ti-chevron-right'));
+            panah.setAttribute('aria-hidden', 'true');
+            aksesori.append(panah);
+        }
+        tombol.append(simbol, isi, aksesori);
         tombol.setAttribute('aria-label', `${item.dibaca ? 'Sudah dibaca' : 'Belum dibaca'}: ${item.pesan}`);
 
         tombol.addEventListener('click', async () => {

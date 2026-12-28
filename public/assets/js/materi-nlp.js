@@ -158,48 +158,87 @@
   let jobDiterima = false;
 
   function tampilkanOverlay(aktif) {
-    if (aktif) overlay.classList.remove('d-none');
-    form.toggleAttribute('inert', aktif || Boolean(draft && !draft.topik));
+    overlay.classList.toggle('d-none', !aktif);
+    form.toggleAttribute('inert', aktif);
   }
 
-  function aturProgres(persen, pesan) {
+  let progresEkstraksi = {};
+
+  function formatDurasi(detik) {
+    const nilai = Math.max(0, Math.floor(detik));
+    return [Math.floor(nilai / 60), nilai % 60].map(n => String(n).padStart(2, '0')).join(':');
+  }
+
+  function perbaruiWaktu() {
+    const sekarang = Date.now() / 1000;
+    const { started_at, finished_at, retry_at, status } = progresEkstraksi;
+    find('[data-ekstraksi-durasi]').textContent = started_at
+      ? 'Durasi ' + formatDurasi((finished_at || sekarang) - started_at) : '';
+    if (status === 'paused' && retry_at) {
+      find('[data-ekstraksi-detail]').textContent = 'Percobaan berikutnya: ' +
+        (retry_at > sekarang ? formatDurasi(Math.ceil(retry_at - sekarang)) : 'Menunggu scheduler');
+    }
+  }
+
+  setInterval(perbaruiWaktu, 1000);
+
+  function aturProgres(persen, pesan, status = 'uploading', metadata = {}) {
+    progresEkstraksi = { ...progresEkstraksi, ...metadata, status };
     const progress = find('[data-ekstraksi-progres]');
-    const diketahui = Number.isFinite(persen);
-    if (diketahui) progress.setAttribute('aria-valuenow', persen);
+    const selesai = status === 'completed';
+    const jeda = status === 'paused';
+    const gagal = ['failed', 'attention', 'connection'].includes(status);
+    overlay.dataset.state = status;
+    if (selesai) progress.setAttribute('aria-valuenow', '100');
     else progress.removeAttribute('aria-valuenow');
-    const bar = progress.firstElementChild;
-    bar.style.width = diketahui ? persen + '%' : '100%';
-    bar.classList.toggle('bg-success', persen === 100);
-    bar.classList.toggle('progress-bar-animated', persen !== 100);
-    bar.classList.toggle('progress-bar-striped', persen !== 100);
-    find('[data-ekstraksi-persen]').classList.toggle('text-success', persen === 100);
-    find('[data-ekstraksi-spinner]').classList.toggle('d-none', persen === 100);
-    find('[data-ekstraksi-persen]').textContent = diketahui ? persen + '%' : 'Memproses';
+    find('[data-ekstraksi-persen]').textContent = selesai ? '100%' : jeda ? 'Jeda sementara' : gagal ? 'Perlu perhatian' : 'Memproses';
     find('[data-fase]').textContent = pesan;
+    find('[data-ekstraksi-file]').textContent = draft?.nama_file || inputFile.files[0]?.name || 'Dokumen PDF';
+    find('[data-ekstraksi-pertemuan]').textContent = 'Pertemuan ' + (draft?.nomor || form.elements.nomor_pertemuan.value) + ' · ' + (draft?.judul || form.elements.judul_pertemuan.value);
+    const aktif = ({ uploading: 0, queued: 1, processing: 2, paused: 2, attention: 2, completed: 4 })[status];
+    if (aktif !== undefined) {
+      root.querySelectorAll('[data-ekstraksi-step]').forEach((item, i) => {
+        const keadaan = i < aktif ? 'done' : i === aktif ? (jeda || gagal ? 'paused' : 'active') : 'waiting';
+        item.dataset.state = keadaan;
+        item.querySelector('i').className = 'ti ti-' + (keadaan === 'done' ? 'check' : keadaan === 'active' ? 'loader' : keadaan === 'paused' ? 'clock' : 'circle');
+        item.querySelector('.ekstraksi-step-status').textContent = ({ done: 'Selesai', active: 'Memproses', paused: 'Dijeda', waiting: 'Menunggu' })[keadaan];
+      });
+    }
+    find('[data-ekstraksi-detail]').textContent = selesai ? `${draft.topik.length} topik teridentifikasi. Hasil ekstraksi tersimpan.` : jeda ? 'Menunggu pemulihan layanan API.' : gagal ? pesan : 'Persentase internal NLP belum tersedia.';
+    find('[data-ekstraksi-info] span').textContent = selesai ? 'Materi siap dikonfigurasi.' : gagal ? 'Periksa kondisi layanan atau hubungi pengelola sistem.' : 'Anda dapat meninggalkan halaman ini setelah dokumen diterima.';
+    find('[data-ekstraksi-selesai]').classList.toggle('d-none', !selesai);
+    perbaruiWaktu();
   }
 
   async function pantauEkstraksi() {
-    let lanjut = false;
     while (true) {
       const data = new FormData();
       data.append('token', draft.token);
-      if (lanjut) data.append('lanjut', '1');
       const hasil = await kirim(root.dataset.pantau, data);
       jobDiterima = true;
-      lanjut = false;
       if (hasil.status === 'completed') {
         draft.topik = hasil.topik;
-        aturProgres(100, 'Ekstraksi selesai');
+        aturProgres(100, 'Dokumen berhasil dianalisis.', 'completed', hasil);
         return;
       }
-      if (hasil.status === 'failed') throw new Error('Job NLP gagal. Periksa log worker.');
-      if (hasil.status === 'paused') {
-        throw new Error('Job dijeda. Buka detail materi untuk melanjutkan.');
-      }
-      aturProgres(null, hasil.status === 'queued' ? 'Menunggu worker NLP…' : 'NLP sedang memproses materi…');
+      const pesan = {
+        queued: 'Menunggu worker NLP.',
+        processing: 'Sedang mengekstrak materi.',
+        paused: 'Menunggu percobaan ulang otomatis.',
+        attention: 'Ekstraksi dijeda dan memerlukan perhatian pengelola.',
+        failed: 'Ekstraksi gagal.'
+      };
+      aturProgres(null, pesan[hasil.status] || 'Memeriksa status.', hasil.status, hasil);
+      if (['failed', 'attention'].includes(hasil.status)) throw new Error(pesan[hasil.status]);
       await new Promise(resolve => setTimeout(resolve, 10000));
     }
   }
+
+  find('[data-ekstraksi-lanjut]').addEventListener('click', () => {
+    if (!draft?.topik) return;
+    tampilkanOverlay(false);
+    tampilkanHasil();
+  });
 
   function tandaiDraf() {
     kotor = true;
@@ -442,22 +481,17 @@
     try {
       draft = await kirim(root.dataset.ekstraksi, new FormData(form));
       sessionStorage.setItem(draftKey, JSON.stringify(draft));
+      jobDiterima = true;
       await pantauEkstraksi();
     } catch (e) {
       pesan = e.message;
     } finally {
       ekstraksi = false;
-      tampilkanOverlay(false);
+      tampilkanOverlay(Boolean(draft));
     }
 
-    if (draft?.topik) tampilkanHasil();
-    else if (draft?.url) {
-      kotor = false;
-      sessionStorage.removeItem(draftKey);
-      location.replace(draft.url);
-    } else {
-      overlay.classList.add('d-none');
-      draft = null;
+    if (!draft?.topik) {
+      if (draft && !['failed', 'attention'].includes(progresEkstraksi.status)) aturProgres(null, pesan, 'connection');
       tampilkanError(pesan);
     }
   });
@@ -617,14 +651,14 @@
       event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey
     ) return;
 
-    if (ekstraksi && jobDiterima) return;
+    if (jobDiterima && !draft?.topik) return;
     event.preventDefault();
     if (!ekstraksi && !kirimBank) konfirmasi(() => location.replace(link.href));
   });
 
   window.addEventListener('popstate', () => {
     if (!kotor || !guard || history.state?.materiNlp) return;
-    if (ekstraksi && jobDiterima) { history.back(); return; }
+    if (jobDiterima && !draft?.topik) { history.back(); return; }
 
     history.pushState({ materiNlp: true }, '', location.href);
     if (!kirimBank) {
@@ -665,20 +699,12 @@
       aturProgres(null, 'Memeriksa job tersimpan…');
       await pantauEkstraksi();
       ekstraksi = false;
-      tampilkanOverlay(false);
-      tampilkanHasil();
+      tampilkanOverlay(true);
     } catch (e) {
       ekstraksi = false;
-      tampilkanOverlay(false);
-      if (draft?.url) {
-        kotor = false;
-        sessionStorage.removeItem(draftKey);
-        location.replace(draft.url);
-      } else {
-        overlay.classList.add('d-none');
-        draft = null;
-        tampilkanError(e.message);
-      }
+      tampilkanOverlay(Boolean(draft));
+      if (draft && !['failed', 'attention'].includes(progresEkstraksi.status)) aturProgres(null, e.message, 'connection');
+      tampilkanError(e.message);
     }
   }
 

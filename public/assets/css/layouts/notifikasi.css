@@ -250,3 +250,43 @@
         padding-right: 16px;
     }
 }
+
+/* Aksesori navigasi pada card notifikasi. */
+.notif-item {
+    align-items: center;
+    cursor: pointer;
+    transition: background-color .15s ease, border-color .15s ease;
+}
+
+.notif-item:hover {
+    background: #eaf0fc;
+}
+
+.notif-item:focus-visible {
+    outline: 2px solid #4167d3;
+    outline-offset: -2px;
+}
+
+.notif-item-accessory {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 9px;
+    flex: 0 0 30px;
+}
+
+.notif-item-chevron {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    color: #4167d3;
+    background: #e7edf9;
+    font-size: 17px;
+}
+
+.notif-item:disabled {
+    cursor: wait;
+    opacity: .75;
+}
