@@ -17,7 +17,8 @@ class DashboardController extends Controller
     {
         $jumlahMahasiswa = Mahasiswa::count();
         $pertemuan = Pertemuan::where('status_pertemuan', 'published')->orderBy('nomor_pertemuan')->get();
-        $selesai = PercobaanAsesmen::where('status_percobaan', 'selesai');
+        $selesai = PercobaanAsesmen::where('status_percobaan', 'selesai')
+            ->whereIn('id_pertemuan', $pertemuan->pluck('id_pertemuan'));
         $jumlahLatihan = (clone $selesai)->count();
         $ringkasan = [
             ['Mahasiswa terdaftar', $jumlahMahasiswa, 'users', 'akun.index'],

@@ -160,6 +160,7 @@
   function tampilkanOverlay(aktif) {
     overlay.classList.toggle('d-none', !aktif);
     form.toggleAttribute('inert', aktif);
+    find('[data-informasi]').classList.toggle('d-none', aktif);
   }
 
   let progresEkstraksi = {};

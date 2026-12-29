@@ -6,6 +6,11 @@ modalArsip?.addEventListener('show.bs.modal', (event) => {
     modalArsip.querySelector('form').action = tombol.dataset.url;
     modalArsip.querySelector('[name="aksi"]').value = tombol.dataset.aksi;
     modalArsip.querySelector('#judulArsipMateri').textContent = `${judul}?`;
+
+    const icon = modalArsip.querySelector('[data-icon-arsip] i');
+    icon.classList.toggle('ti-archive', !pulihkan);
+    icon.classList.toggle('ti-archive-off', pulihkan);
+
     modalArsip.querySelector('[data-nama-arsip]').textContent = tombol.dataset.nama;
     modalArsip.querySelector('[data-pesan-arsip]').textContent = pulihkan
         ? 'Materi akan dikembalikan ke status publikasi sebelumnya.'

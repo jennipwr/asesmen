@@ -37,6 +37,14 @@ class ArsipMateriController extends Controller
                 }
 
                 if ($data['aksi'] === 'arsip') {
+                    $adaProgres = DB::table('progres_pertemuan')
+                        ->where('id_pertemuan', $pertemuan->getKey())
+                        ->exists();
+
+                    if (! $pertemuan->percobaan()->exists() && ! $adaProgres) {
+                        $tolak('Materi belum memiliki riwayat atau progres mahasiswa. Gunakan hapus permanen.');
+                    }
+
                     if (! in_array($materi->status_materi, ['draft', 'published'], true)) {
                         $tolak('Materi sudah diarsipkan atau status tidak valid.');
                     }

@@ -6,6 +6,7 @@
     <link rel="stylesheet" href="{{ asset('assets/css/materi-upload.css') }}?v=8">
     <link rel="stylesheet" href="{{ asset('assets/css/materi/upload-polish.css') }}?v=2">
     <link rel="stylesheet" href="{{ asset('assets/css/materi/show.css') }}?v=7">
+    <link rel="stylesheet" href="{{ asset('assets/css/materi/ekstraksi.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/css/materi/detail-terbit.css') }}?v=1">
 @endsection
 
@@ -112,28 +113,57 @@
     @include('materi._atur-latihan')
   @else
   @if ($materi->status_materi === 'draft' && $materi->nlp_request_id && !$berhasil)
-    <section class="card mb-4" data-extraction-detail
+    <section class="card mb-4 ekstraksi-card" id="informasi-materi" data-extraction-detail
       data-url="{{ route('materi.nlp.pantau') }}"
       data-token="{{ \Illuminate\Support\Facades\Crypt::encrypt(['admin' => (string) auth()->id(), 'materi' => $materi->getKey(), 'kedaluwarsa' => now()->addDay()->timestamp]) }}"
       data-csrf="{{ csrf_token() }}"
       data-job="{{ $materi->nlp_job_id ? '1' : '0' }}">
-      <div class="card-body p-3 p-lg-4">
-        <div class="d-flex align-items-center gap-3 mb-3">
-          <div class="detail-icon"><i class="ti ti-file-search"></i></div>
-          <div class="flex-grow-1">
-            <h2 class="h5 mb-1">Ekstraksi materi</h2>
-            <p class="small text-muted mb-0" data-extraction-message aria-live="polite">Memeriksa status ekstraksi…</p>
-          </div>
-          <strong class="text-primary" data-extraction-label>Memproses</strong>
+        <div class="card-body p-3 p-lg-4">
+            <div class="ekstraksi-heading">
+                <span class="ekstraksi-icon"><i class="ti ti-file-search"></i></span>
+                <div class="flex-grow-1">
+                    <h2 class="h5 mb-1" id="ekstraksi-judul">Ekstraksi Materi</h2>
+                    <div class="text-muted small" data-fase aria-live="polite">Memeriksa status ekstraksi…</div>
+                </div>
+                <strong class="ekstraksi-status" data-ekstraksi-persen>Memproses</strong>
+            </div>
+            <div class="ekstraksi-document">
+                <i class="ti ti-file-type-pdf"></i>
+                <div class="min-w-0">
+                    <strong class="d-block text-break" data-ekstraksi-file>{{ $materi->nama_file_asli }}</strong>
+                    <span class="small text-muted" data-ekstraksi-pertemuan>Pertemuan {{ $nomor }} · {{ $pertemuan->judul_pertemuan }}</span>
+                </div>
+            </div>
+            <div class="ekstraksi-progress-box">
+                <div class="d-flex justify-content-between align-items-center mb-3 gap-2">
+                    <strong>Progres ekstraksi</strong>
+                    <span class="small text-muted" data-ekstraksi-durasi></span>
+                </div>
+                <div class="ekstraksi-progress" role="progressbar" aria-label="Progres ekstraksi" data-ekstraksi-progres>
+                    <div></div>
+                </div>
+                <div class="small mt-3" data-ekstraksi-detail></div>
+            </div>
+            <h3 class="h6 mt-4 mb-3">Tahapan pemrosesan</h3>
+            <ol class="ekstraksi-steps">
+                @foreach (['Pengunggahan dokumen', 'Menunggu pemrosesan', 'Ekstraksi materi', 'Penyimpanan hasil ekstraksi'] as $tahapEkstraksi)
+                    <li data-ekstraksi-step>
+                        <span class="ekstraksi-step-icon"><i class="ti ti-circle"></i></span>
+                        <span class="flex-grow-1">{{ $tahapEkstraksi }}</span>
+                        <span class="small ekstraksi-step-status">Menunggu</span>
+                    </li>
+                @endforeach
+            </ol>
+            <div class="ekstraksi-info mt-3" data-ekstraksi-info>
+                <i class="ti ti-info-circle"></i>
+                <span>Setelah dokumen diterima, proses berjalan di latar belakang.</span>
+            </div>
+            <div class="text-end mt-3 d-none" data-ekstraksi-selesai>
+                <a href="{{ route('materi.show', ['materi' => $materi, 'tahap' => 2]) }}" class="btn btn-primary" data-ekstraksi-lanjut>
+                    Lanjut ke pengaturan <i class="ti ti-arrow-right ms-1"></i>
+                </a>
+            </div>
         </div>
-        <div class="progress detail-progress" role="progressbar" aria-label="Progres ekstraksi" aria-valuemin="0" aria-valuemax="100">
-          <div class="progress-bar progress-bar-striped progress-bar-animated w-100" data-extraction-bar></div>
-        </div>
-        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mt-3">
-          <p class="small text-muted mb-0">Proses berjalan di latar belakang. Kamu dapat kembali ke halaman ini kapan saja.</p>
-          <button type="button" class="btn btn-outline-primary btn-sm d-none" data-extraction-action></button>
-        </div>
-      </div>
     </section>
   @elseif ($berhasil && $materi->status_materi === 'draft' && $materi->nlp_registry_version && !$proses)
     <section class="card mb-4">
@@ -209,6 +239,7 @@
   @endif
 
   {{-- Informasi Materi & Pengaturan Latihan --}}
+  @unless ($materi->status_materi === 'draft' && $materi->nlp_request_id && !$berhasil)
   <div class="row g-3 mb-4">
     <div class="col-12 {{ $berhasil ? 'col-lg-7' : '' }}" id="informasi-materi">
       <section class="card detail-card h-100 mb-0">
@@ -435,6 +466,8 @@
   </div>
 
 
+  @endunless
+
   @if ($terbit && $berhasil)
     <section class="card detail-card mb-4">
         <div class="card-body p-3 d-flex flex-wrap align-items-center justify-content-between gap-3">
@@ -583,5 +616,5 @@
   <script src="{{ asset('assets/js/materi-blueprint.js') }}?v=2"></script>
   <script src="{{ asset('assets/js/materi-tahap-dua.js') }}?v=2"></script>
   <script src="{{ asset('assets/js/materi-pilih-pertemuan.js') }}?v=1"></script>
-  <script src="{{ asset('assets/js/materi-ekstraksi-detail.js') }}?v=1"></script>
+  <script src="{{ asset('assets/js/materi-ekstraksi-detail.js') }}?v=2"></script>
 @endpush

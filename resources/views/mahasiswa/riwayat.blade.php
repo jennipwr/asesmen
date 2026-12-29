@@ -20,7 +20,8 @@
             @php
                 $mahasiswaRiwayat = request()->user()->mahasiswa()->firstOrFail();
                 $latihanSelesai = $mahasiswaRiwayat->percobaan()
-                    ->where('status_percobaan', 'selesai');
+                    ->where('status_percobaan', 'selesai')
+                    ->whereHas('pertemuan', fn ($p) => $p->where('status_pertemuan', 'published'));
                 $jumlahLatihanSelesai = (clone $latihanSelesai)->count();
                 $jumlahPertemuanDievaluasi = (clone $latihanSelesai)
                     ->where('status_hasil', 'final')
@@ -82,6 +83,15 @@
 
             <form method="GET" action="{{ route('latihan.riwayat') }}" class="rh-filters">
                 <div class="rh-filter-control">
+                    <i class="ti ti-archive" aria-hidden="true"></i>
+                    <select name="arsip" class="form-select" aria-label="Status materi"
+                        onchange="this.form.elements.pertemuan.value = ''; this.form.submit()">
+                        <option value="aktif" @selected(($filter['arsip'] ?? 'aktif') === 'aktif')>Materi aktif</option>
+                        <option value="arsip" @selected(($filter['arsip'] ?? '') === 'arsip')>Materi diarsipkan</option>
+                        <option value="semua" @selected(($filter['arsip'] ?? '') === 'semua')>Semua materi</option>
+                    </select>
+                </div>
+                <div class="rh-filter-control">
                     <i class="ti ti-filter" aria-hidden="true"></i>
                     <select
                         name="pertemuan"
@@ -95,7 +105,7 @@
                                 value="{{ $p->getKey() }}"
                                 @selected(($filter['pertemuan'] ?? '') == $p->getKey())
                             >
-                                Pertemuan {{ $p->nomor_pertemuan }}
+                                Pertemuan {{ $p->nomor_pertemuan }}{{ $p->status_pertemuan === 'archived' ? ' (Arsip)' : '' }}
                             </option>
                         @endforeach
                     </select>
@@ -149,6 +159,9 @@
 
                     <div class="rh-info">
                         <h3>{{ $r['pertemuan']->judul_pertemuan }}</h3>
+                        @if ($r['pertemuan']->status_pertemuan === 'archived')
+                            <span class="rh-status rh-neutral">Materi diarsipkan</span>
+                        @endif
                         <span class="rh-status rh-{{ $r['status'][1] }}">{{ $r['status'][0] }}</span>
                         <p>{{ $r['jumlah'] }} percobaan · Terakhir dikerjakan {{ $tanggalTerakhir }}</p>
                     </div>

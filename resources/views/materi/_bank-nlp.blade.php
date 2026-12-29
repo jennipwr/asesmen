@@ -4,7 +4,7 @@
             <div class="d-flex align-items-center gap-3 mb-3">
                 <div class="detail-icon"><i class="ti ti-list-details"></i></div>
                 <div class="flex-grow-1">
-                    <h2 class="h6 mb-1" data-nlp-status role="status">Memeriksa bank soal…</h2>
+                    <h2 class="h6 fw-semibold mb-1" data-nlp-status role="status">Memeriksa bank soal…</h2>
                     <p class="small text-muted mb-0" data-bank-count>—</p>
                 </div>
                 <strong class="text-primary fs-5" data-bank-percent>—</strong>
@@ -24,7 +24,7 @@
                 <div class="card-body p-3 p-lg-4">
                     <div class="detail-section-heading mb-3">
                         <div class="detail-icon"><i class="ti ti-clipboard-list"></i></div>
-                        <div><h2 class="h6 mb-1">Ringkasan latihan</h2><p class="small text-muted mb-0">Pengaturan tersimpan.</p></div>
+                        <div><h2 class="h6 fw-semibold mb-1">Ringkasan latihan</h2><p class="small text-muted mb-0">Pengaturan tersimpan.</p></div>
                     </div>
                     <div class="bank-meeting p-3 mb-2">
                         <div class="d-flex align-items-center gap-2">
@@ -58,7 +58,7 @@
                 <div class="card-body p-3 p-lg-4">
                     <div class="detail-section-heading mb-3">
                         <div class="detail-icon"><i class="ti ti-copy"></i></div>
-                        <div><h2 class="h6 mb-1">Pembentukan bank soal</h2><p class="small text-muted mb-0">Siapkan soal latihan beserta stok cadangan.</p></div>
+                        <div><h2 class="h6 fw-semibold mb-1">Pembentukan bank soal</h2><p class="small text-muted mb-0">Siapkan soal latihan beserta stok cadangan.</p></div>
                     </div>
                     <div class="bank-meeting row g-0 p-3 mb-3">
                         <div class="col-4"><div class="small text-muted">Soal tersedia</div><strong class="fs-5" data-bank-available>—</strong> <small>soal</small></div>

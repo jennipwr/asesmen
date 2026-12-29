@@ -30,7 +30,8 @@ class LatihanController extends Controller
         $mahasiswa = $this->mahasiswa($request);
         $kartu = $this->akses->kartuPertemuan($mahasiswa);
 
-        $percobaan = $mahasiswa->percobaan();
+        $percobaan = $mahasiswa->percobaan()
+            ->whereHas('pertemuan', fn ($query) => $query->where('status_pertemuan', 'published'));
         $ringkasan = [
             'total' => $kartu->count(),
             'terbuka' => $kartu->where('terbuka', true)->count(),

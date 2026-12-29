@@ -208,6 +208,7 @@
                                     <td data-label="Aksi" class="text-end">
                                         <div class="materi-actions">
                                             <a class="materi-action materi-action-view" href="{{ route('materi.show', $m) }}" title="Lihat detail" aria-label="Lihat detail {{ $m->judul_materi }}"><i class="ti ti-eye" aria-hidden="true"></i></a>
+                                            @if ($m->memiliki_riwayat || $m->status_materi === 'archived')
                                             <button type="button" class="materi-action {{ $m->status_materi === 'archived' ? 'text-success bg-success-subtle' : 'text-warning bg-warning-subtle' }}"
                                                 data-bs-toggle="modal" data-bs-target="#arsipMateriModal"
                                                 data-url="{{ route('materi.arsip', $m) }}"
@@ -218,7 +219,21 @@
                                                 @disabled($sedangDiproses)>
                                                 <i class="ti {{ $m->status_materi === 'archived' ? 'ti-archive-off' : 'ti-archive' }}" aria-hidden="true"></i>
                                             </button>
-                                            <button type="button" class="materi-action materi-action-delete" data-bs-toggle="modal" data-bs-target="#hapusMateriModal" data-url="{{ route('materi.destroy', $m) }}" data-nama="{{ $m->judul_materi }}" data-pertemuan="Pertemuan {{ $nomor }} · {{ $m->pertemuan->judul_pertemuan }}" title="{{ $sedangDiproses ? 'Materi sedang diproses' : 'Hapus materi' }}" aria-label="Hapus {{ $m->judul_materi }}" @disabled($sedangDiproses)><i class="ti ti-trash" aria-hidden="true"></i></button>
+                                            @endif
+                                            <button
+                                                type="button"
+                                                class="materi-action materi-action-delete"
+                                                data-bs-toggle="modal"
+                                                data-bs-target="{{ $m->memiliki_riwayat ? '#hapusMateriTerlarangModal' : '#hapusMateriModal' }}"
+                                                data-url="{{ route('materi.destroy', $m) }}"
+                                                data-nama="{{ $m->judul_materi }}"
+                                                data-pertemuan="Pertemuan {{ $nomor }} · {{ $m->pertemuan->judul_pertemuan }}"
+                                                title="{{ $sedangDiproses ? 'Materi sedang diproses' : 'Hapus materi' }}"
+                                                aria-label="Hapus {{ $m->judul_materi }}"
+                                                @disabled($sedangDiproses)
+                                            >
+                                                <i class="ti ti-trash" aria-hidden="true"></i>
+                                            </button>
                                         </div>
                                     </td>
                                 </tr>

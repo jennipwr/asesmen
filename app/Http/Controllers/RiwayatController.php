@@ -13,6 +13,7 @@ class RiwayatController extends Controller
             'pertemuan' => 'nullable|integer|min:1',
             'tanggal' => 'nullable|in:semua,7,30,hari_ini',
             'urut' => 'nullable|in:terbaru,nomor',
+            'arsip' => 'nullable|in:aktif,arsip,semua',
         ]);
         $semua = $m->percobaan()->with(['pertemuan', 'hasilTopik', 'sumber.hasilTopik'])
             ->orderBy('percobaan_ke')->get();
@@ -42,6 +43,14 @@ class RiwayatController extends Controller
     public function index(Request $request)
     {
         extract($this->data($request));
+        $semua = $semua->filter(function ($percobaan) use ($filter) {
+            return match ($filter['arsip'] ?? 'aktif') {
+                'arsip' => $percobaan->pertemuan?->status_pertemuan === 'archived',
+                'semua' => true,
+                default => $percobaan->pertemuan?->status_pertemuan === 'published',
+            };
+        });
+
         $groups = $semua->groupBy('id_pertemuan');
         $daftarPertemuan = $semua->pluck('pertemuan')->filter()->unique('id_pertemuan')->sortBy('nomor_pertemuan');
         $riwayat = $groups->filter(fn ($items, $id) => (empty($filter['pertemuan']) || $id == $filter['pertemuan']) && $items->contains($cocok))

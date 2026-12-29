@@ -28,7 +28,14 @@ class MateriNlpController extends Controller
         abort_unless($path, 500, 'PDF tidak dapat disimpan.');
         try {
             $m = DB::transaction(function () use ($data, $file, $path, $sha) {
-                $p = Pertemuan::firstOrCreate(['nomor_pertemuan' => $data['nomor_pertemuan']], ['judul_pertemuan' => $data['judul_pertemuan']]);
+                $p = Pertemuan::where('status_pertemuan', '!=', 'archived')
+                    ->firstOrCreate(
+                        ['nomor_pertemuan' => $data['nomor_pertemuan']],
+                        [
+                            'judul_pertemuan' => $data['judul_pertemuan'],
+                            'status_pertemuan' => 'draft',
+                        ]
+                    );
                 $p = Pertemuan::lockForUpdate()->findOrFail($p->getKey());
                 abort_unless($p->status_pertemuan === 'draft' && !$p->percobaan()->exists(), 409, 'Pertemuan tidak tersedia.');
                 $lama = $p->materi()->first();

@@ -19,7 +19,7 @@
                 </div>
                 <div class="materi-warning d-flex gap-2 align-items-start">
                     <i class="ti ti-alert-triangle fs-5" aria-hidden="true"></i>
-                    <span class="small">Pertemuan tidak ikut dihapus. Materi yang terkait riwayat latihan tidak dapat dihapus.</span>
+                    <span class="small">Jika ini materi terakhir, pertemuan juga dihapus dan nomornya dapat digunakan kembali. Tindakan ini tidak dapat dibatalkan.</span>
                 </div>
             </div>
             <div class="modal-footer border-0 px-4 pb-4 pt-0">
@@ -45,3 +45,27 @@
         </div>
     </div>
 @endif
+
+<div class="modal fade materi-modal" id="hapusMateriTerlarangModal" tabindex="-1"
+    aria-labelledby="judulHapusMateriTerlarang" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-body p-4 text-center">
+                <div class="d-flex justify-content-end">
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                </div>
+                <div class="materi-modal-icon materi-modal-warning">
+                    <i class="ti ti-alert-triangle" aria-hidden="true"></i>
+                </div>
+                <h2 class="h4 mb-2" id="judulHapusMateriTerlarang">Materi tidak dapat dihapus</h2>
+                <p class="text-muted mb-0">
+                    Materi ini memiliki riwayat asesmen atau progres mahasiswa.
+                    Materi hanya dapat diarsipkan agar riwayat pembelajaran tetap tersimpan.
+                </p>
+            </div>
+            <div class="modal-footer border-0 px-4 pb-4 pt-0">
+                <button type="button" class="btn btn-primary w-100" data-bs-dismiss="modal">Mengerti</button>
+            </div>
+        </div>
+    </div>
+</div>

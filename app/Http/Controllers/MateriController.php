@@ -31,6 +31,14 @@ class MateriController extends Controller
 
         $daftar = Materi::with(['pertemuan', 'generasiBank'])
             ->withCount('topik')
+            ->withExists(['pertemuan as memiliki_riwayat' => function ($query) {
+                $query->whereHas('percobaan')
+                    ->orWhereExists(function ($progres) {
+                        $progres->selectRaw('1')
+                            ->from('progres_pertemuan')
+                            ->whereColumn('progres_pertemuan.id_pertemuan', 'pertemuan.id_pertemuan');
+                    });
+            }])
             ->when($q !== '', function ($query) use ($q) {
                 $query->where(function ($subQuery) use ($q) {
                     $subQuery->where('judul_materi', 'like', "%$q%")
@@ -81,7 +89,7 @@ class MateriController extends Controller
 
                 if ($pertemuan->percobaan()->exists() || $adaProgres) {
                     throw ValidationException::withMessages([
-                        'hapus_materi' => 'Pertemuan ini sudah memiliki riwayat latihan atau progres mahasiswa. Materi tidak dapat dihapus.',
+                        'hapus_materi' => 'Pertemuan ini sudah memiliki riwayat latihan atau progres mahasiswa. Arsipkan materi untuk mempertahankan riwayat.',
                     ]);
                 }
 
@@ -121,9 +129,27 @@ class MateriController extends Controller
                 $topik->delete();
                 $materi->generasiBank()->delete();
                 DB::table('job_bank_nlp')->where('id_materi', $materi->getKey())->delete();
+                DB::table('permintaan_stok_nlp')
+                    ->where('id_materi', $materi->getKey())
+                    ->delete();
+
+                DB::table('notifikasi')
+                    ->where(function ($query) use ($materi) {
+                        $query->where('kunci_peristiwa', 'like', 'materi:' . $materi->getKey() . ':%')
+                            ->orWhere('kunci_peristiwa', 'like', 'bank:' . $materi->getKey() . ':%');
+                    })
+                    ->delete();
+
                 $materi->delete();
 
-                // Pertemuan tetap ada. Sesuaikan kuota jika materi terbit dihapus.
+                // Hapus induk jika materi terakhir sudah dihapus.
+                if (! $pertemuan->materi()->exists()) {
+                    $pertemuan->delete();
+
+                    return $path;
+                }
+
+                // Pertahankan pertemuan yang masih memiliki materi lain.
                 $sisa = $pertemuan->materi()
                     ->where('status_materi', 'published')
                     ->with('topik')
@@ -189,7 +215,7 @@ class MateriController extends Controller
 
         return redirect()
             ->route('materi.index')
-            ->with('success', 'Materi dan bank soal terkait berhasil dihapus.');
+            ->with('success', 'Materi dan data terkait berhasil dihapus. Pertemuan kosong ikut dihapus.');
     }
 
     public function create()
@@ -252,7 +278,7 @@ class MateriController extends Controller
             ->with('success', 'Materi diunggah. Jalankan pemrosesan untuk membaca dokumen.');
     }
 
-    public function show(Materi $materi)
+    public function show(Request $request, Materi $materi)
     {
         $materi->load('pertemuan');
         $materi->setRelation('generasiBank', null);
@@ -264,6 +290,31 @@ class MateriController extends Controller
                     'soal as soal_valid' => fn ($q) => $q->tersedia(),
                 ]),
             ]);
+        }
+
+        // Ingat tahap terakhir hanya untuk alur draft NLP yang sudah diekstrak.
+        $kunciTahap = 'materi.tahap.' . $request->user()->getAuthIdentifier() . '.' . $materi->getKey();
+        $workflowNlp = $materi->status_pemrosesan === 'berhasil'
+            && $materi->nlp_registry_version
+            && $materi->status_materi === 'draft';
+
+        if ($workflowNlp) {
+            $tahap = $request->query('tahap');
+
+            if (in_array($tahap, ['2', '3'], true)) {
+                $request->session()->put($kunciTahap, $tahap);
+            } elseif ($tahap === null) {
+                $tahapTerakhir = $request->session()->get($kunciTahap);
+
+                if (in_array($tahapTerakhir, ['2', '3'], true)) {
+                    return redirect()->route('materi.show', [
+                        'materi' => $materi,
+                        'tahap' => $tahapTerakhir,
+                    ]);
+                }
+            }
+        } else {
+            $request->session()->forget($kunciTahap);
         }
 
         return view('materi.show', compact('materi'));
