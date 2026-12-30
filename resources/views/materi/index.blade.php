@@ -141,6 +141,13 @@
                                         ->where('id_materi', $m->getKey())
                                         ->whereIn('status', ['baru', 'queued', 'processing', 'paused'])
                                         ->latest('created_at')->first();
+                                    $jobTerakhir = $m->status_materi === 'draft'
+                                        ? \Illuminate\Support\Facades\DB::table('job_bank_nlp')
+                                            ->where('id_materi', $m->getKey())
+                                            ->latest('created_at')->first()
+                                        : null;
+                                    $menungguTambahan = !$jobNlp && $jobTerakhir?->status === 'completed'
+                                        && $jobTerakhir->lanjut_otomatis_pada !== null;
                                     $nomor = str_pad((string) $m->pertemuan->nomor_pertemuan, 2, '0', STR_PAD_LEFT);
                                     [$labelProses, $warnaProses, $ikonProses] = match ($proses?->status) {
                                         'diproses' => ['Membentuk bank soal', 'materi-processing', 'ti-loader'],
@@ -158,7 +165,12 @@
                                             ? ['Generasi dijeda', 'text-warning', 'ti-player-pause']
                                             : ['Membentuk bank soal', 'materi-processing', 'ti-loader'];
                                     }
-                                    $sedangDiproses = $jobNlp || $proses?->status === 'diproses' || $m->status_pemrosesan === 'diproses';
+                                    if ($menungguTambahan) {
+                                        [$labelProses, $warnaProses, $ikonProses] = ['Menunggu soal tambahan', 'materi-processing', 'ti-clock'];
+                                    } elseif (!$jobNlp && $jobTerakhir?->status === 'failed') {
+                                        [$labelProses, $warnaProses, $ikonProses] = ['Pembentukan gagal', 'materi-failed', 'ti-circle-x'];
+                                    }
+                                    $sedangDiproses = $menungguTambahan || $jobNlp || $proses?->status === 'diproses' || $m->status_pemrosesan === 'diproses';
                                     $persen = !$jobNlp && $proses?->status === 'diproses' ? $proses->persentase() : null;
                                     $warnaPublikasi = match ($m->status_materi) {
                                         'published' => 'pill-success',
@@ -186,7 +198,7 @@
                                     <td data-label="Pemrosesan">
                                         <div class="materi-process-cell">
                                             <div class="materi-process-label {{ $warnaProses }}"><i class="ti {{ $ikonProses }}" aria-hidden="true"></i> {{ $labelProses }}</div>
-                                            @if ($jobNlp)
+                                            @if ($jobNlp || $jobTerakhir)
                                                 <a class="small text-primary" href="{{ route('materi.show', $m) }}?tahap=3" data-ringkas="{{ route('materi.progres-ringkas', $m) }}">
                                                     <span data-ringkas-text>Lihat progres bank soal</span>
                                                     <div class="progress mt-1" style="height: 5px; max-width: 180px" hidden data-ringkas-bar>
@@ -298,7 +310,7 @@
 @endsection
 
 @section('ExtraJS')
-    <script src="{{ asset('assets/js/materi/arsip-ringkas.js') }}" defer></script>
+    <script src="{{ asset('assets/js/materi/arsip-ringkas.js') }}?v=2" defer></script>
     <script src="{{ asset('assets/js/materi/index.js') }}"></script>
     <script src="{{ asset('assets/js/materi/akses-global.js') }}"></script>
 @endsection

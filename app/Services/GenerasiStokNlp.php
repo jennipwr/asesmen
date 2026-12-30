@@ -14,6 +14,9 @@ use RuntimeException;
 
 class GenerasiStokNlp
 {
+    public const MAKSIMAL_TAMBAHAN = 3;
+    public const JEDA_TAMBAHAN = 120;
+
     public function __construct(
         private StokBankNlp $stok,
         private EkstraksiNlp $api,
@@ -29,12 +32,27 @@ class GenerasiStokNlp
             ->timeout(config('nlp.timeout', 30));
     }
 
-    public function ajukan(int $id, int $faktor): ?string
+    public function ajukan(int $id, int $faktor, ?string $jobSumber = null): ?string
     {
         // Simpan request ID sebelum memanggil Flask, agar pengiriman ulang idempotent.
-        $job = DB::transaction(function () use ($id, $faktor) {
+        $job = DB::transaction(function () use ($id, $faktor, $jobSumber) {
             $materi = Materi::query()->lockForUpdate()->findOrFail($id);
+            if ($jobSumber !== null && $materi->status_materi !== 'draft') {
+                return null;
+            }
+
             $this->stok->pastikanSiap($materi);
+
+            $menunggu = $this->jobTambahan($id);
+
+            // Hanya scheduler yang boleh mengambil jadwal lanjutan yang masih berlaku.
+            if ($jobSumber !== null && (
+                ! $menunggu || $menunggu->id !== $jobSumber
+                || Carbon::parse($menunggu->lanjut_otomatis_pada)->isFuture()
+                || (int) $menunggu->tambahan_ke >= self::MAKSIMAL_TAMBAHAN
+            )) {
+                return null;
+            }
 
             $aktif = DB::table('job_bank_nlp')
                 ->where('id_materi', $id)
@@ -42,6 +60,10 @@ class GenerasiStokNlp
                 ->first();
 
             if ($aktif) {
+                if ($jobSumber !== null) {
+                    return null;
+                }
+
                 if ($aktif->status === 'baru' && $materi->status_materi === 'published'
                     && array_sum(array_column($this->stok->materi($materi, $faktor, true), 'kurang')) === 0) {
                     return null;
@@ -50,12 +72,31 @@ class GenerasiStokNlp
                 return $aktif;
             }
 
+            if ($menunggu && $jobSumber === null) {
+                return null;
+            }
+
+            // Job pertama tetap memakai faktor yang diminta. Tambahan mengejar target bank 2x.
+            if ($jobSumber !== null) {
+                $faktor = 2;
+            }
+
+            $kurangAwal = $materi->status_materi === 'draft'
+                ? array_sum(array_column($this->stok->materi($materi, 2, true), 'kurang'))
+                : null;
+
             $kuota = array_filter(array_map(
                 fn ($item) => $item['kurang'],
                 $this->stok->materi($materi, $faktor, true)
             ));
 
             if (! $kuota) {
+                if ($menunggu) {
+                    DB::table('job_bank_nlp')->where('id', $menunggu->id)
+                        ->update(['lanjut_otomatis_pada' => null, 'updated_at' => now()]);
+                    $this->notifikasiAkhirDraft($materi, $menunggu->id);
+                }
+
                 return null;
             }
 
@@ -75,9 +116,17 @@ class GenerasiStokNlp
                 'id_materi' => $id,
                 'payload' => json_encode($payload, JSON_THROW_ON_ERROR),
                 'status' => 'baru',
+                'id_job_induk' => $jobSumber,
+                'tambahan_ke' => $menunggu ? (int) $menunggu->tambahan_ke + 1 : 0,
+                'kurang_awal' => $kurangAwal,
                 'created_at' => now(),
                 'updated_at' => now(),
             ]);
+
+            if ($menunggu) {
+                DB::table('job_bank_nlp')->where('id', $menunggu->id)
+                    ->update(['lanjut_otomatis_pada' => null, 'updated_at' => now()]);
+            }
 
             return DB::table('job_bank_nlp')->where('id', $uuid)->first();
         });
@@ -138,7 +187,7 @@ class GenerasiStokNlp
         $payload = json_decode($job->payload, true, 512, JSON_THROW_ON_ERROR);
 
         return DB::transaction(function () use ($id, $uuid, $payload) {
-            Materi::query()->lockForUpdate()->findOrFail($id);
+            $materi = Materi::query()->lockForUpdate()->findOrFail($id);
             $job = DB::table('job_bank_nlp')->where('id', $uuid)->first();
 
             // Polling lain mungkin telah mengimpor job ini; jangan impor dua kali.
@@ -170,7 +219,21 @@ class GenerasiStokNlp
                     'updated_at' => now(),
                 ]);
 
-                if ($respons['status'] !== 'paused') {
+                if ($respons['status'] === 'completed' && $materi->status_materi === 'draft') {
+                    $kurang = array_sum(array_column($this->stok->materi($materi, 2, true), 'kurang'));
+
+                    if ($job->kurang_awal !== null
+                        && $kurang > 0
+                        && $kurang < (int) $job->kurang_awal
+                        && (int) ($hasil['tersimpan'] ?? 0) > 0
+                        && (int) $job->tambahan_ke < self::MAKSIMAL_TAMBAHAN) {
+                        DB::table('job_bank_nlp')->where('id', $uuid)->update([
+                            'lanjut_otomatis_pada' => now()->addSeconds(self::JEDA_TAMBAHAN),
+                        ]);
+                    } else {
+                        $this->notifikasiAkhirDraft($materi, $uuid);
+                    }
+                } elseif ($respons['status'] !== 'paused') {
                     app(PeristiwaNotifikasi::class)->bank($id, $uuid, $respons['status']);
                 }
             }
@@ -181,6 +244,46 @@ class GenerasiStokNlp
 
             return $hasil;
         });
+    }
+
+    private function jobTambahan(int $id): ?object
+    {
+        return DB::table('job_bank_nlp')
+            ->where('id_materi', $id)
+            ->where('status', 'completed')
+            ->whereNotNull('lanjut_otomatis_pada')
+            ->latest('created_at')
+            ->first();
+    }
+
+    public function infoTambahan(int $id): ?array
+    {
+        $job = $this->jobTambahan($id);
+
+        if (! $job) {
+            return null;
+        }
+
+        $waktu = Carbon::parse($job->lanjut_otomatis_pada);
+
+        return [
+            'automatic' => true,
+            'next_at' => $waktu->toIso8601String(),
+            'due' => $waktu->lte(now()),
+            'tambahan_ke' => (int) $job->tambahan_ke + 1,
+            'maksimal' => self::MAKSIMAL_TAMBAHAN,
+        ];
+    }
+
+    private function notifikasiAkhirDraft(Materi $materi, string $uuid): void
+    {
+        $kurang = array_sum(array_column($this->stok->materi($materi, 2), 'kurang'));
+
+        app(PeristiwaNotifikasi::class)->bankDraftSelesai(
+            $materi->getKey(),
+            $uuid,
+            $kurang
+        );
     }
 
     public function infoRetry(string $uuid, ?array $error): array

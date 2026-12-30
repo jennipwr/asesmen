@@ -84,7 +84,17 @@ class MateriController extends Controller
 
                 $generasi = $materi->generasiBank()->lockForUpdate()->first();
 
-                if ($materi->status_pemrosesan === 'diproses' || $generasi?->status === 'diproses' || DB::table('job_bank_nlp')->where('id_materi', $materi->getKey())->whereIn('status', ['baru','queued','processing','paused'])->exists()) {
+                if ($materi->status_pemrosesan === 'diproses'
+                    || $generasi?->status === 'diproses'
+                    || DB::table('job_bank_nlp')
+                        ->where('id_materi', $materi->getKey())
+                        ->where(function ($query) {
+                            $query->whereIn('status', ['baru', 'queued', 'processing', 'paused'])
+                                ->orWhere(function ($query) {
+                                    $query->where('status', 'completed')
+                                        ->whereNotNull('lanjut_otomatis_pada');
+                                });
+                        })->exists()) {
                     throw ValidationException::withMessages([
                         'hapus_materi' => 'Materi sedang diproses. Selesaikan pemrosesan sebelum menghapusnya.',
                     ]);

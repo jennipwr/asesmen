@@ -38,6 +38,23 @@ class PantauBankDraft extends Command
                 report($e);
             }
         }
+        $tambahan = DB::table('job_bank_nlp')
+            ->where('status', 'completed')
+            ->whereNotNull('lanjut_otomatis_pada')
+            ->where('lanjut_otomatis_pada', '<=', now())
+            ->whereIn('id_materi', Materi::where('status_materi', 'draft')->select('id_materi'))
+            ->orderBy('lanjut_otomatis_pada')
+            ->get();
+
+        foreach ($tambahan as $job) {
+            try {
+                // Job baru hanya berisi kekurangan yang dihitung kembali dari database.
+                $generasi->ajukan($job->id_materi, 2, $job->id);
+            } catch (Throwable $e) {
+                report($e);
+            }
+        }
+
         return self::SUCCESS;
     }
 }

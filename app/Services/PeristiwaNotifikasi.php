@@ -93,6 +93,15 @@ class PeristiwaNotifikasi
         );
     }
 
+    public function bankDraftSelesai(int $materi, string $job, int $kurang): void
+    {
+        $pesan = $kurang === 0
+            ? 'Pembentukan bank soal selesai. Seluruh target bank soal terpenuhi.'
+            : "Pembentukan bank soal selesai sebagian. Masih kurang {$kurang} soal dari target. Periksa materi untuk melanjutkan jika diperlukan.";
+
+        $this->admin("bank:{$materi}:{$job}:completed", $pesan);
+    }
+
     public function bank(int $materi, string $job, string $status): void
     {
         if (! in_array($status, ['completed', 'failed', 'paused'], true)) {

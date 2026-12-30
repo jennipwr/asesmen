@@ -26,7 +26,13 @@ class ArsipMateriController extends Controller
                 if ($materi->status_pemrosesan === 'diproses'
                     || $materi->generasiBank()->where('status', 'diproses')->exists()
                     || DB::table('job_bank_nlp')->where('id_materi', $materi->getKey())
-                        ->whereIn('status', ['baru', 'queued', 'processing', 'paused'])->exists()) {
+                        ->where(function ($query) {
+                            $query->whereIn('status', ['baru', 'queued', 'processing', 'paused'])
+                                ->orWhere(function ($query) {
+                                    $query->where('status', 'completed')
+                                        ->whereNotNull('lanjut_otomatis_pada');
+                                });
+                        })->exists()) {
                     $tolak('Materi masih memiliki proses NLP aktif atau dijeda.');
                 }
 

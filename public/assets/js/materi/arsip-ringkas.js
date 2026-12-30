@@ -24,7 +24,7 @@ async function pantauRingkas() {
             const response = await fetch(item.dataset.ringkas, { headers: { Accept: 'application/json' } });
             if (!response.ok) continue;
             const data = await response.json();
-            if (data.status === 'idle' || data.status === 'completed' || data.status === 'failed') {
+            if (data.status === 'idle') {
                 item.querySelector('[data-ringkas-text]').textContent = 'Status berubah — muat ulang halaman';
                 continue;
             }
@@ -35,8 +35,29 @@ async function pantauRingkas() {
             bar.firstElementChild.style.backgroundColor = data.status === 'paused' ? '#d9a44b' : '#597cf5';
             item.querySelector('[data-ringkas-text]').textContent = `${data.terpenuhi}/${data.target} soal · ${data.persen}%`;
             const label = item.parentElement.querySelector('.materi-process-label');
-            label.textContent = data.status === 'paused' ? 'Generasi dijeda' : 'Membentuk bank soal';
-            label.style.color = data.status === 'paused' ? '#b47a24' : '#4263cb';
+            const labels = {
+                baru: 'Menyiapkan pekerjaan',
+                queued: 'Pembentukan dalam antrean',
+                processing: data.tambahan_ke > 0 ? 'Membentuk soal tambahan' : 'Membentuk bank soal',
+                paused: 'Generasi dijeda',
+                menunggu_tambahan: 'Menunggu soal tambahan',
+                completed: 'Bank soal lengkap',
+                completed_partial: 'Bank soal selesai sebagian',
+                failed: 'Pembentukan gagal',
+            };
+            label.textContent = labels[data.status] || 'Membentuk bank soal';
+            label.style.color = data.status === 'completed' ? '#198754'
+                : ['paused', 'completed_partial'].includes(data.status) ? '#b47a24'
+                    : data.status === 'failed' ? '#dc3545' : '#4263cb';
+
+            // Tombol arsip/hapus dirender oleh server, muat ulang jika status terminal.
+            if (['completed', 'completed_partial', 'failed'].includes(data.status)) {
+                const row = item.closest('tr');
+                const locked = row?.querySelector('.materi-actions button:disabled');
+                if (locked) {
+                    item.querySelector('[data-ringkas-text]').textContent += ' · Muat ulang halaman';
+                }
+            }
         } catch (_) {
             // Pertahankan tampilan terakhir saat koneksi lokal terganggu.
         }

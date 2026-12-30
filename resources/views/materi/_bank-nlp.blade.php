@@ -201,5 +201,5 @@
     </div>
 </div>
 @push('scripts')
-    <script src="{{ asset('assets/js/materi-bank-nlp.js') }}?v=8"></script>
+    <script src="{{ asset('assets/js/materi-bank-nlp.js') }}?v=9"></script>
 @endpush
