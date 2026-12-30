@@ -256,17 +256,129 @@
 
           <div class="row g-3 mb-4">
             <div class="col-sm-4">
-              <div class="detail-label">Pertemuan ke-</div>
-              @if ($terbit)
-                <div class="detail-value terbit-nomor" title="Nomor pertemuan dikunci setelah publikasi">
-                  <i class="ti ti-calendar-event text-primary" aria-hidden="true"></i>
-                  <span>{{ $nomor }}</span>
-                  <i class="ti ti-lock text-muted ms-auto" aria-hidden="true"></i>
-                  <span class="visually-hidden">Nomor pertemuan dikunci</span>
-                </div>
-              @else
-                <div class="detail-value">{{ $nomor }}</div>
-              @endif
+                @if ($terbit)
+                    @php
+                        $nomorSaatIni = $pertemuan->nomor_pertemuan;
+
+                        $terpakai = $daftarPertemuan
+                            ->reject(fn ($p) => $p->getKey() === $pertemuan->getKey())
+                            ->keys();
+
+                        $jumlahTersedia = 16 - $terpakai->count();
+                    @endphp
+
+                    <label class="detail-label" for="nomor-pertemuan">
+                        Pertemuan ke-
+                    </label>
+
+                    <div class="materi-picker" data-pertemuan-picker data-picker-edit>
+                        <select
+                            class="form-select"
+                            id="nomor-pertemuan"
+                            name="nomor_pertemuan"
+                            form="form-pengaturan-latihan"
+                            required
+                        >
+                            @for ($i = 1; $i <= 16; $i++)
+                                @php
+                                    $item = $daftarPertemuan->get($i);
+                                    $terisi = $terpakai->contains($i);
+                                @endphp
+
+                                <option
+                                    value="{{ $i }}"
+                                    data-judul="{{ $item?->judul_pertemuan }}"
+                                    @selected((int) old('nomor_pertemuan', $nomorSaatIni) === $i && !$terisi)
+                                    @disabled($terisi)
+                                >
+                                    Pertemuan {{ str_pad((string) $i, 2, '0', STR_PAD_LEFT) }}
+                                </option>
+                            @endfor
+                        </select>
+
+                        <button
+                            type="button"
+                            class="materi-picker-trigger"
+                            id="pilih-pertemuan"
+                            data-picker-trigger
+                            aria-expanded="false"
+                            aria-controls="daftar-pilihan-pertemuan"
+                            aria-label="Pilih pertemuan"
+                            hidden
+                        >
+                            <i class="ti ti-calendar-event materi-picker-icon" aria-hidden="true"></i>
+
+                            <span class="materi-picker-value" data-picker-value>
+                                Pertemuan {{ $nomor }}
+                            </span>
+
+                            <i class="ti ti-chevron-down materi-picker-chevron" aria-hidden="true"></i>
+                        </button>
+
+                        <div
+                            class="materi-picker-panel"
+                            id="daftar-pilihan-pertemuan"
+                            data-picker-panel
+                            role="group"
+                            aria-label="Daftar pilihan pertemuan"
+                            hidden
+                        >
+                            <div class="materi-picker-head">
+                                <strong>Pilih pertemuan</strong>
+                                <span>{{ $jumlahTersedia }} dapat dipilih</span>
+                            </div>
+
+                            <div class="materi-picker-list">
+                                @for ($i = 1; $i <= 16; $i++)
+                                    @php
+                                        $item = $daftarPertemuan->get($i);
+                                        $terisi = $terpakai->contains($i);
+                                        $saatIni = $i === $nomorSaatIni;
+                                    @endphp
+
+                                    <button
+                                        type="button"
+                                        class="materi-picker-option"
+                                        data-picker-option="{{ $i }}"
+                                        @disabled($terisi)
+                                    >
+                                        <span class="materi-picker-number">
+                                            {{ str_pad((string) $i, 2, '0', STR_PAD_LEFT) }}
+                                        </span>
+
+                                        <span class="materi-picker-description">
+                                            <span class="materi-picker-name">
+                                                {{ $item?->judul_pertemuan ?: 'Pertemuan ' . str_pad((string) $i, 2, '0', STR_PAD_LEFT) }}
+                                            </span>
+
+                                            <span class="materi-picker-status {{ $terisi ? 'status-terisi' : 'status-baru' }}">
+                                                {{ $saatIni ? 'Pertemuan saat ini' : ($terisi ? 'Sudah digunakan' : 'Belum dibuat') }}
+                                            </span>
+                                        </span>
+
+                                        <i
+                                            class="ti {{ $terisi ? 'ti-lock' : 'ti-check' }} materi-picker-mark"
+                                            aria-hidden="true"
+                                        ></i>
+                                    </button>
+                                @endfor
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="small text-danger mt-1" data-picker-error hidden>
+                        Pilih nomor pertemuan terlebih dahulu.
+                    </div>
+
+                    @error('nomor_pertemuan')
+                        <div class="small text-danger mt-1">
+                            {{ $message }}
+                        </div>
+                    @enderror
+                @else
+                    <div class="detail-label">Pertemuan ke-</div>
+                    <div class="detail-value">{{ $nomor }}</div>
+                @endif
             </div>
             <div class="col-sm-8">
               <div class="detail-label">Nama pertemuan</div>
@@ -615,6 +727,6 @@
   @endif
   <script src="{{ asset('assets/js/materi-blueprint.js') }}?v=2"></script>
   <script src="{{ asset('assets/js/materi-tahap-dua.js') }}?v=2"></script>
-  <script src="{{ asset('assets/js/materi-pilih-pertemuan.js') }}?v=1"></script>
+  <script src="{{ asset('assets/js/materi-pilih-pertemuan.js') }}?v=2"></script>
   <script src="{{ asset('assets/js/materi-ekstraksi-detail.js') }}?v=2"></script>
 @endpush

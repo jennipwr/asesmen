@@ -218,9 +218,20 @@
                     @endif
                 </div>
             @else
-                <div class="dash-empty">
-                    <i class="ti ti-history"></i>
-                    <p>Belum ada aktivitas latihan.</p>
+                <div class="student-activity-empty">
+                    <img
+                        class="student-activity-empty-art"
+                        src="{{ asset('assets/images/dashboard/aktivitas.svg') }}"
+                        alt=""
+                        aria-hidden="true"
+                    >
+
+                    <h3>Belum ada aktivitas latihan</h3>
+
+                    <p>
+                        Anda belum memulai latihan. Aktivitas latihan Anda
+                        akan ditampilkan di sini setelah Anda memulai latihan pertama.
+                    </p>
                 </div>
             @endif
 

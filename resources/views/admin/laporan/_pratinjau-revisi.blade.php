@@ -31,9 +31,9 @@
                             @if ($field === 'opsi')
                                 @foreach ($nilai[$sisi] as $opsi)
                                     <div class="border-bottom pb-2 mb-2">
-                                        <div class="laporan-text small">
-                                            <strong>{{ $opsi['label_opsi'] }}.</strong>
-                                            {{ $opsi['isi_opsi'] }}
+                                        <div class="d-flex align-items-start gap-2 small">
+                                            <strong class="flex-shrink-0">{{ $opsi['label_opsi'] }}.</strong>
+                                            <span>{{ $opsi['isi_opsi'] }}</span>
                                         </div>
 
                                         @if ($opsi['is_benar'])

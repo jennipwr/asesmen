@@ -53,6 +53,13 @@ class MateriController extends Controller
                 });
             })
             ->when($status !== '', fn ($query) => $query->where('status_materi', $status))
+            ->orderBy(
+                Pertemuan::select('nomor_pertemuan')
+                    ->whereColumn(
+                        'pertemuan.id_pertemuan',
+                        'materi.id_pertemuan'
+                    )
+            )
             ->orderBy('id_pertemuan')
             ->orderBy('id_materi')
             ->paginate(12)
@@ -317,7 +324,12 @@ class MateriController extends Controller
             $request->session()->forget($kunciTahap);
         }
 
-        return view('materi.show', compact('materi'));
+        $daftarPertemuan = Pertemuan::where('status_pertemuan', '!=', 'archived')
+            ->orderBy('nomor_pertemuan')
+            ->get()
+            ->keyBy('nomor_pertemuan');
+
+        return view('materi.show', compact('materi', 'daftarPertemuan'));
     }
 
     // Nama route lama dipertahankan, tetapi kontrak sinkron lama tidak digunakan.

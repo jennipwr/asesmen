@@ -13,7 +13,11 @@
                 <div class="progress-bar" data-bank-bar style="width: 0%"></div>
             </div>
             <p class="small text-muted mt-3 mb-0" data-bank-note>Kamu dapat meninggalkan halaman ini. Sistem akan mengirimkan notifikasi ketika bank soal siap.</p>
-            <p class="small text-danger mt-2 mb-0" data-bank-error role="alert" hidden></p>
+            <div class="alert alert-warning rounded-3 mt-3 mb-0"
+                role="alert"
+                data-bank-error
+                hidden>
+            </div>
         </div>
     </section>
 

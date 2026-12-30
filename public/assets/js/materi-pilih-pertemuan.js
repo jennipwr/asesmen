@@ -51,12 +51,20 @@
   }));
 
   select.addEventListener('change', () => {
-    const pilihan = select.selectedOptions[0];
-    const nama = pilihan?.dataset.judul || '';
-    if (nama) judul.value = nama;
-    else if (judul.value === judulOtomatis) judul.value = '';
-    judulOtomatis = nama;
-    sinkronkan();
+    if (!picker.hasAttribute('data-picker-edit') && judul) {
+        const pilihan = select.selectedOptions[0];
+        const nama = pilihan?.dataset.judul || '';
+
+        if (nama) {
+            judul.value = nama;
+        } else if (judul.value === judulOtomatis) {
+            judul.value = '';
+        }
+
+        judulOtomatis = nama;
+    }
+    
+      sinkronkan();
   });
 
   select.addEventListener('invalid', event => {

@@ -131,7 +131,6 @@ class PengaturanLatihanController extends Controller
             }
 
             if (isset($data['nomor_pertemuan']) || isset($data['judul_pertemuan'])) {
-                abort_if($materi->status_materi === 'published' && isset($data['nomor_pertemuan']), 409);
                 abort_unless(
                     ($materi->status_materi === 'published' && $pertemuan->status_pertemuan === 'published')
                     || ($materi->status_materi === 'draft'

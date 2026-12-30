@@ -2,6 +2,8 @@
 
 namespace App\Http\Requests\Auth;
 
+use App\Models\User;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Auth\Events\Lockout;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
@@ -45,11 +47,20 @@ class LoginRequest extends FormRequest
         $credentials = $this->only('email', 'password');
         $credentials['status_akun'] = 'aktif';
 
-        if (! Auth::attempt(
-            $credentials,
-            false
-        )) {
+        if (! Auth::attempt($credentials, false)) {
             RateLimiter::hit($this->throttleKey());
+
+            $user = User::where('email', $credentials['email'])->first();
+
+            if (
+                $user
+                && $user->status_akun !== 'aktif'
+                && Hash::check($credentials['password'], $user->password)
+            ) {
+                throw ValidationException::withMessages([
+                    'email' => 'Akun Anda telah dinonaktifkan. Silakan hubungi administrator.',
+                ]);
+            }
 
             throw ValidationException::withMessages([
                 'email' => 'Email atau password tidak sesuai.',

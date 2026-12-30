@@ -208,7 +208,6 @@
                                     <td data-label="Aksi" class="text-end">
                                         <div class="materi-actions">
                                             <a class="materi-action materi-action-view" href="{{ route('materi.show', $m) }}" title="Lihat detail" aria-label="Lihat detail {{ $m->judul_materi }}"><i class="ti ti-eye" aria-hidden="true"></i></a>
-                                            @if ($m->memiliki_riwayat || $m->status_materi === 'archived')
                                             <button type="button" class="materi-action {{ $m->status_materi === 'archived' ? 'text-success bg-success-subtle' : 'text-warning bg-warning-subtle' }}"
                                                 data-bs-toggle="modal" data-bs-target="#arsipMateriModal"
                                                 data-url="{{ route('materi.arsip', $m) }}"
@@ -219,7 +218,6 @@
                                                 @disabled($sedangDiproses)>
                                                 <i class="ti {{ $m->status_materi === 'archived' ? 'ti-archive-off' : 'ti-archive' }}" aria-hidden="true"></i>
                                             </button>
-                                            @endif
                                             <button
                                                 type="button"
                                                 class="materi-action materi-action-delete"
