@@ -151,8 +151,13 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->group(function () {
         
     Route::get('laporan-soal/{laporan}', [LaporanSoalController::class, 'show'])
         ->name('laporan.show');
+    
+    Route::post('laporan-soal/{laporan}/terapkan-revisi', [LaporanSoalController::class, 'terapkanRevisi'])
+        ->name('laporan.terapkan-revisi');
+
     Route::post('laporan-soal/{laporan}/keputusan', [LaporanSoalController::class, 'putuskan'])
         ->name('laporan.putuskan');
+
     Route::post('laporan-soal/{laporan}/ulang', [LaporanSoalController::class, 'ulang'])
         ->middleware('throttle:5,1')
         ->name('laporan.ulang');
